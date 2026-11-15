@@ -23,6 +23,11 @@ def generate_launch_description():
                 "joint_index": [0, 1, 2, 3, 6, 7, 8, 9],
                 "joint_sign": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
                 "yaw_drift_deg_min": 1.0,
+                "web_enable": True,
+                "web_bind": "0.0.0.0",
+                "web_port": 18088,
+                "trail_length_m": 50.0,
+                "trail_duration_s": 120.0,
             }],
         ),
     ])

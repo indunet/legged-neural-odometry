@@ -65,6 +65,26 @@ scripts/run_web.sh               # http://127.0.0.1:18078，可指定 --host 0.0
 
 `LowState` 没有时间戳，节点用自己的时钟。间隔超过 100 ms、时间倒退或出现非有限值时重置估计器。静止标定完成前，以及窗口未满时，不发布里程计。加速度静止时应接近 9.81 m/s²；若一直不发布，日志里的加速度模长可以用来判断驱动是否把加速度发成了 g。
 
+安装后的 systemd 服务不读取 `/home/unitree/unitree_ros2/setup.sh`。同样的三项在包内的 `/opt/legged-neural-odometry/g1_dds.sh`：`ROS_DOMAIN_ID=0`、`RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`、CycloneDDS 只绑定 `enP8p1s0`。服务还设置 `HOME=/root` 和 `ROS_LOG_DIR=/var/log/legged-neural-odometry`。Humble 在没有 `HOME` 时无法展开 `~/.ros/log`，节点会在创建上下文时退出。
+
+### 轨迹视图
+
+节点同时提供一个小网页，用来快速判断里程计是否靠谱：浏览器打开 `http://<机器人IP>:18088/`。页面是俯视图（x 向右、y 向上，网格标注单位为米），画当前这一段行走的估计轨迹。`quality` 为 `ok` 的线段是蓝色，`warn` 橙色，`alarm` 红色；轨迹上约每 0.5 m 一个小箭头，当前位姿处一个大的红色箭头，表示航向（yaw），绿点是起点。角上的面板显示 x、y、yaw、航向系速度、估计质量和已走距离。静止标定完成前页面显示“等待静止标定”。
+
+页面用短 `GET /api/trail` 请求轮询（每 200 ms 一次，一次请求一次响应，不用 WebSocket）。首次请求返回整段窗口，之后带 `since=<cursor>&epoch=<epoch>`，只返回比 cursor 新的点和当前位姿；`oldest_t` 告诉页面该丢掉哪些旧点。估计器重置（重置服务、间隔超过 100 ms、时间倒退）会清空轨迹并让 `epoch` 加一，页面随之重新开始。只保留当前这一段，没有历史和回放。`curl 'http://<机器人IP>:18088/api/trail'` 返回同样的 JSON（`points` 为 `[x, y, yaw, t_ms, quality, path_m]`，quality 0/1/2 对应 ok/warn/alarm）。
+
+保留多少轨迹可以配置，两个限度同时生效，先到的那个起作用：
+
+| 参数 | 默认 | 含义 |
+| --- | --- | --- |
+| `trail_length_m` | `50.0` | 保留的路径长度，单位米；`0` 表示不按距离裁 |
+| `trail_duration_s` | `120.0` | 从最新点往回保留的时间，单位秒；`0` 表示不按时间裁 |
+| `web_enable` | `true` | 是否提供网页 |
+| `web_bind` | `0.0.0.0` | 监听地址 |
+| `web_port` | `18088` | 监听端口 |
+
+机器人移动 2 cm 或转过约 2° 才记一个点，无论限度怎么设，最多保留 20000 个点。页面上有两个输入框（“最近 N 米 / N 秒”），通过 `?length_m=&duration_s=` 看更短的一段；请求只能收窄窗口，不会超过节点的限度。服务没有鉴权，请只在可信网络里使用，或把 `web_bind` 设为 `127.0.0.1` 再用 SSH 端口转发。端口被占用时节点会打日志并继续发布里程计，只是没有网页。示例：`ros2 run legged_neural_odometry legged_neural_odometry --ros-args -p web_bind:=127.0.0.1 -p trail_length_m:=20`。
+
 `unitree_hg` 消息定义放在 `ros2/unitree_hg`，只含 `LowState`、`IMUState`、`MotorState`，字段与宇树 `/lowstate` 一致。编译、打包和运行都不再依赖 `uqi-r11-robot-interface`。宇树侧升级 `LowState` 字段时，要同步更新这份拷贝，否则反序列化会错位。
 
 开发机上只需 source ROS 2 Humble：
@@ -79,8 +99,8 @@ ros2 launch legged_neural_odometry legged_neural_odometry.launch.py
 
 ```bash
 bash scripts/build-deb.sh      # 输出到 dist/
-sudo dpkg -i dist/legged-neural-odometry_1.0.0_$(dpkg --print-architecture).deb
+sudo dpkg -i dist/legged-neural-odometry_1.0.2_humble_$(dpkg --print-architecture).deb
 sudo dpkg -r legged-neural-odometry
 ```
 
-deb 装到 `/opt/legged-neural-odometry`，包名和服务都是 `legged-neural-odometry`。安装结束后 `legged-neural-odometry.service` 会启动；`/lowstate` 还没有数据时节点保持运行。卸载会停掉服务并取消开机启动。版本号来自 `pyproject.toml`，当前是 1.0.0；构建会检查它与 `Cargo.toml`、`package.xml` 一致。
+deb 装到 `/opt/legged-neural-odometry`，包名和服务都是 `legged-neural-odometry`。安装结束后 `legged-neural-odometry.service` 会启动；`/lowstate` 还没有数据时节点保持运行。卸载会停掉服务并取消开机启动。版本号来自 `pyproject.toml`，当前是 1.0.2；构建会检查它与 `Cargo.toml`、`package.xml` 一致。

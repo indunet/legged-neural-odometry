@@ -92,16 +92,18 @@ scripts/run_web.sh               # http://127.0.0.1:18078
 
 ### ROS 2 Humble
 
-Download `legged-neural-odometry_<version>_<arch>.deb` (`amd64` or `arm64`) from the
+Download `legged-neural-odometry_<version>_humble_<arch>.deb` (`amd64` or `arm64`) from the
 [Releases](../../releases) page:
 
 ```bash
-sudo dpkg -i legged-neural-odometry_<version>_$(dpkg --print-architecture).deb
+sudo dpkg -i legged-neural-odometry_<version>_humble_$(dpkg --print-architecture).deb
 ros2 topic echo /g1/odom          # after /lowstate starts publishing
 sudo dpkg -r legged-neural-odometry
 ```
 
 The package installs into `/opt/legged-neural-odometry` and starts the `legged-neural-odometry.service` systemd unit.
+The node also serves a trajectory view at `http://<robot-ip>:18088/` (top-down path with heading arrows, coloured by
+estimate quality); see [Usage](docs/usage.md#trajectory-view) for the keep-length/keep-time parameters.
 From source: `colcon build --base-paths ros2 --packages-select unitree_hg legged_neural_odometry`
 (needs ROS 2 Humble and Rust), or `bash scripts/build-deb.sh` to produce a package in `dist/`.
 

@@ -5,8 +5,8 @@ use std::time::Duration;
 
 use futures::{executor::LocalPool, task::LocalSpawnExt, StreamExt};
 use legged_neural_odometry::{
-    onnxruntime_library, ros_covariance, Odometry, OdometryError, Quality, SampleFault,
-    SensorSample,
+    onnxruntime_library, ros_covariance, web, Odometry, OdometryError, Quality, SampleFault,
+    SensorSample, Trail,
 };
 use r2r::std_srvs::srv::Empty;
 use r2r::{builtin_interfaces, nav_msgs, QosProfile};
@@ -24,6 +24,11 @@ struct Config {
     joint_sign: [f64; 8],
     model_path: String,
     yaw_drift_deg_min: Option<f64>,
+    web_enable: bool,
+    web_bind: String,
+    web_port: u16,
+    trail_length_m: f64,
+    trail_duration_s: f64,
 }
 
 struct RunState {
@@ -55,10 +60,25 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         announced_ready: false,
         wait_log_t: f64::NEG_INFINITY,
     }));
+    let trail = Arc::new(Mutex::new(Trail::new(
+        config.trail_length_m,
+        config.trail_duration_s,
+    )));
+    if config.web_enable {
+        // The odometry keeps running if the view cannot start (e.g. port in use).
+        match web::spawn(&config.web_bind, config.web_port, Arc::clone(&trail)) {
+            Ok(addr) => eprintln!("legged_neural_odometry: trajectory view on http://{addr}/"),
+            Err(error) => eprintln!(
+                "legged_neural_odometry: trajectory view disabled, cannot listen on {}:{}: {error}",
+                config.web_bind, config.web_port
+            ),
+        }
+    }
     let reset_name = format!("{}/reset", node.fully_qualified_name()?);
     let mut reset =
         node.create_service::<Empty::Service>(&reset_name, QosProfile::services_default())?;
     let reset_state = Arc::clone(&state);
+    let reset_trail = Arc::clone(&trail);
     let mut pool = LocalPool::new();
     pool.spawner().spawn_local(async move {
         while let Some(request) = reset.next().await {
@@ -68,6 +88,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 state.announced_ready = false;
                 state.wait_log_t = f64::NEG_INFINITY;
             }
+            reset_trail
+                .lock()
+                .unwrap_or_else(|poison| poison.into_inner())
+                .clear();
             eprintln!("legged_neural_odometry: reset");
             let _ = request.respond(Empty::Response {});
         }
@@ -83,6 +107,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         node.create_publisher::<nav_msgs::msg::Odometry>(&config.odom_topic, odom_qos)?;
     let clock = node.get_ros_clock();
     let sub_state = Arc::clone(&state);
+    let sub_trail = Arc::clone(&trail);
     pool.spawner().spawn_local(async move {
         while let Some(message) = sub.next().await {
             let now = {
@@ -120,6 +145,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         eprintln!("legged_neural_odometry: quality {}", result.quality.as_str());
                         state.last_quality = Some(result.quality);
                     }
+                    sub_trail
+                        .lock()
+                        .unwrap_or_else(|poison| poison.into_inner())
+                        .push(
+                            (t * 1000.0).round() as i64,
+                            result.pose,
+                            result.velocity,
+                            result.quality,
+                        );
                     if let Err(error) = publisher.publish(&odometry_message(&config, &stamp, &result)) {
                         eprintln!("legged_neural_odometry: publish failed: {error}");
                     }
@@ -130,6 +164,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 Err(OdometryError::Sample(fault)) => {
                     eprintln!("legged_neural_odometry: {fault}; resetting");
                     state.odom.reset();
+                    sub_trail
+                        .lock()
+                        .unwrap_or_else(|poison| poison.into_inner())
+                        .clear();
                     state.last_quality = None;
                     state.announced_ready = false;
                     state.wait_log_t = t;
@@ -168,6 +206,13 @@ fn read_config(node: &r2r::Node) -> Result<Config, Box<dyn std::error::Error>> {
     for (slot, sign) in joint_sign.iter_mut().zip(signs) {
         *slot = if sign < 0.0 { -1.0 } else { 1.0 };
     }
+    let web_port = node
+        .get_parameter::<Option<i64>>("web_port")?
+        .unwrap_or(18088);
+    if !(0..=65535).contains(&web_port) {
+        return Err("web_port must be in 0..65535".into());
+    }
+    let web_port = web_port as u16;
     Ok(Config {
         lowstate_topic: node
             .get_parameter::<Option<String>>("lowstate_topic")?
@@ -187,7 +232,29 @@ fn read_config(node: &r2r::Node) -> Result<Config, Box<dyn std::error::Error>> {
             .get_parameter::<Option<String>>("model_path")?
             .unwrap_or_else(|| DEFAULT_MODEL.into()),
         yaw_drift_deg_min: node.get_parameter("yaw_drift_deg_min")?,
+        web_enable: node
+            .get_parameter::<Option<bool>>("web_enable")?
+            .unwrap_or(true),
+        web_bind: node
+            .get_parameter::<Option<String>>("web_bind")?
+            .unwrap_or_else(|| "0.0.0.0".into()),
+        web_port,
+        trail_length_m: number_param(node, "trail_length_m", 50.0)?,
+        trail_duration_s: number_param(node, "trail_duration_s", 120.0)?,
     })
+}
+
+/// A float parameter that also accepts an integer (`-p trail_length_m:=50`).
+fn number_param(
+    node: &r2r::Node,
+    name: &str,
+    default: f64,
+) -> Result<f64, Box<dyn std::error::Error>> {
+    if let Ok(value) = node.get_parameter::<Option<f64>>(name) {
+        return Ok(value.unwrap_or(default));
+    }
+    let value = node.get_parameter::<Option<i64>>(name)?;
+    Ok(value.map_or(default, |v| v as f64))
 }
 
 fn sample_from_lowstate(

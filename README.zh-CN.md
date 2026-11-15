@@ -86,15 +86,16 @@ scripts/run_web.sh               # http://127.0.0.1:18078
 
 ### ROS 2 Humble
 
-从[发布页](../../releases)下载 `legged-neural-odometry_<version>_<arch>.deb`（`amd64` 或 `arm64`）：
+从[发布页](../../releases)下载 `legged-neural-odometry_<version>_humble_<arch>.deb`（`amd64` 或 `arm64`）：
 
 ```bash
-sudo dpkg -i legged-neural-odometry_<version>_$(dpkg --print-architecture).deb
+sudo dpkg -i legged-neural-odometry_<version>_humble_$(dpkg --print-architecture).deb
 ros2 topic echo /g1/odom          # /lowstate 开始发布之后
 sudo dpkg -r legged-neural-odometry
 ```
 
 包安装到 `/opt/legged-neural-odometry`，并启动 `legged-neural-odometry.service`。
+节点还在 `http://<机器人IP>:18088/` 提供轨迹视图（俯视轨迹加航向箭头，按估计质量着色），保留多长、多久的参数见[使用说明](docs/zh-CN/usage.md#轨迹视图)。
 源码构建：`colcon build --base-paths ros2 --packages-select unitree_hg legged_neural_odometry`（需要 ROS 2 Humble 与 Rust），
 或运行 `bash scripts/build-deb.sh`，在 `dist/` 下生成 deb 包。
 

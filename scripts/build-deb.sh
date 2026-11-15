@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build dist/legged-neural-odometry_<version>_<arch>.deb for ROS 2 Humble.
+# Build dist/legged-neural-odometry_<version>_humble_<arch>.deb for ROS 2 Humble.
 # The package installs under /opt/legged-neural-odometry and enables
 # legged-neural-odometry.service. Remove it with: dpkg -r legged-neural-odometry
 #
@@ -86,6 +86,9 @@ if [[ -z "${ONNX_LIB}" ]]; then
   echo "build-deb: libonnxruntime 1.31 not found" >&2
   exit 1
 fi
+# Follow symlinks. A path ending in libonnxruntime.so.1 would otherwise be
+# installed and then replaced by a symlink to itself.
+ONNX_LIB="$(readlink -f "${ONNX_LIB}")"
 
 ARCH="$(dpkg --print-architecture)"
 STAGE="$(mktemp -d)"
@@ -113,6 +116,8 @@ export LD_LIBRARY_PATH="/opt/legged-neural-odometry/lib${LD_LIBRARY_PATH:+:${LD_
 export ORT_DYLIB_PATH="/opt/legged-neural-odometry/lib/libonnxruntime.so"
 EOF
 
+install -m 0644 "${ROOT}/ros2/legged_neural_odometry/env/g1_dds.sh" "${STAGE}/${PREFIX}/g1_dds.sh"
+
 cat >"${STAGE}/lib/systemd/system/legged-neural-odometry.service" <<'EOF'
 [Unit]
 Description=Unitree G1 neural planar odometry
@@ -122,9 +127,14 @@ Wants=network-online.target
 [Service]
 Type=simple
 WorkingDirectory=/opt/legged-neural-odometry
+# HOME is required: Humble resolves ~/.ros/log and exits if it is unset.
+# ROS_LOG_DIR keeps those logs in the service directory instead.
+Environment=HOME=/root
+Environment=ROS_LOG_DIR=/var/log/legged-neural-odometry
 Environment=ORT_DYLIB_PATH=/opt/legged-neural-odometry/lib/libonnxruntime.so
 Environment=LD_LIBRARY_PATH=/opt/legged-neural-odometry/lib
-ExecStart=/bin/bash -lc 'source /opt/ros/humble/setup.bash && source /opt/legged-neural-odometry/setup.bash && exec /opt/legged-neural-odometry/lib/legged_neural_odometry/legged_neural_odometry --ros-args -r __node:=legged_neural_odometry -p model_path:=/opt/legged-neural-odometry/share/legged_neural_odometry/models/estimator.onnx'
+LogsDirectory=legged-neural-odometry
+ExecStart=/bin/bash -lc 'source /opt/ros/humble/setup.bash && source /opt/legged-neural-odometry/g1_dds.sh && source /opt/legged-neural-odometry/setup.bash && exec /opt/legged-neural-odometry/lib/legged_neural_odometry/legged_neural_odometry --ros-args -r __node:=legged_neural_odometry -p model_path:=/opt/legged-neural-odometry/share/legged_neural_odometry/models/estimator.onnx'
 Restart=on-failure
 RestartSec=5
 
@@ -132,7 +142,7 @@ RestartSec=5
 WantedBy=multi-user.target
 EOF
 
-BASE_DEPENDS="ros-humble-ros-workspace, ros-humble-nav-msgs, ros-humble-geometry-msgs, ros-humble-std-msgs, ros-humble-std-srvs, ros-humble-builtin-interfaces, ros-humble-rcl, ros-humble-rcl-action, ros-humble-rcutils, ros-humble-rmw, ros-humble-rmw-implementation, ros-humble-rosidl-runtime-c, ros-humble-rosidl-typesupport-c, ros-humble-rcl-interfaces, ros-humble-rosgraph-msgs, ros-humble-action-msgs, ros-humble-unique-identifier-msgs, ros-humble-rcl-logging-spdlog, ros-humble-libyaml-vendor, ros-humble-rosidl-default-runtime, ros-humble-rosidl-typesupport-fastrtps-c, ros-humble-rosidl-typesupport-fastrtps-cpp, ros-humble-rosidl-typesupport-introspection-c, ros-humble-rosidl-typesupport-introspection-cpp"
+BASE_DEPENDS="ros-humble-ros-workspace, ros-humble-rmw-cyclonedds-cpp, ros-humble-nav-msgs, ros-humble-geometry-msgs, ros-humble-std-msgs, ros-humble-std-srvs, ros-humble-builtin-interfaces, ros-humble-rcl, ros-humble-rcl-action, ros-humble-rcutils, ros-humble-rmw, ros-humble-rmw-implementation, ros-humble-rosidl-runtime-c, ros-humble-rosidl-typesupport-c, ros-humble-rcl-interfaces, ros-humble-rosgraph-msgs, ros-humble-action-msgs, ros-humble-unique-identifier-msgs, ros-humble-rcl-logging-spdlog, ros-humble-libyaml-vendor, ros-humble-rosidl-default-runtime, ros-humble-rosidl-typesupport-fastrtps-c, ros-humble-rosidl-typesupport-fastrtps-cpp, ros-humble-rosidl-typesupport-introspection-c, ros-humble-rosidl-typesupport-introspection-cpp"
 SHLIBS=""
 if command -v dpkg-shlibdeps >/dev/null 2>&1; then
   SHLIB_DIR="$(mktemp -d)"
@@ -211,7 +221,7 @@ EOF
 
 chmod 0755 "${STAGE}/DEBIAN/postinst" "${STAGE}/DEBIAN/prerm" "${STAGE}/DEBIAN/postrm"
 
-DEB_NAME="legged-neural-odometry_${VERSION}_${ARCH}.deb"
+DEB_NAME="legged-neural-odometry_${VERSION}_humble_${ARCH}.deb"
 mkdir -p "${ROOT}/dist"
 fakeroot dpkg-deb --root-owner-group -Zxz -z9 --build "${STAGE}" "${ROOT}/dist/${DEB_NAME}"
 echo "Wrote ${ROOT}/dist/${DEB_NAME}" >&2

@@ -89,6 +89,43 @@ value resets the estimator. Nothing is published before the standstill calibrati
 full. The accelerometer should read about 9.81 m/s² at rest; if nothing is ever published, the acceleration norm in the
 log tells you whether the driver sends accelerations in g.
 
+The installed systemd unit does not source `/home/unitree/unitree_ros2/setup.sh`. The same three settings live in
+`/opt/legged-neural-odometry/g1_dds.sh`: `ROS_DOMAIN_ID=0`, `RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`, and CycloneDDS bound
+only to `enP8p1s0`. The unit also sets `HOME=/root` and `ROS_LOG_DIR=/var/log/legged-neural-odometry`. Humble exits
+while creating the context if `HOME` is unset, because it cannot expand `~/.ros/log`.
+
+### Trajectory view
+
+The node also serves a small web page for a quick plausibility check of the odometry: open
+`http://<robot-ip>:18088/` in a browser. It shows a top-down plot (x to the right, y up, grid labelled in metres) of the
+estimated path of the current run. The line is blue where `quality` is `ok`, orange for `warn` and red for `alarm`; a
+short arrow every 0.5 m of path and a larger red arrow at the current pose show the heading (yaw), and the green dot
+is the start. The corner panel shows x, y, yaw, heading-frame velocity, quality and distance walked. Before the
+standstill calibration finishes the page says it is waiting.
+
+The page polls with short `GET /api/trail` requests (every 200 ms, one response per connection, no WebSocket). The
+first request returns the whole window; later ones pass `since=<cursor>&epoch=<epoch>` and get only the points newer
+than the cursor, plus the current pose. `oldest_t` tells the page which old points to drop. An estimator reset (the reset
+service, a gap over 100 ms, time going backwards) clears the trail and increments `epoch`; the page then starts over.
+Only the current run is kept, there is no history or replay. `curl 'http://<robot-ip>:18088/api/trail'` returns the same
+JSON (`points` are `[x, y, yaw, t_ms, quality, path_m]`, quality 0/1/2 = ok/warn/alarm).
+
+How much trail is kept is configurable; both limits apply and the older one wins:
+
+| Parameter | Default | Meaning |
+| --- | --- | --- |
+| `trail_length_m` | `50.0` | Path length kept, in metres; `0` disables the distance limit |
+| `trail_duration_s` | `120.0` | Time kept, measured back from the newest point; `0` disables the time limit |
+| `web_enable` | `true` | Serve the page |
+| `web_bind` | `0.0.0.0` | Listen address |
+| `web_port` | `18088` | Listen port |
+
+A point is stored only after the robot moved 2 cm or turned about 2°, and at most 20000 points are kept regardless of the
+limits. The page has two inputs ("last N m / N s") to look at a shorter stretch via `?length_m=&duration_s=`; a request
+can narrow the window but never exceeds the node's limits. The server has no authentication, so use it on a trusted
+network or bind it to `127.0.0.1` and use SSH port forwarding. If the port is taken the node logs it and keeps publishing
+odometry without the page. Example: `ros2 run legged_neural_odometry legged_neural_odometry --ros-args -p web_bind:=127.0.0.1 -p trail_length_m:=20`.
+
 The `unitree_hg` message definitions are in `ros2/unitree_hg` and contain only `LowState`, `IMUState` and `MotorState`
 with fields identical to the Unitree `/lowstate`. Building, packaging and running do not depend on
 `uqi-r11-robot-interface`. When Unitree changes the `LowState` fields, update this copy too, otherwise deserialization
@@ -107,11 +144,11 @@ Packaging, installing and removing. Prebuilt `amd64` and `arm64` debs are attach
 
 ```bash
 bash scripts/build-deb.sh        # writes to dist/
-sudo dpkg -i dist/legged-neural-odometry_1.0.0_$(dpkg --print-architecture).deb
+sudo dpkg -i dist/legged-neural-odometry_1.0.2_humble_$(dpkg --print-architecture).deb
 sudo dpkg -r legged-neural-odometry
 ```
 
 The deb installs into `/opt/legged-neural-odometry`; the package and service are both named
 `legged-neural-odometry`. The service starts after installation and keeps running while `/lowstate` has no data.
-Removal stops the service and disables it at boot. The version comes from `pyproject.toml` (currently 1.0.0); the
+Removal stops the service and disables it at boot. The version comes from `pyproject.toml` (currently 1.0.2); the
 build checks that it matches `Cargo.toml` and `package.xml`.

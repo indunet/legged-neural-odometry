@@ -1,10 +1,24 @@
 # Changelog
 
+## 1.0.2
+
+- Trajectory page: the info panel and the language button sit at the top right. Scroll zooms and drag pans the map; double-click resumes following the path.
+- The current pose is one outline: a circle with a triangular heading nose. The nose sides are tangents of the circle and the tip is a short arc.
+
+## 1.0.1
+
+- Debian file name includes the ROS distro: `legged-neural-odometry_<version>_humble_<arch>.deb`.
+- systemd unit sets `HOME` and `ROS_LOG_DIR` (Humble exits without `HOME`) and sources the packaged
+  `g1_dds.sh` (`ROS_DOMAIN_ID=0`, CycloneDDS on `enP8p1s0`) instead of `/home/unitree/unitree_ros2/setup.sh`.
+- ROS 2 node: built-in trajectory view at `http://<robot-ip>:18088/` (top-down path of the current run with heading
+  arrows, coloured by `quality`). Served from the node with std only and polled with short incremental requests;
+  `trail_length_m` / `trail_duration_s` set how much trail is kept, `web_enable` / `web_bind` / `web_port` the server.
+
 ## 1.0.0
 
 - ROS 2 Humble node `legged_neural_odometry` (Rust, `r2r` + `ort`): subscribes to `/lowstate`, publishes `/g1/odom`
   with pose covariance and a `reset` service. Bundled message definitions live in `ros2/unitree_hg`.
-- Debian packaging: `scripts/build-deb.sh` builds `dist/legged-neural-odometry_<version>_<arch>.deb`
+- Debian packaging: `scripts/build-deb.sh` builds `dist/legged-neural-odometry_<version>_humble_<arch>.deb`
   (installs to `/opt/legged-neural-odometry`, enables a systemd service).
 - GitHub Actions: the only workflow builds the `amd64` and `arm64` debs when a GitHub Release is published and
   attaches them (plus checksums and the ONNX model) to that release. The pytest CI workflow was removed.
