@@ -2,6 +2,7 @@
 
 use crate::rotation::{align_up_to_world, from_rotvec, Mat3};
 use crate::sample::{SampleFault, SensorSample};
+use crate::stats::quantile;
 
 const DOWN: [f64; 3] = [0.0, 0.0, -1.0];
 const WORLD_UP: [f64; 3] = [0.0, 0.0, 1.0];
@@ -10,8 +11,7 @@ pub struct Attitude {
     rotation: Mat3,
     bias: Option<[f64; 3]>,
     t: Option<f64>,
-    calibration: Vec<[f64; 6]>,
-    calibration_start: Option<f64>,
+    calibration: Vec<(f64, [f64; 14])>,
     accel_lp: Option<[f64; 3]>,
     pub ready: bool,
 }
@@ -23,7 +23,6 @@ impl Attitude {
             bias: None,
             t: None,
             calibration: Vec::new(),
-            calibration_start: None,
             accel_lp: None,
             ready: false,
         }
@@ -50,39 +49,35 @@ impl Attitude {
             let accel_norm = sample.accel[0]
                 .hypot(sample.accel[1])
                 .hypot(sample.accel[2]);
-            let max_dq = sample.dq.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
-            let quiet = max_dq < 0.08 && gyro_norm < 0.08 && (accel_norm - 9.81).abs() < 0.65;
+            let quiet = gyro_norm < 0.2 && (accel_norm - 9.81).abs() < 1.0;
             if !quiet {
                 self.calibration.clear();
-                self.calibration_start = None;
                 return Ok(DOWN);
             }
-            if self.calibration_start.is_none() {
-                self.calibration_start = Some(sample.t);
+            let mut row = [0.0; 14];
+            row[..3].copy_from_slice(&sample.gyro);
+            row[3..6].copy_from_slice(&sample.accel);
+            row[6..].copy_from_slice(&sample.q);
+            self.calibration.push((sample.t, row));
+            while sample.t - self.calibration[0].0 > 0.9 {
+                self.calibration.remove(0);
             }
-            self.calibration.push([
-                sample.gyro[0],
-                sample.gyro[1],
-                sample.gyro[2],
-                sample.accel[0],
-                sample.accel[1],
-                sample.accel[2],
-            ]);
-            if self.calibration.len() > 400 {
-                let extra = self.calibration.len() - 400;
-                self.calibration.drain(0..extra);
-            }
-            let elapsed = sample.t - self.calibration_start.unwrap();
-            if elapsed >= 0.75 && self.calibration.len() >= 50 {
-                let gyro_std = column_std(&self.calibration, 0);
-                let accel_std = column_std(&self.calibration, 3);
-                if gyro_std.into_iter().fold(0.0_f64, f64::max) < 0.02
-                    && accel_std.into_iter().fold(0.0_f64, f64::max) < 0.25
+            if sample.t - self.calibration[0].0 >= 0.75 && self.calibration.len() >= 20 {
+                let rows: Vec<[f64; 14]> = self.calibration.iter().map(|(_, r)| *r).collect();
+                let mean = column_mean(&rows);
+                let spread = (6..14)
+                    .map(|i| {
+                        let v: Vec<_> = rows.iter().map(|r| r[i]).collect();
+                        quantile(v.clone(), 0.95) - quantile(v, 0.05)
+                    })
+                    .fold(0.0_f64, f64::max);
+                if column_std(&rows, 0).into_iter().fold(0.0_f64, f64::max) < 0.02
+                    && column_std(&rows, 3).into_iter().fold(0.0_f64, f64::max) < 0.3
+                    && spread < 0.008
+                    && mean[0].hypot(mean[1]).hypot(mean[2]) < 0.08
                 {
-                    let mean = column_mean(&self.calibration);
                     self.bias = Some([mean[0], mean[1], mean[2]]);
-                    let up = [mean[3], mean[4], mean[5]];
-                    self.rotation = align_up_to_world(up);
+                    self.rotation = align_up_to_world([mean[3], mean[4], mean[5]]);
                     self.ready = true;
                 }
             }
@@ -131,8 +126,8 @@ fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
     ]
 }
 
-fn column_mean(rows: &[[f64; 6]]) -> [f64; 6] {
-    let mut mean = [0.0; 6];
+fn column_mean(rows: &[[f64; 14]]) -> [f64; 14] {
+    let mut mean = [0.0; 14];
     for row in rows {
         for (slot, value) in mean.iter_mut().zip(row) {
             *slot += *value;
@@ -146,7 +141,7 @@ fn column_mean(rows: &[[f64; 6]]) -> [f64; 6] {
 }
 
 /// Population standard deviation, matching `numpy.std` (`ddof=0`).
-fn column_std(rows: &[[f64; 6]], start: usize) -> [f64; 3] {
+fn column_std(rows: &[[f64; 14]], start: usize) -> [f64; 3] {
     let mean = column_mean(rows);
     let mut var = [0.0; 3];
     for row in rows {

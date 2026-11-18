@@ -60,11 +60,11 @@ def run(folder):
     from PIL import Image
     from .simulation import Simulation
     from .runtime import Odometry
-    sim=Simulation(seed=723,noise=True)
     # Explicit local model override is for CLI validation, not exposed by the HTTP API.
     model=ROOT/config['model'] if config.get('model') else None
     if model is not None:model.resolve().relative_to(ROOT)
     estimator=Odometry(model=model)
+    sim=Simulation(seed=723,noise=True,imu_site=estimator.metadata.get('imu_site','odom_imu'))
     sim.model.vis.global_.offwidth=width;sim.model.vis.global_.offheight=height
     if not shadows:sim.model.vis.quality.offsamples=0
     renderer=mujoco.Renderer(sim.model,height=height,width=width)

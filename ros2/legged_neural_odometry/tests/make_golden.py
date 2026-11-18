@@ -5,6 +5,8 @@ from pathlib import Path
 
 import numpy as np
 
+from scipy.spatial.transform import Rotation
+from g1_odom.hardware import G1SensorAdapter
 from g1_odom.runtime import Odometry
 from g1_odom.sensors import SensorSample
 
@@ -43,41 +45,70 @@ def dump(value):
     return value
 
 
+def write_adapter_golden():
+    cases=[]
+    for target in ([0.,0.,0.],[.04525,0.,-.08339]):
+        rotation=Rotation.from_euler('xyz',[.12,-.08,.2]).as_matrix()
+        zero=np.linspace(-.01,.01,8);scale=np.linspace(.99,1.01,8)
+        adapter=G1SensorAdapter(target_position=target,rotation_pelvis_sensor=rotation,joint_zero=zero,joint_scale=scale)
+        rows=[]
+        for i in range(80):
+            t=i*.002
+            gyro=np.array([.1*np.sin(t*2),.2*np.cos(t*2),.3+t*.1])
+            accel=np.array([.2*np.sin(t*3),.1,9.81])
+            q=np.linspace(-.1,.3,29)+t*.1;dq=np.linspace(-.2,.2,29)
+            quat=Rotation.from_euler('xyz',[.03,-.02,3.12+t*.3]).as_quat()[[3,0,1,2]]
+            sample=adapter.sample(t,gyro,accel,q,dq,quat)
+            ids=[0,1,2,3,6,7,8,9]
+            rows.append({'t':t,'gyro':gyro.tolist(),'accel':accel.tolist(),'q':q[ids].tolist(),
+                         'dq':dq[ids].tolist(),'quaternion':quat.tolist(),
+                         'expected':{'gyro':sample.gyro.tolist(),'accel':sample.accel.tolist(),'q':sample.q.tolist(),
+                                     'dq':sample.dq.tolist(),'yaw':sample.imu_yaw}})
+        cases.append({'target':target,'rotation':rotation.tolist(),'zero':zero.tolist(),'scale':scale.tolist(),'rows':rows})
+    (HERE/'adapter_golden.json').write_text(json.dumps(cases)+'\n')
+
+
 def main():
-    odom = Odometry()
-    samples = []
-    results = []
-    for i in range(1400):
-        sample = make_sample(i)
-        samples.append({
-            "t": sample.t,
-            "gyro": dump(sample.gyro),
-            "accel": dump(sample.accel),
-            "q": dump(sample.q),
-            "dq": dump(sample.dq),
-            "imu_yaw": float(sample.imu_yaw),
-            "imu_yaw_t": float(sample.imu_yaw_t),
-        })
-        result = odom.update(sample)
-        if result is None:
-            results.append(None)
-        else:
-            results.append({
-                "t": result["t"],
-                "velocity": result["velocity"],
-                "pose": result["pose"],
-                "stationary": result["stationary"],
-                "stationary_degree": result["stationary_degree"],
-                "velocity_cov": result["velocity_cov"],
-                "pose_cov": result["pose_cov"],
-                "quality": result["quality"],
-                "epistemic_speed_std": result["uncertainty"]["epistemic_speed_std"],
-            })
-    ready = sum(item is not None for item in results)
-    path = HERE / "golden.json"
-    path.write_text(json.dumps({"samples": samples, "results": results}, allow_nan=False) + "\n")
-    print(f"wrote {path} ({ready} ready frames)")
+    write_adapter_golden()
+    cases = []
+    for mode in ('regular', 'jitter_dropout_noise_stop'):
+        samples = []
+        for i in range(3000):
+            if mode != 'regular' and i % 97 in range(42, 59):
+                continue
+            sample = make_sample(i)
+            if mode != 'regular':
+                t = i*.002 + .0003*math.sin(i*.7)
+                sample.t = t
+                sample.imu_yaw_t = t
+                if t < 2.0 or t > 4.2:
+                    sample.q = .0004*np.sin(t*19+PHASE) + (0.06 if t > 4.2 else 0.)
+                    sample.dq = np.array([.5 if (i+j)%23 == 0 else 0. for j in range(8)])
+                    sample.gyro = np.array([.004, -.003, .005])
+                    sample.accel = ACCEL_STILL + .07*np.sin(t*71+np.arange(3))
+                sample.imu_yaw = 3.12 + (max(0., min(t,4.2)-2.)*.12)
+                sample.imu_yaw = math.atan2(math.sin(sample.imu_yaw), math.cos(sample.imu_yaw))
+            samples.append(sample)
+        for model in ('models/estimator.onnx',):
+            odom = Odometry(HERE.parent/model)
+            results = []
+            for sample in samples:
+                result = odom.update(sample)
+                if result is None:
+                    results.append(None)
+                else:
+                    keys=('t','velocity','raw_velocity','pose','stationary','stationary_degree',
+                          'stationary_diagnostics','velocity_cov','pose_cov','quality')
+                    row={k:result[k] for k in keys}
+                    row['epistemic_speed_std']=result['uncertainty']['epistemic_speed_std']
+                    results.append(row)
+            cases.append({'name':mode,'model':model,
+                          'samples':[{k:dump(v) for k,v in vars(s).items()} for s in samples],
+                          'results':results})
+    path = HERE / 'golden.json'
+    path.write_text(json.dumps({'cases':cases},allow_nan=False)+'\n')
+    print(f'wrote {len(cases)} Python/Rust parity traces to {path}')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

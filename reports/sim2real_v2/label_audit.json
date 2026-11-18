@@ -1,0 +1,33 @@
+{
+  "note": "labels integrated as if the network were perfect; positions against the true pelvis pose",
+  "splits": {
+    "train": {
+      "episodes": 128,
+      "frames": 202207,
+      "heading_frame_label_endpoint_mean_m": 0.13615344631951937,
+      "label_with_compensation_max_error_mean_m": 4.467822474033869e-05,
+      "label_with_compensation_max_error_max_m": 0.00012072241678279397
+    },
+    "stop_train": {
+      "episodes": 48,
+      "frames": 76023,
+      "heading_frame_label_endpoint_mean_m": 0.060050015134274416,
+      "label_with_compensation_max_error_mean_m": 2.3403752512469875e-05,
+      "label_with_compensation_max_error_max_m": 7.047532110588553e-05
+    },
+    "val": {
+      "episodes": 24,
+      "frames": 38200,
+      "heading_frame_label_endpoint_mean_m": 0.13020508161849123,
+      "label_with_compensation_max_error_mean_m": 4.4213525059415554e-05,
+      "label_with_compensation_max_error_max_m": 9.722832697466535e-05
+    },
+    "stop_val": {
+      "episodes": 12,
+      "frames": 18125,
+      "heading_frame_label_endpoint_mean_m": 0.03143449241333678,
+      "label_with_compensation_max_error_mean_m": 2.3899257438915623e-05,
+      "label_with_compensation_max_error_max_m": 6.067687638158539e-05
+    }
+  }
+}

@@ -122,9 +122,10 @@ Wants=network-online.target
 [Service]
 Type=simple
 WorkingDirectory=/opt/legged-neural-odometry
+EnvironmentFile=-/etc/default/legged-neural-odometry
 Environment=ORT_DYLIB_PATH=/opt/legged-neural-odometry/lib/libonnxruntime.so
 Environment=LD_LIBRARY_PATH=/opt/legged-neural-odometry/lib
-ExecStart=/bin/bash -lc 'source /opt/ros/humble/setup.bash && source /opt/legged-neural-odometry/setup.bash && exec /opt/legged-neural-odometry/lib/legged_neural_odometry/legged_neural_odometry --ros-args -r __node:=legged_neural_odometry -p model_path:=/opt/legged-neural-odometry/share/legged_neural_odometry/models/estimator.onnx'
+ExecStart=/opt/legged-neural-odometry/lib/legged_neural_odometry/run_service.sh
 Restart=on-failure
 RestartSec=5
 

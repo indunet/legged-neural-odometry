@@ -1,0 +1,479 @@
+{
+  "generation": "g1_planar_v2",
+  "window_selection": {
+    "rule": "adopt 50 frames only if extra-validation mean endpoint error improves by >= 5%",
+    "scores": {
+      "25": {
+        "velocity_rmse": [
+          0.009886532562756345,
+          0.008692600932918512
+        ],
+        "planar_rmse_sum": 0.018579133495674856,
+        "trajectory_bias_mean_mps": 0.00452284333756926,
+        "selection_score": 0.023101976833244116,
+        "endpoint_mean_m": 0.08205691629503645,
+        "episodes": 36
+      },
+      "50": {
+        "velocity_rmse": [
+          0.015717970358233684,
+          0.019192840570218656
+        ],
+        "planar_rmse_sum": 0.03491081092845234,
+        "trajectory_bias_mean_mps": 0.008514364227110369,
+        "selection_score": 0.04342517515556271,
+        "endpoint_mean_m": 0.15781353487448277,
+        "episodes": 36
+      }
+    },
+    "endpoint_gain": -0.9232203938430084,
+    "chosen_window": 25,
+    "data": "extra validation val+stop_val; world-low-pass labels; ideal yaw; lag compensation; no stationary gate"
+  },
+  "window": 25,
+  "mean_source": {
+    "rule": "lowest extra-validation vx+vy RMSE plus mean 2/4/8s displacement error per second",
+    "scores": {
+      "seed0": {
+        "velocity_rmse": [
+          0.009886532562756345,
+          0.008692600932918512
+        ],
+        "planar_rmse_sum": 0.018579133495674856,
+        "trajectory_bias_mean_mps": 0.00452284333756926,
+        "selection_score": 0.023101976833244116,
+        "endpoint_mean_m": 0.08205691629503645,
+        "episodes": 36
+      },
+      "seed1": {
+        "velocity_rmse": [
+          0.00971743140760844,
+          0.009020495980164961
+        ],
+        "planar_rmse_sum": 0.0187379273877734,
+        "trajectory_bias_mean_mps": 0.004293414777951614,
+        "selection_score": 0.023031342165725017,
+        "endpoint_mean_m": 0.07737483495263281,
+        "episodes": 36
+      },
+      "seed2": {
+        "velocity_rmse": [
+          0.00957313895812875,
+          0.008913983562628453
+        ],
+        "planar_rmse_sum": 0.018487122520757203,
+        "trajectory_bias_mean_mps": 0.004425859903691226,
+        "selection_score": 0.02291298242444843,
+        "endpoint_mean_m": 0.07802893403368548,
+        "episodes": 36
+      },
+      "ensemble": {
+        "velocity_rmse": [
+          0.008932794998961567,
+          0.008143816017486585
+        ],
+        "planar_rmse_sum": 0.017076611016448154,
+        "trajectory_bias_mean_mps": 0.003990830004605416,
+        "selection_score": 0.021067441021053568,
+        "endpoint_mean_m": 0.07112806528931939,
+        "episodes": 36
+      }
+    },
+    "chosen": "ensemble"
+  },
+  "primary": null,
+  "export": {
+    "path": "/root/g1_odometry/runs/sim2real_v2/w25_ensemble/estimator.onnx",
+    "parameters": 19236,
+    "max_parity_error": 1.550590604892932e-05
+  },
+  "staging_sha256": "9f0ef77f8dd5c4bc9e2a17672ac384c387a410c012612cac9ed973cb393aa7f9",
+  "members": {
+    "0": {
+      "mean": {
+        "seed": 0,
+        "window": 25,
+        "metrics": {
+          "arch": "tcn",
+          "features": "finetuned",
+          "window": 25,
+          "channels": 24,
+          "parameters": 5978,
+          "train_windows": 244813,
+          "val_windows": 29193,
+          "train_episodes": 158,
+          "val_episodes": 18,
+          "val_rmse": {
+            "vx": 0.010374617980412913,
+            "vy": 0.00950377103117026
+          },
+          "outputs": [
+            "vx",
+            "vy"
+          ],
+          "datasets": [
+            "/root/g1_odometry/data/g1_planar_v2/train",
+            "/root/g1_odometry/data/g1_planar_v2/stop_train"
+          ],
+          "init": "/root/g1_odometry/runs/w25_seed0/checkpoint.pt",
+          "static_boost": 1.0,
+          "lr": 0.0005,
+          "select": "loss",
+          "vz_cap": null,
+          "vz_cap_met": true,
+          "inherited_weights": true,
+          "device": "cpu",
+          "seconds": 18.59559077396989,
+          "selected_epoch": 16,
+          "selection_validation_loss": 4.948858975168734e-05,
+          "trajectory_weight": 0.5,
+          "trajectory_validation": {
+            "2s": {
+              "bias_mse": 1.746672387525905e-05,
+              "displacement_mean_m": 0.010756658390164375
+            },
+            "4s": {
+              "bias_mse": 1.1162142982357182e-05,
+              "displacement_mean_m": 0.015898261219263077
+            },
+            "8s": {
+              "bias_mse": 1.098231314244913e-05,
+              "displacement_mean_m": 0.03366514667868614
+            }
+          },
+          "recipe": "frame Huber + continuous world displacement"
+        },
+        "label_frame": "world_lowpass",
+        "labels_sha256": "3610923acc1d265e13cf6bb0dc1e117b76ca813fcea517cb00213645f762e1f8",
+        "trainer_sha256": "3cf833bdb8410099d8c1d666043802877ed4ec1e03543a9c4af93a1e64f37083",
+        "training_data_sha256": "307a34ffa4e889b55ec8b0ca9424e0404aa131d873815ec1debd4c42da7d5476",
+        "sensor_pipeline_sha256": "56fd9c2b7946ac4f288ab30de4ff7f429401f3fa8ac8e092574ba7ecfe1e6681",
+        "trajectory_sha256": "0045555e96250da8f33e91de737b145df807640b3dad3176203da25933109b13",
+        "mean_recipe": {
+          "epochs": 16,
+          "steps_per_epoch": 100,
+          "batch": 256,
+          "lr": 0.0005,
+          "static_boost": 1.0,
+          "trajectory_weight": 0.5,
+          "trajectory_batch": 2
+        },
+        "initial_checkpoint_sha256": "ce8adeb61d79a6c481af24190fadc22edbf616ed4ff7925fddc460ce6d8db25e"
+      },
+      "variance": {
+        "seed": 0,
+        "window": 25,
+        "selected_epoch": 4,
+        "val_nll": -4.15398533707781,
+        "history": [
+          {
+            "epoch": 1,
+            "train_nll": -4.1652601033449175,
+            "val_nll": -4.139890913890959
+          },
+          {
+            "epoch": 2,
+            "train_nll": -4.164252477884292,
+            "val_nll": -4.150622538940735
+          },
+          {
+            "epoch": 3,
+            "train_nll": -4.1707460343837734,
+            "val_nll": -4.153463143923093
+          },
+          {
+            "epoch": 4,
+            "train_nll": -4.188170182704925,
+            "val_nll": -4.15398533707781
+          }
+        ],
+        "recipe": {
+          "epochs": 4,
+          "steps_per_epoch": 80,
+          "batch": 256,
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "loss": "Gaussian NLL 0.5*(log var + r^2/var), mean frozen",
+          "selection": "minimum in-pool validation NLL"
+        },
+        "labels_sha256": "3610923acc1d265e13cf6bb0dc1e117b76ca813fcea517cb00213645f762e1f8",
+        "trainer_sha256": "3cf833bdb8410099d8c1d666043802877ed4ec1e03543a9c4af93a1e64f37083",
+        "training_data_sha256": "307a34ffa4e889b55ec8b0ca9424e0404aa131d873815ec1debd4c42da7d5476",
+        "sensor_pipeline_sha256": "56fd9c2b7946ac4f288ab30de4ff7f429401f3fa8ac8e092574ba7ecfe1e6681",
+        "trajectory_sha256": "0045555e96250da8f33e91de737b145df807640b3dad3176203da25933109b13",
+        "mean_recipe": {
+          "epochs": 16,
+          "steps_per_epoch": 100,
+          "batch": 256,
+          "lr": 0.0005,
+          "static_boost": 1.0,
+          "trajectory_weight": 0.5,
+          "trajectory_batch": 2
+        },
+        "mean_checkpoint_sha256": "ead03a10e5b3c8055faca8770a42ce5398b7e7b7297be0598e1da1bea488fd55"
+      }
+    },
+    "1": {
+      "mean": {
+        "seed": 1,
+        "window": 25,
+        "metrics": {
+          "arch": "tcn",
+          "features": "finetuned",
+          "window": 25,
+          "channels": 24,
+          "parameters": 5978,
+          "train_windows": 246523,
+          "val_windows": 27483,
+          "train_episodes": 158,
+          "val_episodes": 18,
+          "val_rmse": {
+            "vx": 0.01190015146096949,
+            "vy": 0.010522307989518932
+          },
+          "outputs": [
+            "vx",
+            "vy"
+          ],
+          "datasets": [
+            "/root/g1_odometry/data/g1_planar_v2/train",
+            "/root/g1_odometry/data/g1_planar_v2/stop_train"
+          ],
+          "init": "/root/g1_odometry/runs/w25_seed1/checkpoint.pt",
+          "static_boost": 1.0,
+          "lr": 0.0005,
+          "select": "loss",
+          "vz_cap": null,
+          "vz_cap_met": true,
+          "inherited_weights": true,
+          "device": "cpu",
+          "seconds": 16.121426878497005,
+          "selected_epoch": 15,
+          "selection_validation_loss": 6.302743489008768e-05,
+          "trajectory_weight": 0.5,
+          "trajectory_validation": {
+            "2s": {
+              "bias_mse": 1.9225139112677425e-05,
+              "displacement_mean_m": 0.0113168153911829
+            },
+            "4s": {
+              "bias_mse": 2.5889661628752947e-05,
+              "displacement_mean_m": 0.02020895853638649
+            },
+            "8s": {
+              "bias_mse": 5.972537564957747e-06,
+              "displacement_mean_m": 0.02539628930389881
+            }
+          },
+          "recipe": "frame Huber + continuous world displacement"
+        },
+        "label_frame": "world_lowpass",
+        "labels_sha256": "3610923acc1d265e13cf6bb0dc1e117b76ca813fcea517cb00213645f762e1f8",
+        "trainer_sha256": "3cf833bdb8410099d8c1d666043802877ed4ec1e03543a9c4af93a1e64f37083",
+        "training_data_sha256": "307a34ffa4e889b55ec8b0ca9424e0404aa131d873815ec1debd4c42da7d5476",
+        "sensor_pipeline_sha256": "56fd9c2b7946ac4f288ab30de4ff7f429401f3fa8ac8e092574ba7ecfe1e6681",
+        "trajectory_sha256": "0045555e96250da8f33e91de737b145df807640b3dad3176203da25933109b13",
+        "mean_recipe": {
+          "epochs": 16,
+          "steps_per_epoch": 100,
+          "batch": 256,
+          "lr": 0.0005,
+          "static_boost": 1.0,
+          "trajectory_weight": 0.5,
+          "trajectory_batch": 2
+        },
+        "initial_checkpoint_sha256": "bcfe03f2ad041841c857645f38f2f6c006c70b50dd5d334ca7d2c693437c4e21"
+      },
+      "variance": {
+        "seed": 1,
+        "window": 25,
+        "selected_epoch": 4,
+        "val_nll": -4.041962552703034,
+        "history": [
+          {
+            "epoch": 1,
+            "train_nll": -4.14412507712841,
+            "val_nll": -4.014293246336371
+          },
+          {
+            "epoch": 2,
+            "train_nll": -4.166527962684631,
+            "val_nll": -4.0356172594194595
+          },
+          {
+            "epoch": 3,
+            "train_nll": -4.18776832818985,
+            "val_nll": -4.041208570980242
+          },
+          {
+            "epoch": 4,
+            "train_nll": -4.171501898765564,
+            "val_nll": -4.041962552703034
+          }
+        ],
+        "recipe": {
+          "epochs": 4,
+          "steps_per_epoch": 80,
+          "batch": 256,
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "loss": "Gaussian NLL 0.5*(log var + r^2/var), mean frozen",
+          "selection": "minimum in-pool validation NLL"
+        },
+        "labels_sha256": "3610923acc1d265e13cf6bb0dc1e117b76ca813fcea517cb00213645f762e1f8",
+        "trainer_sha256": "3cf833bdb8410099d8c1d666043802877ed4ec1e03543a9c4af93a1e64f37083",
+        "training_data_sha256": "307a34ffa4e889b55ec8b0ca9424e0404aa131d873815ec1debd4c42da7d5476",
+        "sensor_pipeline_sha256": "56fd9c2b7946ac4f288ab30de4ff7f429401f3fa8ac8e092574ba7ecfe1e6681",
+        "trajectory_sha256": "0045555e96250da8f33e91de737b145df807640b3dad3176203da25933109b13",
+        "mean_recipe": {
+          "epochs": 16,
+          "steps_per_epoch": 100,
+          "batch": 256,
+          "lr": 0.0005,
+          "static_boost": 1.0,
+          "trajectory_weight": 0.5,
+          "trajectory_batch": 2
+        },
+        "mean_checkpoint_sha256": "d43517339c3849a2e7a03ac619e4bff29a4ad56453930dc1aeb2abfeaeec52d4"
+      }
+    },
+    "2": {
+      "mean": {
+        "seed": 2,
+        "window": 25,
+        "metrics": {
+          "arch": "tcn",
+          "features": "finetuned",
+          "window": 25,
+          "channels": 24,
+          "parameters": 5978,
+          "train_windows": 247135,
+          "val_windows": 26871,
+          "train_episodes": 158,
+          "val_episodes": 18,
+          "val_rmse": {
+            "vx": 0.010926941871596794,
+            "vy": 0.009699275545001653
+          },
+          "outputs": [
+            "vx",
+            "vy"
+          ],
+          "datasets": [
+            "/root/g1_odometry/data/g1_planar_v2/train",
+            "/root/g1_odometry/data/g1_planar_v2/stop_train"
+          ],
+          "init": "/root/g1_odometry/runs/w25_seed2/checkpoint.pt",
+          "static_boost": 1.0,
+          "lr": 0.0005,
+          "select": "loss",
+          "vz_cap": null,
+          "vz_cap_met": true,
+          "inherited_weights": true,
+          "device": "cpu",
+          "seconds": 16.045483266934752,
+          "selected_epoch": 15,
+          "selection_validation_loss": 5.290551568379699e-05,
+          "trajectory_weight": 0.5,
+          "trajectory_validation": {
+            "2s": {
+              "bias_mse": 8.637714017822873e-06,
+              "displacement_mean_m": 0.007862634025514126
+            },
+            "4s": {
+              "bias_mse": 2.835792111000046e-05,
+              "displacement_mean_m": 0.0250385832041502
+            },
+            "8s": {
+              "bias_mse": 1.155415884568356e-05,
+              "displacement_mean_m": 0.035311874002218246
+            }
+          },
+          "recipe": "frame Huber + continuous world displacement"
+        },
+        "label_frame": "world_lowpass",
+        "labels_sha256": "3610923acc1d265e13cf6bb0dc1e117b76ca813fcea517cb00213645f762e1f8",
+        "trainer_sha256": "3cf833bdb8410099d8c1d666043802877ed4ec1e03543a9c4af93a1e64f37083",
+        "training_data_sha256": "307a34ffa4e889b55ec8b0ca9424e0404aa131d873815ec1debd4c42da7d5476",
+        "sensor_pipeline_sha256": "56fd9c2b7946ac4f288ab30de4ff7f429401f3fa8ac8e092574ba7ecfe1e6681",
+        "trajectory_sha256": "0045555e96250da8f33e91de737b145df807640b3dad3176203da25933109b13",
+        "mean_recipe": {
+          "epochs": 16,
+          "steps_per_epoch": 100,
+          "batch": 256,
+          "lr": 0.0005,
+          "static_boost": 1.0,
+          "trajectory_weight": 0.5,
+          "trajectory_batch": 2
+        },
+        "initial_checkpoint_sha256": "de58c4f6a04668bda25feb109fdccb64cf8ff60eeb30705eff1fc342c1da64fd"
+      },
+      "variance": {
+        "seed": 2,
+        "window": 25,
+        "selected_epoch": 4,
+        "val_nll": -4.09704129655344,
+        "history": [
+          {
+            "epoch": 1,
+            "train_nll": -4.139042776823044,
+            "val_nll": -4.081561267258382
+          },
+          {
+            "epoch": 2,
+            "train_nll": -4.167515844106674,
+            "val_nll": -4.091963287849819
+          },
+          {
+            "epoch": 3,
+            "train_nll": -4.177089768648147,
+            "val_nll": -4.096446513260113
+          },
+          {
+            "epoch": 4,
+            "train_nll": -4.161863926053047,
+            "val_nll": -4.09704129655344
+          }
+        ],
+        "recipe": {
+          "epochs": 4,
+          "steps_per_epoch": 80,
+          "batch": 256,
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "loss": "Gaussian NLL 0.5*(log var + r^2/var), mean frozen",
+          "selection": "minimum in-pool validation NLL"
+        },
+        "labels_sha256": "3610923acc1d265e13cf6bb0dc1e117b76ca813fcea517cb00213645f762e1f8",
+        "trainer_sha256": "3cf833bdb8410099d8c1d666043802877ed4ec1e03543a9c4af93a1e64f37083",
+        "training_data_sha256": "307a34ffa4e889b55ec8b0ca9424e0404aa131d873815ec1debd4c42da7d5476",
+        "sensor_pipeline_sha256": "56fd9c2b7946ac4f288ab30de4ff7f429401f3fa8ac8e092574ba7ecfe1e6681",
+        "trajectory_sha256": "0045555e96250da8f33e91de737b145df807640b3dad3176203da25933109b13",
+        "mean_recipe": {
+          "epochs": 16,
+          "steps_per_epoch": 100,
+          "batch": 256,
+          "lr": 0.0005,
+          "static_boost": 1.0,
+          "trajectory_weight": 0.5,
+          "trajectory_batch": 2
+        },
+        "mean_checkpoint_sha256": "4bbddcd564741533667f5bc2c5ac54451f1deb5df25c4b07c362e621ea095f1c"
+      }
+    }
+  },
+  "labels_sha256": "3610923acc1d265e13cf6bb0dc1e117b76ca813fcea517cb00213645f762e1f8",
+  "trainer_sha256": "3cf833bdb8410099d8c1d666043802877ed4ec1e03543a9c4af93a1e64f37083",
+  "training_data_sha256": "307a34ffa4e889b55ec8b0ca9424e0404aa131d873815ec1debd4c42da7d5476",
+  "sensor_pipeline_sha256": "56fd9c2b7946ac4f288ab30de4ff7f429401f3fa8ac8e092574ba7ecfe1e6681",
+  "trajectory_sha256": "0045555e96250da8f33e91de737b145df807640b3dad3176203da25933109b13",
+  "mean_recipe": {
+    "epochs": 16,
+    "steps_per_epoch": 100,
+    "batch": 256,
+    "lr": 0.0005,
+    "static_boost": 1.0,
+    "trajectory_weight": 0.5,
+    "trajectory_batch": 2
+  }
+}

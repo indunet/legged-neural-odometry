@@ -2,13 +2,57 @@
 
 # 使用方法
 
+## 1.2.0 SDK 接入
+
+静止检测、固定频率组帧和 SDK 适配已更新。默认 `Odometry()` 与 ROS2 共用包内 1.2.0 新权重：
+
+```python
+from g1_odom.runtime import Odometry
+
+odom = Odometry()  # 1.2.0: ROS2 package model
+adapter = odom.sensor_adapter()  # 按当前模型元数据选择 IMU 目标位置
+
+# t_device：设备采样时间，单调秒；不要用网络回调的到达时间代替。
+# low_state：G1 SDK LowState；输入原始 motor_state.q/dq 与 imu_state。
+sample = adapter.from_low_state(low_state, t_device)
+result = odom.update(sample)
+```
+
+适配器使用髋膝电机索引 `[0,1,2,3,6,7,8,9]`；要求 rad/rad/s 的绝对关节角，不能减行走策略默认姿态。
+`angle_convention='relative'` 会被明确拒绝；数值本身无法可靠区分已经减过默认姿态的角度。
+SDK 四元数约定为 wxyz；先完成传感器到骨盆的旋转，再计算骨盆 yaw。
+
+默认物理安装位置为官方 XML 的 `[0.04525,0,-0.08339] m`，必须按实际机器确认。
+可通过 `rotation_pelvis_sensor`、`imu_position`、`joint_zero`、`joint_scale` 传入已知外参和标定值。
+适配器根据模型目标位置处理角加速度/向心加速度杆臂项：v1 目标为骨盆原点，1.2.0 模型目标为原有骨盆 IMU。
+首次没有角加速度历史，后续用相邻设备时间样本计算；高噪声陀螺的微分仍可能降低杆臂补偿质量。
+躯干 IMU 会明确拒绝，需先结合动态腰部运动学转换，不能假设它刚性固定在骨盆上。
+
+异步 IMU/编码器可传 `imu_t`、`joint_t`。默认允许的相对时间差为 4 ms，超限拒收，不能通过统一改写时间戳冒充同步。
+这一步验证已对齐的数据，独立异步流应先按各自设备时间缓存/对齐，再交给适配器。
+已有正确坐标和模型目标位置下的八关节 `SensorSample` 也可直接调用 `update`。
+
+组帧采用固定 20 ms 设备时间网格：IMU 按时间加权，关节/重力/yaw 插值；跨丢包会顺序处理所有完整帧，返回最新结果。
+`result['t']` 为特征帧时刻，可能略早于最新传感器包。丢失的高频信息无法通过插值恢复，应保持原始高频输入。
+
+静止排查请记录 `raw_velocity`、`stationary_degree`、`stationary_diagnostics` 和门控后的 `velocity`。
+`stationary_diagnostics` 含关节角跨度、关节速度 P90、陀螺 P90、加速度 MAD 标准差与判定原因。
+可用 `Odometry(stationary_config={...})` 配置 `dq_max`、`gyro_max`、`accel_std_max`、`q_span_max`、`q_step_max`、`dwell_s`；
+默认值来自本次仿真回归，不能视为已经完成真机标定。进入静止需要完整窗口和持续时间，明确运动会释放零速约束。
+持续静止的零速修正不再受网络速度大小限制；恒速被搬运/无关节运动的滑动仅靠这些传感器仍可能不可观测。
+
+完成对照后，按用户要求统一采用新权重作为默认；此前标称直行、弧线退化与覆盖率不足的记录继续保留，不能解释为已经通过真机精度验收。见
+[1.2.0 部署报告](../../reports/1.2.0/deployment.md)。
+
+Rust ROS2 节点已同步上述预处理、静止门控与传感器适配行为。真机部署需重新编译安装节点，不能只替换 ONNX 权重。
+
 ## 推理接口
 
 ```python
 from g1_odom.runtime import Odometry
 from g1_odom.sensors import SensorSample
 
-odom = Odometry()            # 默认 releases/estimator.onnx；也可传成员列表 + calibration='releases/calibration.json'
+odom = Odometry()            # 默认 ros2/legged_neural_odometry/models/estimator.onnx；也可传成员列表 + calibration='ros2/legged_neural_odometry/models/calibration.json'
 # yaw 是硬件 IMU 输出、已变换到骨盆坐标系的姿态 yaw，单位 rad，例如 low_state.imu_state.rpy[2]（需核对安装坐标系）。
 result = odom.update(SensorSample(t, gyro, accel, q, dq, imu_yaw=yaw, imu_yaw_t=t))
 # result: None（尚未就绪／未形成新帧）或
@@ -24,7 +68,7 @@ result = odom.update(SensorSample(t, gyro, accel, q, dq, imu_yaw=yaw, imu_yaw_t=
 - 时间戳为单调递增秒；IMU 单位 rad/s、m/s²，竖直静止时比力约为 `[0, 0, +9.81]`。传感器坐标 x 前、y 左、z 上。
 - q/dq 是八个髋膝关节，单位 rad、rad/s；顺序见 `g1_odom.common.JOINTS`（左右腿依次 hip_pitch、hip_roll、hip_yaw、knee）。
 - 传感器 500 Hz，网络特征 50 Hz。归一化包含在 ONNX 内，特征名、采样率、窗口、标签坐标系与校准参数写入模型元数据。
-- 模拟 IMU 位于骨盆原点，姿态与骨盆一致；接真实 IMU 时需按外参变换，有位置偏置时要处理杆臂效应。
+- v1 权重的模拟 IMU 位于骨盆原点；1.2.0 模型使用模型原有骨盆 IMU，位置写入模型元数据。两者坐标轴均与骨盆一致；按目标位置处理外参与杆臂效应。
 - 速度位于重力对齐的骨盆航向坐标系；位姿相对启动就绪时刻，yaw 以首次就绪时为零点，连续处理 ±π 跨界。
 - `imu_yaw` 缺失或非法时报错，不会退回陀螺积分；`imu_yaw_t` 不能晚于样本，也不能比样本旧超过 20 ms（这是拒收上限，不是推荐延迟）。
 - 网络重力特征由原始陀螺与加速度构造，需要至少 0.75 秒连续静止完成标定；仿真开头用固定支架提供 1 秒静止。
@@ -37,12 +81,12 @@ result = odom.update(SensorSample(t, gyro, accel, q, dq, imu_yaw=yaw, imu_yaw_t=
 
 ## 发布文件
 
-`releases/` 下：
+`ros2/legged_neural_odometry/models/` 下（`releases/` 仅保留历史 v1 对照模型）：
 
 - `estimator.onnx`：三种子集成，输入 `features`（1 × 25 × 25），输出 `velocity`、`aleatoric_var`、`epistemic_var`；元数据 `calibration` 含校准参数。
 - `members/estimator_seed{0,1,2}.onnx`：单个种子，输出 `velocity`、`log_var`。
 - `calibration.json`、`model.json`（窗口与均值来源的验证集依据、标签／训练器／训练数据哈希）、`runtime.json`（输出字段约定）。
-- `implementation.json`：发布时的实现文件哈希快照，路径为目录整理前的布局（`g1_odom/…`、`web/…`），仅作历史记录。
+- `implementation.json`：发布时的实现文件哈希快照，仅作为训练时的历史记录，后续部署整合不会改写训练来源。
 
 ## Web 控制台
 
@@ -61,9 +105,10 @@ scripts/run_web.sh               # http://127.0.0.1:18078，可指定 --host 0.0
 
 ## ROS 2 节点
 
-`ros2/legged_neural_odometry` 是 ROS 2 Humble 节点。它订阅 `/lowstate`（`unitree_hg/msg/LowState`，reliable、keep-last 10），取 G1 SDK 关节下标 `0, 1, 2, 3, 6, 7, 8, 9`（左右腿的 hip_pitch、hip_roll、hip_yaw、knee）和 `imu_state` 的陀螺、加速度、`rpy[2]`。特征就绪后以约 50 Hz 发布 `/g1/odom`（`nav_msgs/Odometry`）。`frame_id` 默认 `odom`，`child_frame_id` 默认 `pelvis`。位姿相对首次就绪时刻。`twist.linear.x/y` 是航向系速度，`angular.z` 是闭合该帧的陀螺 z。重置服务是 `/legged_neural_odometry/reset`。
+`ros2/legged_neural_odometry` 是 ROS 2 Humble 节点。它订阅 `/lowstate`（`unitree_hg/msg/LowState`，reliable、keep-last 10），取 G1 SDK 关节下标 `0, 1, 2, 3, 6, 7, 8, 9`（左右腿的 hip_pitch、hip_roll、hip_yaw、knee）和 `imu_state` 的陀螺、加速度、四元数，转换到骨盆坐标并处理模型要求的杆臂。特征就绪后以约 50 Hz 发布 `/g1/odom`（`nav_msgs/Odometry`）。`frame_id` 默认 `odom`，`child_frame_id` 默认 `pelvis`。位姿相对首次就绪时刻。`twist.linear.x/y` 是航向系速度，`angular.z` 是闭合该帧的陀螺 z。重置服务是 `/legged_neural_odometry/reset`。
 
-`LowState` 没有时间戳，节点用自己的时钟。间隔超过 100 ms、时间倒退或出现非有限值时重置估计器。静止标定完成前，以及窗口未满时，不发布里程计。加速度静止时应接近 9.81 m/s²；若一直不发布，日志里的加速度模长可以用来判断驱动是否把加速度发成了 g。
+节点使用 `LowState.tick` 构造设备时间（`tick_period_s` 默认 0.001 秒，需核对驱动）。重复 tick 丢弃，溢出展开；跳变或间隔超过 100 ms 重置。
+ROS 消息时间以首包到达时间锚定并跟随设备帧时间，不能代替绝对时钟同步。显式 `timestamp_source:=arrival` 可退回到达时间，并输出警告。非有限数据也会重置。静止标定完成前，以及窗口未满时，不发布里程计。加速度静止时应接近 9.81 m/s²；若一直不发布，日志里的加速度模长可以用来判断驱动是否把加速度发成了 g。
 
 `unitree_hg` 消息定义放在 `ros2/unitree_hg`，只含 `LowState`、`IMUState`、`MotorState`，字段与宇树 `/lowstate` 一致。编译、打包和运行都不再依赖 `uqi-r11-robot-interface`。宇树侧升级 `LowState` 字段时，要同步更新这份拷贝，否则反序列化会错位。
 
@@ -79,8 +124,40 @@ ros2 launch legged_neural_odometry legged_neural_odometry.launch.py
 
 ```bash
 bash scripts/build-deb.sh      # 输出到 dist/
-sudo dpkg -i dist/legged-neural-odometry_1.0.0_$(dpkg --print-architecture).deb
+sudo dpkg -i dist/legged-neural-odometry_1.2.0_$(dpkg --print-architecture).deb
 sudo dpkg -r legged-neural-odometry
 ```
 
-deb 装到 `/opt/legged-neural-odometry`，包名和服务都是 `legged-neural-odometry`。安装结束后 `legged-neural-odometry.service` 会启动；`/lowstate` 还没有数据时节点保持运行。卸载会停掉服务并取消开机启动。版本号来自 `pyproject.toml`，当前是 1.0.0；构建会检查它与 `Cargo.toml`、`package.xml` 一致。
+deb 装到 `/opt/legged-neural-odometry`，包名和服务都是 `legged-neural-odometry`。安装结束后 `legged-neural-odometry.service` 会启动；`/lowstate` 还没有数据时节点保持运行。卸载会停掉服务并取消开机启动。版本号来自 `pyproject.toml`，当前是 1.2.0；构建会检查它与 `Cargo.toml`、`package.xml` 一致。
+
+
+## ROS2 1.2.0 部署与参数
+
+重新编译安装后，节点默认读取包内 `models/estimator.onnx`，直接启动即可：
+
+```bash
+ros2 launch legged_neural_odometry legged_neural_odometry.launch.py
+ros2 topic echo /g1/odom/diagnostics
+```
+
+普通 launch 与打包服务均加载新版默认权重。可传 `model_path:=/绝对路径/estimator.onnx` 指定权重，
+或 `params_file:=/绝对路径/runtime.yaml` 指定参数；模板在 `ros2/legged_neural_odometry/config/runtime.yaml`。
+传感器必须提供原始绝对关节角，以及有效的 wxyz IMU 四元数；节点按安装旋转转换到骨盆后提取 yaw，不再直接取 `rpy[2]`。
+IMU 目标位置由当前 ONNX 元数据选择，旧权重转到骨盆原点，1.2.0 模型使用原有骨盆 IMU。
+静止阈值使用 `stationary_dq_max`、`stationary_gyro_max`、`stationary_accel_std_max`、`stationary_q_span_max`、
+`stationary_q_step_max`、`stationary_dwell_s`、`stationary_tau` 配置；修改 YAML 后重启节点。
+
+默认假定一个 tick 为 1 ms，需通过驱动/录包确认；若一直为零或单位不同，应修复驱动或设置正确 `tick_period_s`。
+一个 `LowState` 只有共同 tick，无法验证内部 IMU/编码器的独立采样偏差，驱动需先完成同步。
+ROS 适配器的时间差检查只对实际提供的独立时间有效，不能把同一个 tick 当作已经证明内部同步。
+
+`.deb` 服务也直接使用 1.2.0 新模型。如需指定其他模型或参数，可在 `/etc/default/legged-neural-odometry` 中设置：
+
+```bash
+G1_ODOM_MODEL_PATH=/opt/legged-neural-odometry/share/legged_neural_odometry/models/estimator.onnx
+# 可选：G1_ODOM_PARAMS_FILE=/绝对路径/runtime.yaml
+```
+
+然后 `sudo systemctl restart legged-neural-odometry`。使用该服务时应避免同时启动另一个发布同一话题的节点。
+默认模型仍有已记录的标称误差回退与覆盖率不足；统一部署不改变这些评测事实。Humble 容器验证见
+[1.2.0 部署报告](../../reports/1.2.0/deployment.md)。

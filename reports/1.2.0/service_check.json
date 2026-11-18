@@ -1,0 +1,7 @@
+{
+  "pass": true,
+  "default_model": "/opt/legged-neural-odometry/share/legged_neural_odometry/models/estimator.onnx",
+  "preprocessing_version": 2,
+  "model_override_required": false,
+  "obsolete_model_directory_installed": false
+}

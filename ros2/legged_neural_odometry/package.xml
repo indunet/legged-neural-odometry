@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <package format="3">
   <name>legged_neural_odometry</name>
-  <version>1.0.0</version>
+  <version>1.2.0</version>
   <description>Unitree G1 neural planar odometry node.</description>
   <maintainer email="deng_ran@aliyun.com">Deng Ran</maintainer>
   <license>Apache-2.0</license>

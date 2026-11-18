@@ -84,7 +84,10 @@ def main():
     p.add_argument('--device')
     p.add_argument('--workers', type=int, default=8)
     p.add_argument('--skip-online', action='store_true')
+    p.add_argument('--development',action='store_true',help='270 episodes and bounded training; separate v2 candidate')
     a = p.parse_args()
+    from .train import configure_recipe
+    configure_recipe(a.development)
     RUN.mkdir(parents=True, exist_ok=True)
     REPORT.mkdir(parents=True, exist_ok=True)
     selected = STAGES if a.stage == 'all' else (a.stage,)
@@ -96,7 +99,7 @@ def main():
         if 'collect' in selected:
             from .dataset import collect
             progress(status='collecting')
-            collect(workers=a.workers)
+            collect(workers=a.workers,development=a.development)
         if 'audit' in selected:
             from .dataset import audit
             progress(status='auditing')
@@ -105,7 +108,7 @@ def main():
             label_audit()
         if 'train' in selected:
             from .train import train_all
-            train_all(a.device)
+            train_all(a.device,development=a.development)
         if 'calibrate' in selected:
             from .train import calibrate
             calibrate()

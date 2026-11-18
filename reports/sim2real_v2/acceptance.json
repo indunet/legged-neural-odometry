@@ -1,0 +1,17 @@
+{
+  "promotion_recommended": false,
+  "gates": {
+    "all_runtime_traces_completed": true,
+    "standing_noise_at_least_50pct_less_drift": true,
+    "forward_preserves_motion": true,
+    "forward_no_material_regression": false,
+    "slow_forward_preserves_motion": true,
+    "slow_forward_no_material_regression": true,
+    "arc_preserves_motion": true,
+    "arc_no_material_regression": false,
+    "stop_go_preserves_motion": true,
+    "stop_go_no_material_regression": false
+  },
+  "rule": "static noise drift at least halves; motion retained; nominal endpoint no worse than baseline + max(10%, 1cm)",
+  "note": "Engineering regression gate only; passing does not certify hardware performance."
+}

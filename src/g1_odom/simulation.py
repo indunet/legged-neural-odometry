@@ -23,6 +23,7 @@ class Policy:
         # Unitree's deployment code feeds a zero gait phase when |command| < 0.1 so the robot stands still;
         # without it the policy steps in place and drifts. Pass False only to reproduce data recorded before the fix.
         self.gate_standing = gate_standing
+        self.gait_period = .6
         self.path = FLAT_POLICY
         self.session = session(self.path)
         self.meta = self.session.get_modelmeta().custom_metadata_map
@@ -50,7 +51,7 @@ class Policy:
         R = data.xmat[self.base].reshape(3, 3)
         gyro = data.sensor('odom_gyro').data.copy()
         q, dq = data.qpos[self.qids], data.qvel[self.vids]
-        phase = ((data.time - 1.) / .6) % 1.
+        phase = ((data.time - 1.) / self.gait_period) % 1.
         gait = np.array([np.sin(2*np.pi*phase), np.cos(2*np.pi*phase)])
         if self.gate_standing and np.linalg.norm(command) < .1:
             gait[:] = 0.
@@ -121,7 +122,10 @@ def build_model(policy):
     return mujoco.MjModel.from_xml_string(ET.tostring(root, encoding='unicode'))
 
 class Simulation:
-    def __init__(self, seed=0, noise=True, randomize=False, gate_standing=True):
+    def __init__(self, seed=0, noise=True, randomize=False, gate_standing=True, imu_site='odom_imu'):
+        if imu_site not in ('odom_imu','imu_in_pelvis'):
+            raise ValueError('expected a pelvis-mounted IMU site')
+        self.imu_site=imu_site
         self.policy = Policy(gate_standing)
         self.model = build_model(self.policy)
         self.policy.bind(self.model)
@@ -166,8 +170,8 @@ class Simulation:
 
     def observe(self, imu_yaw=False):
         d = self.data
-        gyro = d.sensor('odom_gyro').data.copy()
-        accel = d.sensor('odom_accel').data.copy()
+        gyro = d.sensor('imu_ang_vel' if self.imu_site=='imu_in_pelvis' else 'odom_gyro').data.copy()
+        accel = d.sensor('imu_lin_acc' if self.imu_site=='imu_in_pelvis' else 'odom_accel').data.copy()
         q, dq = d.qpos[self.qids].copy(), d.qvel[self.vids].copy()
         if self.noise:
             self._gyro_walk += self.rng.normal(0, self.gyro_walk_std*np.sqrt(DT), 3)
@@ -177,7 +181,7 @@ class Simulation:
             dq += self.rng.normal(0,self.joint_velocity_std,8)
         # Explicit ideal attitude-output emulator. Not measured Unitree hardware
         # accuracy; raw-IMU noise and neural features are unchanged.
-        R=d.site_xmat[self.model.site('odom_imu').id].reshape(3,3)
+        R=d.site_xmat[self.model.site(self.imu_site).id].reshape(3,3)
         yaw=float(np.arctan2(R[1,0],R[0,0])) if imu_yaw else None
         return SensorSample(float(d.time), gyro, accel, q, dq, yaw,
                             float(d.time) if imu_yaw else None)

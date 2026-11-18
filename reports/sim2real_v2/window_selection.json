@@ -1,0 +1,30 @@
+{
+  "rule": "adopt 50 frames only if extra-validation mean endpoint error improves by >= 5%",
+  "scores": {
+    "25": {
+      "velocity_rmse": [
+        0.009886532562756345,
+        0.008692600932918512
+      ],
+      "planar_rmse_sum": 0.018579133495674856,
+      "trajectory_bias_mean_mps": 0.00452284333756926,
+      "selection_score": 0.023101976833244116,
+      "endpoint_mean_m": 0.08205691629503645,
+      "episodes": 36
+    },
+    "50": {
+      "velocity_rmse": [
+        0.015717970358233684,
+        0.019192840570218656
+      ],
+      "planar_rmse_sum": 0.03491081092845234,
+      "trajectory_bias_mean_mps": 0.008514364227110369,
+      "selection_score": 0.04342517515556271,
+      "endpoint_mean_m": 0.15781353487448277,
+      "episodes": 36
+    }
+  },
+  "endpoint_gain": -0.9232203938430084,
+  "chosen_window": 25,
+  "data": "extra validation val+stop_val; world-low-pass labels; ideal yaw; lag compensation; no stationary gate"
+}

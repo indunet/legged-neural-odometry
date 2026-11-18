@@ -10,7 +10,7 @@ find_package(std_srvs REQUIRED)
 set(CARGO_TARGET_DIR "${CMAKE_CURRENT_BINARY_DIR}/cargo")
 
 add_custom_target(${PROJECT_NAME}_cargo ALL
-  COMMAND ${CMAKE_COMMAND} -E env "CARGO_TARGET_DIR=${CARGO_TARGET_DIR}"
+  COMMAND ${CMAKE_COMMAND} -E env "CARGO_TARGET_DIR=${CARGO_TARGET_DIR}" "MAKEFLAGS="
           cargo build --release --locked --features ros
           --manifest-path "${CMAKE_CURRENT_SOURCE_DIR}/Cargo.toml"
   WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
@@ -22,12 +22,16 @@ install(PROGRAMS "${CARGO_TARGET_DIR}/release/${PROJECT_NAME}"
   DESTINATION lib/${PROJECT_NAME}
 )
 
-install(DIRECTORY launch
+install(PROGRAMS scripts/run_service.sh DESTINATION lib/${PROJECT_NAME})
+
+install(DIRECTORY launch config
   DESTINATION share/${PROJECT_NAME}
 )
 
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../../releases/estimator.onnx"
-  DESTINATION share/${PROJECT_NAME}/models
+# The ROS2 package owns the 1.2.0 model and its calibration/metadata.
+install(DIRECTORY models
+  DESTINATION share/${PROJECT_NAME}
+  FILES_MATCHING PATTERN "*.onnx" PATTERN "*.json" PATTERN "*.md"
 )
 
 ament_package()

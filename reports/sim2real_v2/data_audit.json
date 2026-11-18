@@ -1,0 +1,48 @@
+{
+  "pass": true,
+  "data_root": "/root/g1_odometry/data/g1_planar_v2",
+  "errors": [],
+  "splits": {
+    "odometry": {
+      "episodes": 10,
+      "falls": 0,
+      "uncalibrated": 0
+    },
+    "stop_val": {
+      "episodes": 12,
+      "falls": 0,
+      "uncalibrated": 0
+    },
+    "stop_train": {
+      "episodes": 48,
+      "falls": 0,
+      "uncalibrated": 0
+    },
+    "val": {
+      "episodes": 24,
+      "falls": 0,
+      "uncalibrated": 0
+    },
+    "test_ood": {
+      "episodes": 12,
+      "falls": 7,
+      "uncalibrated": 0
+    },
+    "stop_test": {
+      "episodes": 12,
+      "falls": 0,
+      "uncalibrated": 0
+    },
+    "test_iid": {
+      "episodes": 24,
+      "falls": 0,
+      "uncalibrated": 0
+    },
+    "train": {
+      "episodes": 128,
+      "falls": 0,
+      "uncalibrated": 0
+    }
+  },
+  "files_sha256": "6b8beae9fc7bb5e63160a3eedca9fa5b8d0e2507bef0c365ab4bed7143365153"
+}

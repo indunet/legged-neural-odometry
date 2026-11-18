@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.0 — 2026-11-18
+
+- Robust standstill detection uses encoder displacement, quantiles/MAD, entry dwell and exit hysteresis;
+  strong standstill suppresses network velocity bias regardless of its magnitude.
+- Fixed 20 ms feature frames use time-weighted IMU data, interpolated joints/heading and process all frames across gaps.
+- G1 SDK adapter validates absolute joint angles, motor mapping, sensor timing and IMU extrinsics/lever-arm correction.
+- New data uses the native pelvis IMU with residual mounting, encoder, timing, vibration and dropout randomization.
+- Continuous 2/4/8 s displacement supervision and model selection, with resumable training.
+- Consolidate the 270-trajectory ensemble, calibration and metadata into `ros2/legged_neural_odometry/models/`.
+  At user request, the new model is the unified ROS2/Python default after comparison. Historical acceptance failures
+  and nominal-motion regressions remain documented; the old weights are retained only for historical comparison.
+- Rust ROS 2 now matches the Python v2 runtime: robust standstill/configurable thresholds, fixed frames, device tick
+  unwrapping, quaternion/extrinsic/lever-arm adapter and model-contract validation. Diagnostics expose raw/gated velocity.
+- Install a single default model owned by the ROS2 package, remove the model-variant switch, and configure the service through
+  `/etc/default/legged-neural-odometry`. Humble Docker builds and end-to-end topic tests validate both models.
+
 ## 1.0.0
 
 - ROS 2 Humble node `legged_neural_odometry` (Rust, `r2r` + `ort`): subscribes to `/lowstate`, publishes `/g1/odom`

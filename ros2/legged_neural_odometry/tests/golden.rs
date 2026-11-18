@@ -5,6 +5,8 @@ use serde::Deserialize;
 
 #[derive(Deserialize)]
 struct Golden {
+    name: String,
+    model: String,
     samples: Vec<GoldenSample>,
     results: Vec<Option<GoldenResult>>,
 }
@@ -24,6 +26,8 @@ struct GoldenSample {
 struct GoldenResult {
     t: f64,
     velocity: [f64; 2],
+    raw_velocity: [f64; 2],
+    stationary_diagnostics: serde_json::Value,
     pose: [f64; 3],
     stationary: bool,
     stationary_degree: f64,
@@ -38,7 +42,7 @@ fn onnxruntime() -> PathBuf {
 }
 
 fn model() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../releases/estimator.onnx")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("models/estimator.onnx")
 }
 
 fn sample_at(index: usize, yaw: f64) -> SensorSample {
@@ -55,9 +59,20 @@ fn sample_at(index: usize, yaw: f64) -> SensorSample {
 
 #[test]
 fn matches_python_odometry() {
-    let golden: Golden = serde_json::from_str(include_str!("golden.json")).expect("golden json");
+    #[derive(Deserialize)]
+    struct Cases {
+        cases: Vec<Golden>,
+    }
+    let cases: Cases = serde_json::from_str(include_str!("golden.json")).expect("golden json");
+    for golden in cases.cases {
+        check_trace(golden);
+    }
+}
+fn check_trace(golden: Golden) {
+    eprintln!("checking {} {}", golden.model, golden.name);
     assert_eq!(golden.samples.len(), golden.results.len());
-    let mut odom = Odometry::open(&model(), &onnxruntime(), None).expect("open model");
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(&golden.model);
+    let mut odom = Odometry::open(&path, &onnxruntime(), None).expect("open model");
     let mut ready = 0;
     let mut worst = [0.0_f64; 6];
     for (sample, expected) in golden.samples.iter().zip(&golden.results) {
@@ -76,6 +91,11 @@ fn matches_python_odometry() {
             (None, None) => {}
             (Some(got), Some(expected)) => {
                 ready += 1;
+                assert!(max_abs2(got.raw_velocity, expected.raw_velocity) < 1e-5);
+                assert_eq!(
+                    got.stationary_diagnostics.reason,
+                    expected.stationary_diagnostics["reason"].as_str().unwrap()
+                );
                 worst[0] = worst[0].max((got.t - expected.t).abs());
                 worst[1] = worst[1].max(max_abs2(got.velocity, expected.velocity));
                 worst[2] = worst[2].max(max_abs3(got.pose, expected.pose));
@@ -99,6 +119,7 @@ fn matches_python_odometry() {
         ready > 50,
         "expected the window to become ready, got {ready}"
     );
+    assert!(worst[0] <= 1e-9, "frame time {}", worst[0]);
     assert!(worst[1] <= 1e-5, "velocity {}", worst[1]);
     assert!(worst[2] <= 1e-5, "pose {}", worst[2]);
     assert!(worst[3] <= 1e-6, "standstill {}", worst[3]);

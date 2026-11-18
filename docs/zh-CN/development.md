@@ -26,6 +26,29 @@ G1 模型和步行策略放在 `assets/unitree_g1/`，来源与校验和记录�
 
 ## 复现完整流程
 
+v2 的数据、检查点、报告、候选权重与原始 v1 分开。下面命令选择独立工作目录，避免不同数据规模或训练配方复用同一检查点：
+
+```bash
+# 完整配方：3110 条新轨迹，三个种子，40×600 steps，含 2/4/8 秒位移损失。
+G1_ODOM_ARTIFACT_ROOT="$PWD/outputs/full_v2" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  .venv/bin/python -m g1_odom run --device cpu --skip-online
+
+# 本次已完成的 bounded 配方：270 条，均值 16×100，batch 256，旧均值权重微调；方差 4×80。
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  .venv/bin/python -m g1_odom run --development --device cpu --skip-online
+
+# 对照固定版本旧实现与新运行时/候选，含 60 秒静止和 30 秒慢走/启停/扰动。
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  .venv/bin/python scripts/verify_sim2real_v2.py --workers 4
+```
+
+`G1_ODOM_ARTIFACT_ROOT` 只改变生成数据和训练产物的位置；第三方模型与源码仍从仓库读取。
+未设置时，v2 数据在 `data/g1_planar_v2/`，检查点在 `runs/sim2real_v2/`，报告在 `reports/sim2real_v2/`，
+候选在 `outputs/training/models/`。训练与校准不会自动覆盖 `ros2/legged_neural_odometry/models/` 中的部署权重。
+`--development` 的各阶段恢复都应保留同一标志。完整配方耗时取决于 CPU/GPU 和采样资源，不能把 270 条验证当作完成了 3110 条重训。
+
+## 分阶段命令
+
 ```bash
 # 采集（已有且配置一致的轨迹直接复用）→ 数据审计 → 标签审计 → 训练 → 校准 → 测试；每个阶段都可中断后恢复
 .venv/bin/python -m g1_odom run --device cpu
@@ -33,13 +56,12 @@ G1 模型和步行策略放在 `assets/unitree_g1/`，来源与校验和记录�
 .venv/bin/python -m g1_odom run --stage evaluate --skip-online
 ```
 
-阶段为 `collect`、`audit`、`labels`、`train`、`calibrate`、`evaluate`。数据在 `data/g1_planar/`，检查点与日志在 `runs/`，
-报告在 `reports/`。训练只接受 `data/g1_planar/` 下的数据；检查点记录标签、训练器与训练数据的哈希，不一致时拒绝复用，需换新的运行目录。
-采样默认最多 8 个进程，可在 `resources.json` 的 `workers` 或命令行 `--workers` 里调小。
-在 GPU 上完整重训约 15 分钟；同一流程在 CPU 上会明显更久，数值也不会和 GPU 训练逐位一致。
+阶段为 `collect`、`audit`、`labels`、`train`、`calibrate`、`evaluate`。训练只接受对应 v2 工作目录的数据；
+检查点记录标签、训练器、传感器处理、轨迹损失、数据哈希与实际配方，不一致时拒绝复用。
+一次使用一张 GPU 或 CPU、最多 8 个采样进程。
 
-> `src/g1_odom/labels.py` 与 `trainer.py` 的内容哈希写入了检查点和 `releases/model.json`。修改这两个文件（包括仅调整格式）
-> 会使现有检查点失效。
+检查点记录源码内容哈希，仅调整格式也可能使其失效。采样默认最多 8 个进程，可通过 `workers` 或 `--workers` 调小。
+候选实现哈希是训练时的历史快照，合并后应另行验证运行时兼容性。Rust ROS2 已完成移植，并在 Humble Docker 中通过编译与真实话题回归，见 [验证报告](../../reports/sim2real_v2/ros2_integration.md)。
 
 ## 测试
 

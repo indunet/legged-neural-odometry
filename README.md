@@ -13,6 +13,16 @@ covariance. A ROS 2 Humble node (Rust, ONNX Runtime) publishes it as `nav_msgs/O
 > tests use the ideal simulated attitude as the IMU yaw. The results are **not** a statement about accuracy on a real
 > robot.
 
+## Version 1.2.0 deployment
+
+The ROS 2 package owns the runtime, launch, configuration and model in `ros2/legged_neural_odometry/`.
+The updated model is `models/estimator.onnx`; normal launch, the packaged service and Python `Odometry()` use it
+by default. No model-variant switch is needed. Training exports to `outputs/training/models/` for later review.
+
+The new model is now the default at the user's request after comparison. Recorded nominal-motion regressions and
+covariance-coverage failures remain in the historical report; this integration does not certify hardware accuracy.
+See the [1.2.0 deployment report](reports/1.2.0/deployment.md).
+
 ![Web console](docs/images/web_odometry.png)
 
 ## What this repository does
@@ -25,7 +35,7 @@ flowchart LR
     D --> E["Train 3 TCN seeds<br/>+ variance heads"]
     E --> F["Calibrate uncertainty"]
     F --> G["Evaluate on locked<br/>test sets"]
-    G --> H["releases/estimator.onnx"]
+    G --> H["ros2/legged_neural_odometry/models/estimator.onnx"]
     H --> I["ROS 2 Humble package<br/>(.deb on GitHub Releases)"]
 ```
 
@@ -37,7 +47,7 @@ flowchart LR
 4. **Deploy**: the exported ONNX model is used by the Python runtime (`g1_odom.runtime.Odometry`), the web console and
    the ROS 2 node.
 
-## Results
+## Results (historical v1 evaluation)
 
 | Test set (evaluated once, after weights were locked) | Mean endpoint error | Pose 2σ coverage |
 |---|---:|---:|
@@ -65,7 +75,7 @@ pip install -e .
 from g1_odom.runtime import Odometry
 from g1_odom.sensors import SensorSample
 
-odom = Odometry()   # loads releases/estimator.onnx
+odom = Odometry()   # loads ros2/legged_neural_odometry/models/estimator.onnx
 # yaw: hardware IMU yaw already expressed in the pelvis frame, in rad
 result = odom.update(SensorSample(t, gyro, accel, q, dq, imu_yaw=yaw, imu_yaw_t=t))
 # result is None (not ready yet) or a dict with velocity / pose / pose_cov / uncertainty / quality
@@ -204,14 +214,15 @@ flowchart LR
     robot["G1 /lowstate<br/>unitree_hg/LowState"] --> rosNode
     subgraph rosNode [legged_neural_odometry node, Rust]
         direction TB
-        ext["Joint indices 0-3, 6-9<br/>+ IMU gyro, accel, rpy[2]"] --> core["Features, ONNX Runtime<br/>(load-dynamic), covariance"]
+        ext["Joint indices 0-3, 6-9<br/>+ IMU gyro, accel, quaternion"] --> core["Features, ONNX Runtime<br/>(load-dynamic), covariance"]
     end
     rosNode --> odom["/g1/odom<br/>nav_msgs/Odometry, about 50 Hz"]
     reset["/legged_neural_odometry/reset<br/>std_srvs/Empty"] --> rosNode
 ```
 
-The node uses its own clock because `LowState` has no timestamp. A gap above 100 ms, time going backwards or a
-non-finite value resets the estimator. Nothing is published until the standstill calibration and the first window are
+The node uses `LowState.tick` for fixed device-time frames and anchors ROS header time to the first arrival.
+The configurable tick period defaults to 1 ms and must be verified on the driver. A gap above 100 ms, tick
+discontinuity or non-finite input resets the estimator. Nothing is published until the standstill calibration and the first window are
 complete. Messages are defined in `ros2/unitree_hg` (identical field layout to the Unitree `/lowstate`), so building and
 running do not depend on the Unitree SDK. Details are in [docs/usage.md](docs/usage.md).
 
@@ -243,7 +254,7 @@ This is the only GitHub Actions workflow. It checks that the tag matches the ver
 ├── src/g1_odom/        Python package: simulation, data, training, evaluation, runtime, web console
 ├── ros2/               ROS 2 Humble: legged_neural_odometry (Rust node) and unitree_hg (messages)
 ├── assets/unitree_g1/  G1 model, meshes and walking policy from Unitree (see NOTICE.md)
-├── releases/           released ONNX models, calibration and metadata
+├── releases/           historical v1 model and calibration for comparison
 ├── reports/            evaluation report and per-stage audits
 ├── configs/            resource config example and asset hash lock
 ├── scripts/            setup, web launcher, deb packaging, asset check, web smoke test

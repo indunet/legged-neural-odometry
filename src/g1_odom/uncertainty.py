@@ -9,11 +9,10 @@ CHI2_2DOF_68 = 2.2788
 QUALITY_LEVELS = ('ok', 'warn', 'alarm')
 
 
-def gate_keep(velocity, degree, speed_full=.01, speed_off=.02):
+def gate_keep(velocity, degree):
     """The factor ``StandstillDetector.gate_velocity`` multiplies the velocity by."""
-    speed = np.linalg.norm(np.asarray(velocity, dtype=float), axis=-1)
-    weight = np.clip((speed_off-speed)/(speed_off-speed_full), 0., 1.)
-    return 1.-np.asarray(degree, dtype=float)*weight
+    return np.broadcast_to(1.-np.clip(np.asarray(degree, dtype=float), 0., 1.),
+                           np.asarray(velocity).shape[:-1])
 
 
 def velocity_variance(aleatoric, epistemic, keep, cal):

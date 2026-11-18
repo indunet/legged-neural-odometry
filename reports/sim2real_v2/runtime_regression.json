@@ -1,0 +1,928 @@
+{
+  "protocol": "same physical traces and sensor faults; public runtimes; legacy aligned includes native-to-origin lever compensation",
+  "limitations": [
+    "Simulation only; synthetic faults are not measured hardware error.",
+    "Standing bias is an injected 0.06 rad encoder fault outside training bounds.",
+    "Slow-forward and stop-go regressions check that zero-velocity gating preserves motion."
+  ],
+  "candidate_sha256": "240c2a03bd2e05d358ecd115f99c6c82bb52568165b5eb149393dca7dd436a5a",
+  "baseline_sha256": "ff2858e1cc46a00bdc04e595407c5c6e7e4a8d4f1697a11da4b3b7abfea99269",
+  "baseline_revision": "47bc27c87788e9e77fb04568c1ba803d03b8d0a5",
+  "cases": [
+    {
+      "scene": "standing",
+      "seed": 820001,
+      "fell": false,
+      "results": {
+        "legacy_raw_pelvis": {
+          "ready": true,
+          "endpoint_m": 0.008164681611063289,
+          "ate_m": 0.005448692962827306,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9910344827586207,
+          "speed_mean_mps": 1.1222549912946948e-05,
+          "seconds": 57.98000000002734
+        },
+        "legacy_aligned": {
+          "ready": true,
+          "endpoint_m": 0.008176230182114731,
+          "ate_m": 0.005461393587025901,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9910344827586207,
+          "speed_mean_mps": 1.048627748486671e-05,
+          "seconds": 57.98000000002734
+        },
+        "v2_runtime_old_weights": {
+          "ready": true,
+          "endpoint_m": 0.008319906998439215,
+          "ate_m": 0.0056260780964671984,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9893103448275862,
+          "speed_mean_mps": 2.3456108060733857e-05,
+          "seconds": 57.980000000000004
+        },
+        "v2_candidate": {
+          "ready": true,
+          "endpoint_m": 0.00825784146130427,
+          "ate_m": 0.005567996578818528,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9893103448275862,
+          "speed_mean_mps": 2.277869137377538e-05,
+          "seconds": 57.980000000000004
+        }
+      }
+    },
+    {
+      "scene": "standing_noise",
+      "seed": 820001,
+      "fell": false,
+      "results": {
+        "legacy_raw_pelvis": {
+          "ready": true,
+          "endpoint_m": 0.07620446473352464,
+          "ate_m": 0.04341748665225633,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.0043930900898051135,
+          "seconds": 57.98000000002734
+        },
+        "legacy_aligned": {
+          "ready": true,
+          "endpoint_m": 0.07667694385646934,
+          "ate_m": 0.04378820134372569,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.0043970456391254145,
+          "seconds": 57.98000000002734
+        },
+        "v2_runtime_old_weights": {
+          "ready": true,
+          "endpoint_m": 0.008035555278313606,
+          "ate_m": 0.00532206670507005,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9893103448275862,
+          "speed_mean_mps": 2.069756047648461e-05,
+          "seconds": 57.980000000000004
+        },
+        "v2_candidate": {
+          "ready": true,
+          "endpoint_m": 0.00802775838587825,
+          "ate_m": 0.005315549684787126,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9893103448275862,
+          "speed_mean_mps": 1.93215375638712e-05,
+          "seconds": 57.980000000000004
+        }
+      }
+    },
+    {
+      "scene": "standing_bias",
+      "seed": 820001,
+      "fell": false,
+      "results": {
+        "legacy_raw_pelvis": {
+          "ready": true,
+          "endpoint_m": 2.8084527514938404,
+          "ate_m": 1.629897268744508,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9910344827586207,
+          "speed_mean_mps": 0.048304217176745885,
+          "seconds": 57.98000000002734
+        },
+        "legacy_aligned": {
+          "ready": true,
+          "endpoint_m": 2.8074146476124775,
+          "ate_m": 1.6289995461316649,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9910344827586207,
+          "speed_mean_mps": 0.04828387680120463,
+          "seconds": 57.98000000002734
+        },
+        "v2_runtime_old_weights": {
+          "ready": true,
+          "endpoint_m": 0.046599529960295906,
+          "ate_m": 0.04633079289870051,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9796551724137931,
+          "speed_mean_mps": 0.0008326769590868425,
+          "seconds": 57.980000000000004
+        },
+        "v2_candidate": {
+          "ready": true,
+          "endpoint_m": 0.03932098650366068,
+          "ate_m": 0.039141974691777465,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9796551724137931,
+          "speed_mean_mps": 0.0007000434770101479,
+          "seconds": 57.980000000000004
+        }
+      }
+    },
+    {
+      "scene": "forward",
+      "seed": 820001,
+      "fell": false,
+      "results": {
+        "legacy_raw_pelvis": {
+          "ready": true,
+          "endpoint_m": 0.10022158783007215,
+          "ate_m": 0.061925261160074636,
+          "path_m": 11.338057545564434,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.4012824922515169,
+          "seconds": 27.97999999999426
+        },
+        "legacy_aligned": {
+          "ready": true,
+          "endpoint_m": 0.008449052676786637,
+          "ate_m": 0.0048492639832553135,
+          "path_m": 11.338057545564434,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.397607011612146,
+          "seconds": 27.97999999999426
+        },
+        "v2_runtime_old_weights": {
+          "ready": true,
+          "endpoint_m": 0.005002550472789158,
+          "ate_m": 0.007587587011354355,
+          "path_m": 11.338057545564434,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.39803647573550216,
+          "seconds": 27.98
+        },
+        "v2_candidate": {
+          "ready": true,
+          "endpoint_m": 0.03077554117611144,
+          "ate_m": 0.022169426086531212,
+          "path_m": 11.338057545564434,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.3989265212196874,
+          "seconds": 27.98
+        }
+      }
+    },
+    {
+      "scene": "slow_forward",
+      "seed": 820001,
+      "fell": false,
+      "results": {
+        "legacy_raw_pelvis": {
+          "ready": true,
+          "endpoint_m": 0.03652275903151086,
+          "ate_m": 0.024938452239974436,
+          "path_m": 4.96885196708172,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.166928914377195,
+          "seconds": 27.97999999999426
+        },
+        "legacy_aligned": {
+          "ready": true,
+          "endpoint_m": 0.016027658461568346,
+          "ate_m": 0.008733923598048888,
+          "path_m": 4.96885196708172,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.16526482576302381,
+          "seconds": 27.97999999999426
+        },
+        "v2_runtime_old_weights": {
+          "ready": true,
+          "endpoint_m": 0.013615617330739389,
+          "ate_m": 0.00798188511881636,
+          "path_m": 4.96885196708172,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.1654236518554118,
+          "seconds": 27.98
+        },
+        "v2_candidate": {
+          "ready": true,
+          "endpoint_m": 0.028752023454252044,
+          "ate_m": 0.016416393026440122,
+          "path_m": 4.96885196708172,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.16585483236408646,
+          "seconds": 27.98
+        }
+      }
+    },
+    {
+      "scene": "arc",
+      "seed": 820001,
+      "fell": false,
+      "results": {
+        "legacy_raw_pelvis": {
+          "ready": true,
+          "endpoint_m": 0.019904783746164296,
+          "ate_m": 0.015349139708972982,
+          "path_m": 8.446808867128292,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.297257056555439,
+          "seconds": 27.97999999999426
+        },
+        "legacy_aligned": {
+          "ready": true,
+          "endpoint_m": 0.0030763024409902,
+          "ate_m": 0.0041296584558374715,
+          "path_m": 8.446808867128292,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.29374250252257195,
+          "seconds": 27.97999999999426
+        },
+        "v2_runtime_old_weights": {
+          "ready": true,
+          "endpoint_m": 0.003426805121222226,
+          "ate_m": 0.00433020966982841,
+          "path_m": 8.446808867128292,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.2940590709121582,
+          "seconds": 27.98
+        },
+        "v2_candidate": {
+          "ready": true,
+          "endpoint_m": 0.01632929248414238,
+          "ate_m": 0.013889510773557304,
+          "path_m": 8.446808867128292,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.2951275855103504,
+          "seconds": 27.98
+        }
+      }
+    },
+    {
+      "scene": "stop_go",
+      "seed": 820001,
+      "fell": false,
+      "results": {
+        "legacy_raw_pelvis": {
+          "ready": true,
+          "endpoint_m": 0.06142406422600785,
+          "ate_m": 0.04223659923316382,
+          "path_m": 5.852331494823662,
+          "stationary_fraction": 0.33071428571428574,
+          "speed_mean_mps": 0.2043097369744673,
+          "seconds": 27.97999999999426
+        },
+        "legacy_aligned": {
+          "ready": true,
+          "endpoint_m": 0.011094576718464255,
+          "ate_m": 0.007743093847345778,
+          "path_m": 5.852331494823662,
+          "stationary_fraction": 0.33071428571428574,
+          "speed_mean_mps": 0.20237009871378583,
+          "seconds": 27.97999999999426
+        },
+        "v2_runtime_old_weights": {
+          "ready": true,
+          "endpoint_m": 0.015123779764209123,
+          "ate_m": 0.01099569146250912,
+          "path_m": 5.852331494823662,
+          "stationary_fraction": 0.30642857142857144,
+          "speed_mean_mps": 0.2027825005225958,
+          "seconds": 27.98
+        },
+        "v2_candidate": {
+          "ready": true,
+          "endpoint_m": 0.027118970732781803,
+          "ate_m": 0.02006918169659518,
+          "path_m": 5.852331494823662,
+          "stationary_fraction": 0.30642857142857144,
+          "speed_mean_mps": 0.20270517671190533,
+          "seconds": 27.98
+        }
+      }
+    },
+    {
+      "scene": "forward_faults",
+      "seed": 820001,
+      "fell": false,
+      "results": {
+        "legacy_raw_pelvis": {
+          "ready": true,
+          "endpoint_m": 0.20548060698355597,
+          "ate_m": 0.11141964176543419,
+          "path_m": 11.342730630774437,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.3904923717093207,
+          "seconds": 27.989999999994254
+        },
+        "legacy_aligned": {
+          "ready": true,
+          "endpoint_m": 0.2715706265549897,
+          "ate_m": 0.14983129440960952,
+          "path_m": 11.342730630774437,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.3880494232955176,
+          "seconds": 27.989999999994254
+        },
+        "v2_runtime_old_weights": {
+          "ready": true,
+          "endpoint_m": 0.19525985866789827,
+          "ate_m": 0.10947364569917038,
+          "path_m": 11.338056301216398,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.3910331216477867,
+          "seconds": 27.98
+        },
+        "v2_candidate": {
+          "ready": true,
+          "endpoint_m": 0.10057128840659536,
+          "ate_m": 0.05331624003254515,
+          "path_m": 11.338056301216398,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.3945946618558203,
+          "seconds": 27.98
+        }
+      }
+    },
+    {
+      "scene": "standing",
+      "seed": 820002,
+      "fell": false,
+      "results": {
+        "legacy_raw_pelvis": {
+          "ready": true,
+          "endpoint_m": 0.00830999894934152,
+          "ate_m": 0.005590282194858335,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9906896551724138,
+          "speed_mean_mps": 1.5057213371113189e-05,
+          "seconds": 57.98000000002734
+        },
+        "legacy_aligned": {
+          "ready": true,
+          "endpoint_m": 0.008314899649717284,
+          "ate_m": 0.005596607032879422,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9906896551724138,
+          "speed_mean_mps": 1.4428735629870451e-05,
+          "seconds": 57.98000000002734
+        },
+        "v2_runtime_old_weights": {
+          "ready": true,
+          "endpoint_m": 0.008684537021634235,
+          "ate_m": 0.006003752985582162,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9889655172413793,
+          "speed_mean_mps": 3.198336673079629e-05,
+          "seconds": 57.980000000000004
+        },
+        "v2_candidate": {
+          "ready": true,
+          "endpoint_m": 0.00851238650352137,
+          "ate_m": 0.005835768574059731,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9889655172413793,
+          "speed_mean_mps": 2.7749111964213798e-05,
+          "seconds": 57.980000000000004
+        }
+      }
+    },
+    {
+      "scene": "standing_noise",
+      "seed": 820002,
+      "fell": false,
+      "results": {
+        "legacy_raw_pelvis": {
+          "ready": true,
+          "endpoint_m": 0.10184686143393624,
+          "ate_m": 0.052872064775740975,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.004515563612073963,
+          "seconds": 57.98000000002734
+        },
+        "legacy_aligned": {
+          "ready": true,
+          "endpoint_m": 0.101646685670215,
+          "ate_m": 0.05275508432490126,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.004513919298753753,
+          "seconds": 57.98000000002734
+        },
+        "v2_runtime_old_weights": {
+          "ready": true,
+          "endpoint_m": 0.005028443036575328,
+          "ate_m": 0.0045208608756942764,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9562068965517241,
+          "speed_mean_mps": 0.00011772341999359331,
+          "seconds": 57.980000000000004
+        },
+        "v2_candidate": {
+          "ready": true,
+          "endpoint_m": 0.005298386359020443,
+          "ate_m": 0.00440082653515491,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9562068965517241,
+          "speed_mean_mps": 0.00010593031254310965,
+          "seconds": 57.980000000000004
+        }
+      }
+    },
+    {
+      "scene": "standing_bias",
+      "seed": 820002,
+      "fell": false,
+      "results": {
+        "legacy_raw_pelvis": {
+          "ready": true,
+          "endpoint_m": 3.0253557195332195,
+          "ate_m": 1.742027699326578,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9906896551724138,
+          "speed_mean_mps": 0.052019573313139056,
+          "seconds": 57.98000000002734
+        },
+        "legacy_aligned": {
+          "ready": true,
+          "endpoint_m": 3.0252023868492484,
+          "ate_m": 1.7419031818762696,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9906896551724138,
+          "speed_mean_mps": 0.052016233238132085,
+          "seconds": 57.98000000002734
+        },
+        "v2_runtime_old_weights": {
+          "ready": true,
+          "endpoint_m": 0.04850200917657253,
+          "ate_m": 0.04820273188152128,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9796551724137931,
+          "speed_mean_mps": 0.0008666026187803555,
+          "seconds": 57.980000000000004
+        },
+        "v2_candidate": {
+          "ready": true,
+          "endpoint_m": 0.040521445098890684,
+          "ate_m": 0.04032391658504967,
+          "path_m": 0.01081430490340141,
+          "stationary_fraction": 0.9796551724137931,
+          "speed_mean_mps": 0.0007203166536213292,
+          "seconds": 57.980000000000004
+        }
+      }
+    },
+    {
+      "scene": "forward",
+      "seed": 820002,
+      "fell": false,
+      "results": {
+        "legacy_raw_pelvis": {
+          "ready": true,
+          "endpoint_m": 0.14568317440193124,
+          "ate_m": 0.08394580053099054,
+          "path_m": 11.338057545564434,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.4018592060752487,
+          "seconds": 27.97999999999426
+        },
+        "legacy_aligned": {
+          "ready": true,
+          "endpoint_m": 0.051333104189419936,
+          "ate_m": 0.02850436627006739,
+          "path_m": 11.338057545564434,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.398141452848578,
+          "seconds": 27.97999999999426
+        },
+        "v2_runtime_old_weights": {
+          "ready": true,
+          "endpoint_m": 0.059572435197345654,
+          "ate_m": 0.03349556947439985,
+          "path_m": 11.338057545564434,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.3985765573363927,
+          "seconds": 27.98
+        },
+        "v2_candidate": {
+          "ready": true,
+          "endpoint_m": 0.06691392939792498,
+          "ate_m": 0.03806148862246563,
+          "path_m": 11.338057545564434,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.3989971936700379,
+          "seconds": 27.98
+        }
+      }
+    },
+    {
+      "scene": "slow_forward",
+      "seed": 820002,
+      "fell": false,
+      "results": {
+        "legacy_raw_pelvis": {
+          "ready": true,
+          "endpoint_m": 0.07442645127988304,
+          "ate_m": 0.04405259246647051,
+          "path_m": 4.96885196708172,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.167643397074382,
+          "seconds": 27.97999999999426
+        },
+        "legacy_aligned": {
+          "ready": true,
+          "endpoint_m": 0.03266472790269475,
+          "ate_m": 0.018851444854885213,
+          "path_m": 4.96885196708172,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.1659869354586928,
+          "seconds": 27.97999999999426
+        },
+        "v2_runtime_old_weights": {
+          "ready": true,
+          "endpoint_m": 0.036339318901758885,
+          "ate_m": 0.021086105002010743,
+          "path_m": 4.96885196708172,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.16615002726619563,
+          "seconds": 27.98
+        },
+        "v2_candidate": {
+          "ready": true,
+          "endpoint_m": 0.019733672363057415,
+          "ate_m": 0.011090838421369898,
+          "path_m": 4.96885196708172,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.16608517721246557,
+          "seconds": 27.98
+        }
+      }
+    },
+    {
+      "scene": "arc",
+      "seed": 820002,
+      "fell": false,
+      "results": {
+        "legacy_raw_pelvis": {
+          "ready": true,
+          "endpoint_m": 0.02253074751795634,
+          "ate_m": 0.02093901672648441,
+          "path_m": 8.446808867128292,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.29781060137827625,
+          "seconds": 27.97999999999426
+        },
+        "legacy_aligned": {
+          "ready": true,
+          "endpoint_m": 0.013177376390692202,
+          "ate_m": 0.01184122342332812,
+          "path_m": 8.446808867128292,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.29431620874416525,
+          "seconds": 27.97999999999426
+        },
+        "v2_runtime_old_weights": {
+          "ready": true,
+          "endpoint_m": 0.013400802910135125,
+          "ate_m": 0.012368355152657315,
+          "path_m": 8.446808867128292,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.294638041179109,
+          "seconds": 27.98
+        },
+        "v2_candidate": {
+          "ready": true,
+          "endpoint_m": 0.029522548969360726,
+          "ate_m": 0.023302507635710852,
+          "path_m": 8.446808867128292,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.29480082506821914,
+          "seconds": 27.98
+        }
+      }
+    },
+    {
+      "scene": "stop_go",
+      "seed": 820002,
+      "fell": false,
+      "results": {
+        "legacy_raw_pelvis": {
+          "ready": true,
+          "endpoint_m": 0.08802141416089619,
+          "ate_m": 0.057641074817816086,
+          "path_m": 5.852331494823662,
+          "stationary_fraction": 0.33214285714285713,
+          "speed_mean_mps": 0.20468869058111785,
+          "seconds": 27.97999999999426
+        },
+        "legacy_aligned": {
+          "ready": true,
+          "endpoint_m": 0.036024041492213034,
+          "ate_m": 0.021611112460591657,
+          "path_m": 5.852331494823662,
+          "stationary_fraction": 0.33214285714285713,
+          "speed_mean_mps": 0.20272167421084666,
+          "seconds": 27.97999999999426
+        },
+        "v2_runtime_old_weights": {
+          "ready": true,
+          "endpoint_m": 0.042761287509814914,
+          "ate_m": 0.02660205022999098,
+          "path_m": 5.852331494823662,
+          "stationary_fraction": 0.305,
+          "speed_mean_mps": 0.20315609475831256,
+          "seconds": 27.98
+        },
+        "v2_candidate": {
+          "ready": true,
+          "endpoint_m": 0.04697021860023351,
+          "ate_m": 0.030350636763459792,
+          "path_m": 5.852331494823662,
+          "stationary_fraction": 0.305,
+          "speed_mean_mps": 0.20283767964032884,
+          "seconds": 27.98
+        }
+      }
+    },
+    {
+      "scene": "forward_faults",
+      "seed": 820002,
+      "fell": false,
+      "results": {
+        "legacy_raw_pelvis": {
+          "ready": true,
+          "endpoint_m": 0.1864886668535029,
+          "ate_m": 0.10822896335278803,
+          "path_m": 11.341910179345021,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.4015901613127561,
+          "seconds": 27.987999999994255
+        },
+        "legacy_aligned": {
+          "ready": true,
+          "endpoint_m": 0.10816027351797054,
+          "ate_m": 0.05859191019540231,
+          "path_m": 11.341910179345021,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.39762270564703606,
+          "seconds": 27.987999999994255
+        },
+        "v2_runtime_old_weights": {
+          "ready": true,
+          "endpoint_m": 0.11327497633995227,
+          "ate_m": 0.06413080566714414,
+          "path_m": 11.338057748891348,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.39924286409696436,
+          "seconds": 27.98
+        },
+        "v2_candidate": {
+          "ready": true,
+          "endpoint_m": 0.09475302962294203,
+          "ate_m": 0.053512321339631824,
+          "path_m": 11.338057748891348,
+          "stationary_fraction": 0.0,
+          "speed_mean_mps": 0.39872963323894983,
+          "seconds": 27.98
+        }
+      }
+    }
+  ],
+  "summary": {
+    "arc": {
+      "legacy_raw_pelvis": {
+        "endpoint_m": 0.02121776563206032,
+        "ate_m": 0.018144078217728697,
+        "stationary_fraction": 0.0,
+        "speed_mean_mps": 0.29753382896685765
+      },
+      "legacy_aligned": {
+        "endpoint_m": 0.0081268394158412,
+        "ate_m": 0.007985440939582797,
+        "stationary_fraction": 0.0,
+        "speed_mean_mps": 0.2940293556333686
+      },
+      "v2_runtime_old_weights": {
+        "endpoint_m": 0.008413804015678676,
+        "ate_m": 0.008349282411242862,
+        "stationary_fraction": 0.0,
+        "speed_mean_mps": 0.2943485560456336
+      },
+      "v2_candidate": {
+        "endpoint_m": 0.022925920726751554,
+        "ate_m": 0.018596009204634077,
+        "stationary_fraction": 0.0,
+        "speed_mean_mps": 0.2949642052892848
+      }
+    },
+    "forward": {
+      "legacy_raw_pelvis": {
+        "endpoint_m": 0.1229523811160017,
+        "ate_m": 0.07293553084553259,
+        "stationary_fraction": 0.0,
+        "speed_mean_mps": 0.4015708491633828
+      },
+      "legacy_aligned": {
+        "endpoint_m": 0.029891078433103287,
+        "ate_m": 0.016676815126661353,
+        "stationary_fraction": 0.0,
+        "speed_mean_mps": 0.397874232230362
+      },
+      "v2_runtime_old_weights": {
+        "endpoint_m": 0.032287492835067405,
+        "ate_m": 0.0205415782428771,
+        "stationary_fraction": 0.0,
+        "speed_mean_mps": 0.3983065165359474
+      },
+      "v2_candidate": {
+        "endpoint_m": 0.048844735287018215,
+        "ate_m": 0.030115457354498422,
+        "stationary_fraction": 0.0,
+        "speed_mean_mps": 0.3989618574448627
+      }
+    },
+    "forward_faults": {
+      "legacy_raw_pelvis": {
+        "endpoint_m": 0.19598463691852944,
+        "ate_m": 0.1098243025591111,
+        "stationary_fraction": 0.0,
+        "speed_mean_mps": 0.39604126651103844
+      },
+      "legacy_aligned": {
+        "endpoint_m": 0.18986545003648012,
+        "ate_m": 0.10421160230250591,
+        "stationary_fraction": 0.0,
+        "speed_mean_mps": 0.39283606447127684
+      },
+      "v2_runtime_old_weights": {
+        "endpoint_m": 0.15426741750392528,
+        "ate_m": 0.08680222568315726,
+        "stationary_fraction": 0.0,
+        "speed_mean_mps": 0.3951379928723755
+      },
+      "v2_candidate": {
+        "endpoint_m": 0.0976621590147687,
+        "ate_m": 0.053414280686088486,
+        "stationary_fraction": 0.0,
+        "speed_mean_mps": 0.39666214754738505
+      }
+    },
+    "slow_forward": {
+      "legacy_raw_pelvis": {
+        "endpoint_m": 0.05547460515569695,
+        "ate_m": 0.03449552235322247,
+        "stationary_fraction": 0.0,
+        "speed_mean_mps": 0.1672861557257885
+      },
+      "legacy_aligned": {
+        "endpoint_m": 0.024346193182131548,
+        "ate_m": 0.01379268422646705,
+        "stationary_fraction": 0.0,
+        "speed_mean_mps": 0.1656258806108583
+      },
+      "v2_runtime_old_weights": {
+        "endpoint_m": 0.024977468116249138,
+        "ate_m": 0.014533995060413552,
+        "stationary_fraction": 0.0,
+        "speed_mean_mps": 0.1657868395608037
+      },
+      "v2_candidate": {
+        "endpoint_m": 0.02424284790865473,
+        "ate_m": 0.01375361572390501,
+        "stationary_fraction": 0.0,
+        "speed_mean_mps": 0.165970004788276
+      }
+    },
+    "standing": {
+      "legacy_raw_pelvis": {
+        "endpoint_m": 0.008237340280202404,
+        "ate_m": 0.005519487578842821,
+        "stationary_fraction": 0.9908620689655172,
+        "speed_mean_mps": 1.3139881642030068e-05
+      },
+      "legacy_aligned": {
+        "endpoint_m": 0.008245564915916007,
+        "ate_m": 0.005529000309952662,
+        "stationary_fraction": 0.9908620689655172,
+        "speed_mean_mps": 1.2457506557368581e-05
+      },
+      "v2_runtime_old_weights": {
+        "endpoint_m": 0.008502222010036725,
+        "ate_m": 0.00581491554102468,
+        "stationary_fraction": 0.9891379310344828,
+        "speed_mean_mps": 2.7719737395765075e-05
+      },
+      "v2_candidate": {
+        "endpoint_m": 0.00838511398241282,
+        "ate_m": 0.005701882576439129,
+        "stationary_fraction": 0.9891379310344828,
+        "speed_mean_mps": 2.5263901668994587e-05
+      }
+    },
+    "standing_bias": {
+      "legacy_raw_pelvis": {
+        "endpoint_m": 2.91690423551353,
+        "ate_m": 1.685962484035543,
+        "stationary_fraction": 0.9908620689655172,
+        "speed_mean_mps": 0.05016189524494247
+      },
+      "legacy_aligned": {
+        "endpoint_m": 2.916308517230863,
+        "ate_m": 1.6854513640039672,
+        "stationary_fraction": 0.9908620689655172,
+        "speed_mean_mps": 0.050150055019668356
+      },
+      "v2_runtime_old_weights": {
+        "endpoint_m": 0.04755076956843422,
+        "ate_m": 0.04726676239011089,
+        "stationary_fraction": 0.9796551724137931,
+        "speed_mean_mps": 0.0008496397889335989
+      },
+      "v2_candidate": {
+        "endpoint_m": 0.03992121580127568,
+        "ate_m": 0.039732945638413564,
+        "stationary_fraction": 0.9796551724137931,
+        "speed_mean_mps": 0.0007101800653157385
+      }
+    },
+    "standing_noise": {
+      "legacy_raw_pelvis": {
+        "endpoint_m": 0.08902566308373044,
+        "ate_m": 0.04814477571399865,
+        "stationary_fraction": 0.0,
+        "speed_mean_mps": 0.004454326850939538
+      },
+      "legacy_aligned": {
+        "endpoint_m": 0.08916181476334217,
+        "ate_m": 0.048271642834313476,
+        "stationary_fraction": 0.0,
+        "speed_mean_mps": 0.0044554824689395835
+      },
+      "v2_runtime_old_weights": {
+        "endpoint_m": 0.006531999157444467,
+        "ate_m": 0.004921463790382163,
+        "stationary_fraction": 0.9727586206896551,
+        "speed_mean_mps": 6.921049023503896e-05
+      },
+      "v2_candidate": {
+        "endpoint_m": 0.0066630723724493465,
+        "ate_m": 0.004858188109971018,
+        "stationary_fraction": 0.9727586206896551,
+        "speed_mean_mps": 6.262592505349042e-05
+      }
+    },
+    "stop_go": {
+      "legacy_raw_pelvis": {
+        "endpoint_m": 0.07472273919345201,
+        "ate_m": 0.04993883702548996,
+        "stationary_fraction": 0.3314285714285714,
+        "speed_mean_mps": 0.20449921377779257
+      },
+      "legacy_aligned": {
+        "endpoint_m": 0.023559309105338645,
+        "ate_m": 0.014677103153968717,
+        "stationary_fraction": 0.3314285714285714,
+        "speed_mean_mps": 0.20254588646231625
+      },
+      "v2_runtime_old_weights": {
+        "endpoint_m": 0.02894253363701202,
+        "ate_m": 0.01879887084625005,
+        "stationary_fraction": 0.3057142857142857,
+        "speed_mean_mps": 0.20296929764045418
+      },
+      "v2_candidate": {
+        "endpoint_m": 0.037044594666507655,
+        "ate_m": 0.025209909230027486,
+        "stationary_fraction": 0.3057142857142857,
+        "speed_mean_mps": 0.2027714281761171
+      }
+    }
+  },
+  "acceptance": {
+    "promotion_recommended": false,
+    "gates": {
+      "all_runtime_traces_completed": true,
+      "standing_noise_at_least_50pct_less_drift": true,
+      "forward_preserves_motion": true,
+      "forward_no_material_regression": false,
+      "slow_forward_preserves_motion": true,
+      "slow_forward_no_material_regression": true,
+      "arc_preserves_motion": true,
+      "arc_no_material_regression": false,
+      "stop_go_preserves_motion": true,
+      "stop_go_no_material_regression": false
+    },
+    "rule": "static noise drift at least halves; motion retained; nominal endpoint no worse than baseline + max(10%, 1cm)",
+    "note": "Engineering regression gate only; passing does not certify hardware performance."
+  }
+}
