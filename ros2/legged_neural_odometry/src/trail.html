@@ -8,8 +8,8 @@
 :root{font:14px/1.5 system-ui,sans-serif;color:#203046;background:#f3f5f8}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
-canvas:active{cursor:grabbing}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#c:active{cursor:grabbing}
 .panel{position:absolute;top:12px;right:12px;z-index:1;background:rgba(255,255,255,.92);border:1px solid #dce2e9;border-radius:8px;padding:10px 14px;min-width:230px}
 h1{display:flex;align-items:center;gap:8px;font-size:15px;margin:0 0 6px;font-weight:650}
 #title{flex:1}
@@ -17,9 +17,17 @@ h1{display:flex;align-items:center;gap:8px;font-size:15px;margin:0 0 6px;font-we
 dl{display:grid;grid-template-columns:auto 1fr;gap:1px 12px;margin:0}
 dt{color:#64748b}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .win{margin-top:8px;padding-top:8px;border-top:1px solid #e6ebf1;color:#64748b;font-size:13px}
-.win input{width:58px;padding:2px 4px;border:1px solid #d5dce6;border-radius:4px;font:inherit;text-align:right}
+#reset{display:block;width:100%;margin-top:8px;padding:4px 8px;border:1px solid #d5dce6;border-radius:4px;background:#fff;color:#1763d8;font:inherit;font-size:13px;cursor:pointer}
+#reset:active{background:#f3f6fb}
+#reset:disabled{color:#94a3b8;cursor:default}
+.chart{position:absolute;left:12px;bottom:12px;z-index:1;width:min(440px,calc(100vw - 24px));background:rgba(255,255,255,.92);border:1px solid #dce2e9;border-radius:8px;padding:8px 10px 6px}
+.chart h2{display:flex;align-items:center;gap:12px;margin:0 0 2px;font-size:13px;font-weight:650}
+.chart h2 span{display:inline-flex;align-items:center}
+.chart h2 span+span{font-weight:500;color:#64748b}
+.chart canvas{position:relative;width:100%;height:132px;display:block;cursor:default;touch-action:auto}
 .legend{margin-top:6px;font-size:12px;color:#64748b}
-.legend i{display:inline-block;width:14px;height:3px;margin:0 4px 3px 8px;vertical-align:middle}
+.legend i,.chart h2 i{display:inline-block;width:14px;height:3px;margin:0 4px 3px 0;vertical-align:middle}
+.legend i{margin-left:8px}
 .hint{margin-top:4px;font-size:12px;color:#94a3b8}
 #state{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#64748b;font-size:16px;pointer-events:none}
 #conn{color:#c0392b}
@@ -38,20 +46,26 @@ dt{color:#64748b}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 <dt id="l-distance">distance</dt><dd id="len">—</dd>
 <dt id="l-points">points</dt><dd id="n">—</dd>
 </dl>
-<div class="win"><span id="l-last">Last</span> <input id="L" type="number" min="0" step="1" placeholder="default"> <span id="l-m">m</span> · <input id="D" type="number" min="0" step="1" placeholder="default"> <span id="l-s">s</span><br><span id="l-blank">Blank uses the node limit</span><span id="limits"></span></div>
+<div class="win"><span id="l-window">Window</span> <span id="limits"></span></div>
+<button id="reset" type="button">Reset trail</button>
 <div class="legend"><i style="background:#2f7de1"></i><span id="l-ok">ok</span><i style="background:#f0a020"></i><span id="l-warn">warn</span><i style="background:#e04848"></i><span id="l-alarm">alarm</span></div>
 <div class="hint" id="l-hint"></div>
+</div>
+<div class="chart">
+<h2><span id="l-chart">Speed</span><span><i style="background:#2f7de1"></i>vx</span><span><i style="background:#0f9d8a"></i>vy</span></h2>
+<canvas id="vc"></canvas>
 </div>
 <div id="state"></div>
 <script>
 const $=id=>document.getElementById(id);
 const COLORS=['#2f7de1','#f0a020','#e04848'];
+const VX='#2f7de1',VY='#0f9d8a';
 const TEXT={
-  en:{title:'Legged Odometry',lang:'中文',yaw:'heading yaw',speed:'speed vx / vy',quality:'quality',distance:'distance',points:'points',last:'Last',meters:'m',seconds:'s',blank:'Blank uses the node limit',ph:'default',offline:'(disconnected)',waiting:'Waiting for standstill calibration…',unlimited:'no limit',ok:'ok',warn:'warn',alarm:'alarm',hint:'Scroll to zoom, drag to pan, double-click to follow'},
-  zh:{title:'足式里程计',lang:'English',yaw:'航向 yaw',speed:'速度 vx / vy',quality:'估计质量',distance:'已走距离',points:'显示点数',last:'最近',meters:'米',seconds:'秒',blank:'留空为节点上限',ph:'默认',offline:'（连接中断）',waiting:'等待静止标定…',unlimited:'不限',ok:'正常',warn:'警告',alarm:'报警',hint:'滚轮缩放，拖动平移，双击恢复跟随'}
+  en:{title:'Legged Odometry',lang:'中文',yaw:'heading yaw',speed:'speed vx / vy',quality:'quality',distance:'distance',points:'points',window:'Window',reset:'Reset trail',chart:'Speed',offline:'(disconnected)',waiting:'Waiting for standstill calibration…',unlimited:'no limit',ok:'ok',warn:'warn',alarm:'alarm',hint:'Scroll to zoom, drag to pan, double-click to follow'},
+  zh:{title:'足式里程计',lang:'English',yaw:'航向 yaw',speed:'速度 vx / vy',quality:'估计质量',distance:'已走距离',points:'显示点数',window:'窗口',reset:'重置轨迹',chart:'速度',offline:'（连接中断）',waiting:'等待静止标定…',unlimited:'不限',ok:'正常',warn:'警告',alarm:'报警',hint:'滚轮缩放，拖动平移，双击恢复跟随'}
 };
 const cv=$('c'),ctx=cv.getContext('2d');
-let pts=[],epoch=null,cursor=0,cur=null,gen=0,offline=false,lang='en';
+let pts=[],speeds=[],epoch=null,cursor=0,cur=null,gen=0,offline=false,lang='en',resetting=false;
 try{const saved=localStorage.getItem('trail-lang');if(saved==='zh'||saved==='en')lang=saved}catch(e){}
 function t(key){return TEXT[lang][key]}
 function applyLang(){
@@ -65,16 +79,13 @@ function applyLang(){
   $('l-quality').textContent=s.quality;
   $('l-distance').textContent=s.distance;
   $('l-points').textContent=s.points;
-  $('l-last').textContent=s.last;
-  $('l-m').textContent=s.meters;
-  $('l-s').textContent=s.seconds;
-  $('l-blank').textContent=s.blank;
+  $('l-window').textContent=s.window;
+  $('l-chart').textContent=s.chart;
+  $('reset').textContent=s.reset;
   $('l-ok').textContent=s.ok;
   $('l-warn').textContent=s.warn;
   $('l-alarm').textContent=s.alarm;
   $('l-hint').textContent=s.hint;
-  $('L').placeholder=s.ph;
-  $('D').placeholder=s.ph;
   $('conn').textContent=offline?s.offline:'';
   if(cur)info();
 }
@@ -84,33 +95,47 @@ $('lang').addEventListener('click',()=>{
   applyLang();
 });
 
-function resetLocal(){gen++;pts=[];epoch=null;cursor=0}
-$('L').addEventListener('change',resetLocal);
-$('D').addEventListener('change',resetLocal);
+$('reset').addEventListener('click',async()=>{
+  if(resetting)return;
+  resetting=true;
+  $('reset').disabled=true;
+  gen++;pts=[];speeds=[];epoch=null;cursor=0;
+  if(cur&&cur.ready){$('len').textContent='0.00 m';$('n').textContent='0'}
+  draw();drawSpeeds();
+  try{
+    const r=await fetch('api/reset',{method:'POST',cache:'no-store'});
+    if(!r.ok)throw new Error(r.status);
+    offline=false;$('conn').textContent='';
+  }catch(e){offline=true;$('conn').textContent=t('offline')}
+  gen++;epoch=null;cursor=0;
+  resetting=false;$('reset').disabled=false;
+});
 
 async function poll(){
   const myGen=gen,q=new URLSearchParams();
-  const L=parseFloat($('L').value),D=parseFloat($('D').value);
-  if(L>0)q.set('length_m',L);
-  if(D>0)q.set('duration_s',D);
   if(epoch!==null){q.set('since',cursor);q.set('epoch',epoch)}
   try{
     const r=await fetch('api/trail?'+q,{cache:'no-store'});
     if(!r.ok)throw new Error(r.status);
     const d=await r.json();
-    if(myGen===gen)apply(d);
-    offline=false;$('conn').textContent='';
-  }catch(e){offline=true;$('conn').textContent=t('offline')}
+    if(myGen===gen){apply(d);offline=false;$('conn').textContent=''}
+  }catch(e){if(myGen===gen){offline=true;$('conn').textContent=t('offline')}}
   setTimeout(poll,200);
 }
 
+function trimOlder(rows,timeIndex,oldest){
+  if(oldest==null){rows.length=0;return}
+  let i=0;while(i<rows.length&&rows[i][timeIndex]<oldest)i++;
+  if(i)rows.splice(0,i);
+}
 function apply(d){
-  if(d.full)pts=d.points;else for(const p of d.points)pts.push(p);
+  if(d.full){pts=d.points;speeds=d.speeds||[]}
+  else{for(const p of d.points)pts.push(p);for(const s of d.speeds||[])speeds.push(s)}
   epoch=d.epoch;cursor=d.cursor;
-  if(d.oldest_t===null)pts=[];
-  else{let i=0;while(i<pts.length&&pts[i][3]<d.oldest_t)i++;if(i)pts.splice(0,i)}
+  trimOlder(pts,3,d.oldest_t);
+  trimOlder(speeds,0,d.oldest_speed_t);
   cur=d;
-  info();draw();
+  info();draw();drawSpeeds();
 }
 
 function wrapDeg(rad){let a=rad*180/Math.PI;a=((a+180)%360+360)%360-180;return a}
@@ -262,8 +287,41 @@ function draw(){
   }
   if(cur&&cur.ready)poseMarker(X(cur.pose[0]),Y(cur.pose[1]),cur.pose[2]);
 }
-window.addEventListener('resize',draw);
+
+function drawSpeeds(){
+  const canvas=$('vc'),g=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1,w=canvas.clientWidth,h=canvas.clientHeight;
+  if(!w||!h)return;
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  const padL=38,padR=8,padT=6,padB=16,plotW=w-padL-padR,plotH=h-padT-padB;
+  const t1=speeds.length?speeds[speeds.length-1][0]:0;
+  let t0=speeds.length?speeds[0][0]:t1-1000;
+  if(t1<=t0)t0=t1-1000;
+  let ymin=0,ymax=0;
+  for(const s of speeds){ymin=Math.min(ymin,s[1],s[2]);ymax=Math.max(ymax,s[1],s[2])}
+  if(ymax-ymin<0.2){const mid=(ymin+ymax)/2;ymin=mid-0.1;ymax=mid+0.1}
+  const yPad=(ymax-ymin)*0.08;ymin-=yPad;ymax+=yPad;
+  const X=t=>padL+(t-t0)/(t1-t0)*plotW,Y=v=>padT+(ymax-v)/(ymax-ymin)*plotH,y0=Y(0);
+  g.strokeStyle='#e1e6ed';g.lineWidth=1;g.beginPath();g.moveTo(padL,y0);g.lineTo(w-padR,y0);g.stroke();
+  g.fillStyle='#94a3b8';g.font='11px system-ui';g.textAlign='right';g.textBaseline='middle';
+  g.fillText(ymax.toFixed(2),padL-4,padT+4);
+  g.fillText('0',padL-4,Math.min(h-padB,Math.max(padT+4,y0)));
+  g.fillText(ymin.toFixed(2),padL-4,h-padB);
+  g.textBaseline='alphabetic';g.textAlign='left';
+  g.fillText('-'+((t1-t0)/1000).toFixed(0)+' s',padL,h-2);
+  g.textAlign='right';g.fillText('0 s',w-padR,h-2);
+  for(const [idx,color] of [[1,VX],[2,VY]]){
+    if(!speeds.length)continue;
+    g.strokeStyle=color;g.lineWidth=1.75;g.lineJoin='round';g.lineCap='round';g.beginPath();
+    speeds.forEach((s,i)=>{const x=X(s[0]),y=Y(s[idx]);i?g.lineTo(x,y):g.moveTo(x,y)});
+    if(speeds.length===1)g.lineTo(X(speeds[0][0])+0.01,Y(speeds[0][idx]));
+    g.stroke();
+  }
+}
+window.addEventListener('resize',()=>{draw();drawSpeeds()});
 applyLang();
+drawSpeeds();
 poll();
 </script>
 </body>

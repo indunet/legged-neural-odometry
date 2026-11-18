@@ -151,14 +151,17 @@ The node also serves a small web page for a quick plausibility check of the odom
 estimated path of the current run. The line is blue where `quality` is `ok`, orange for `warn` and red for `alarm`; a
 short arrow every 0.5 m of path and a larger red arrow at the current pose show the heading (yaw), and the green dot
 is the start. The corner panel shows x, y, yaw, heading-frame velocity, quality and distance walked. Before the
-standstill calibration finishes the page says it is waiting.
+standstill calibration finishes the page says it is waiting. A chart at the lower left plots heading-frame `vx` (blue)
+and `vy` (teal); the right edge is the newest sample. Velocity is stored about every 100 ms, including while the robot
+is standing still, and is kept for `trail_duration_s` with the same 20000-sample cap.
 
 The page polls with short `GET /api/trail` requests (every 200 ms, one response per connection, no WebSocket). The
-first request returns the whole window; later ones pass `since=<cursor>&epoch=<epoch>` and get only the points newer
-than the cursor, plus the current pose. `oldest_t` tells the page which old points to drop. An estimator reset (the reset
-service, a gap over 100 ms, time going backwards) clears the trail and increments `epoch`; the page then starts over.
-Only the current run is kept, there is no history or replay. `curl 'http://<robot-ip>:18088/api/trail'` returns the same
-JSON (`points` are `[x, y, yaw, t_ms, quality, path_m]`, quality 0/1/2 = ok/warn/alarm).
+first request returns the whole window; later ones pass `since=<cursor>&epoch=<epoch>` and get only the points and
+speed samples newer than the cursor, plus the current pose. `oldest_t` and `oldest_speed_t` tell the page which old
+points and speed samples to drop. An estimator reset (the reset service, a gap over 100 ms, time going backwards)
+clears the trail and increments `epoch`; the page then starts over. Only the current run is kept, there is no history
+or replay. `curl 'http://<robot-ip>:18088/api/trail'` returns the same JSON (`points` are
+`[x, y, yaw, t_ms, quality, path_m]`, quality 0/1/2 = ok/warn/alarm; `speeds` are `[t_ms, vx, vy]`).
 
 How much trail is kept is configurable; both limits apply and the older one wins:
 
@@ -171,10 +174,13 @@ How much trail is kept is configurable; both limits apply and the older one wins
 | `web_port` | `18088` | Listen port |
 
 A point is stored only after the robot moved 2 cm or turned about 2°, and at most 20000 points are kept regardless of the
-limits. The page has two inputs ("last N m / N s") to look at a shorter stretch via `?length_m=&duration_s=`; a request
-can narrow the window but never exceeds the node's limits. The server has no authentication, so use it on a trusted
-network or bind it to `127.0.0.1` and use SSH port forwarding. If the port is taken the node logs it and keeps publishing
-odometry without the page. Example: `ros2 run legged_neural_odometry legged_neural_odometry --ros-args -p web_bind:=127.0.0.1 -p trail_length_m:=20`.
+limits. The page uses that node window and does not ask for a distance or a time. **Reset trail** sends
+`POST /api/reset`: the drawn path, the speed chart and the distance walked are cleared, `epoch` increments, and drawing
+starts again at the current pose. That button does not call the estimator reset service, so `/g1/odom` keeps its pose.
+`GET /api/trail?length_m=&duration_s=` can still narrow one response, but never past the node's limits; `length_m`
+shortens only the path, while the speed chart follows `duration_s`. The server has no authentication, so use it on a
+trusted network or bind it to `127.0.0.1` and use SSH port forwarding. If the port is taken the node logs it and keeps
+publishing odometry without the page. Example: `ros2 run legged_neural_odometry legged_neural_odometry --ros-args -p web_bind:=127.0.0.1 -p trail_length_m:=20`.
 
 The `unitree_hg` message definitions are in `ros2/unitree_hg` and contain only `LowState`, `IMUState` and `MotorState`
 with fields identical to the Unitree `/lowstate`. Building, packaging and running do not depend on
@@ -194,17 +200,17 @@ Packaging, installing and removing. Prebuilt `amd64` and `arm64` debs are attach
 
 ```bash
 bash scripts/build-deb.sh        # writes to dist/
-sudo dpkg -i dist/legged-neural-odometry_1.2.0_humble_$(dpkg --print-architecture).deb
+sudo dpkg -i dist/legged-neural-odometry_1.2.1_humble_$(dpkg --print-architecture).deb
 sudo dpkg -r legged-neural-odometry
 ```
 
 The deb installs into `/opt/legged-neural-odometry`; the package and service are both named
 `legged-neural-odometry`. The service starts after installation and keeps running while `/lowstate` has no data.
-Removal stops the service and disables it at boot. The version comes from `pyproject.toml` (currently 1.2.0); the
+Removal stops the service and disables it at boot. The version comes from `pyproject.toml` (currently 1.2.1); the
 build checks that it matches `Cargo.toml` and `package.xml`.
 
 
-## ROS 2 1.2.0 deployment and parameters
+## ROS 2 1.2.1 deployment and parameters
 
 Rebuild and install the self-contained ROS2 package. Its `models/estimator.onnx` is the single default:
 
@@ -225,14 +231,10 @@ The default assumes 1 ms per tick; verify against the driver or a recording. A f
 driver, or explicitly use the arrival-time fallback. `LowState` provides only one common tick: the node cannot verify
 independent internal IMU/encoder sampling skew. Drivers must align those streams before constructing the message.
 
-The packaged systemd service also loads the 1.2.0 model directly. Optional overrides in
-`/etc/default/legged-neural-odometry` can select another model or parameter file:
-
-```bash
-G1_ODOM_MODEL_PATH=/opt/legged-neural-odometry/share/legged_neural_odometry/models/estimator.onnx
-# Optional: G1_ODOM_PARAMS_FILE=/absolute/runtime.yaml
-```
-
-Then restart with `sudo systemctl restart legged-neural-odometry`. Avoid launching another publisher on the same
-topics while the service runs. The default model still has documented nominal-motion and coverage limitations.
+The packaged systemd service also loads the 1.2.0 model directly. The unit sources `/opt/ros/humble/setup.bash`,
+`/opt/legged-neural-odometry/g1_dds.sh` and `/opt/legged-neural-odometry/setup.bash`, then starts the node with
+`model_path` set to the packaged `estimator.onnx`. It sets `HOME=/root` and
+`ROS_LOG_DIR=/var/log/legged-neural-odometry`. Restart with `sudo systemctl restart legged-neural-odometry`.
+Avoid launching another publisher on the same topics while the service runs. The default model still has
+documented nominal-motion and coverage limitations.
 See the [1.2.0 validation report](../reports/1.2.0/deployment.md).

@@ -13,7 +13,7 @@ ROS 2 Humble 节点（Rust + ONNX Runtime）把结果以 `nav_msgs/Odometry` 发
 
 ![Web 控制台](docs/images/web_odometry.png)
 
-## 1.2.0 部署
+## 1.2.1 部署
 
 运行时、启动文件、参数和权重统一位于 `ros2/legged_neural_odometry/`。
 当前默认权重为 `models/estimator.onnx`；普通 ROS2 launch、打包服务和 Python `Odometry()` 都直接加载它，

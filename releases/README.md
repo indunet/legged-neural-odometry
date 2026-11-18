@@ -1,5 +1,5 @@
 # 历史 v1 对照产物
 
 本目录保留 v1 模型、校准与历史实现快照，用于复现已有对照测试。
-1.2.0 当前部署权重位于 `ros2/legged_neural_odometry/models/`，ROS2、Python 默认运行时和发布流程都使用该目录。
+1.2.1 当前部署权重位于 `ros2/legged_neural_odometry/models/`，ROS2、Python 默认运行时和发布流程都使用该目录。
 本目录不再作为 ROS2 默认模型来源，也不随当前 ROS2 安装包一起安装。

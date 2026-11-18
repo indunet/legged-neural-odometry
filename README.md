@@ -13,7 +13,7 @@ covariance. A ROS 2 Humble node (Rust, ONNX Runtime) publishes it as `nav_msgs/O
 > tests use the ideal simulated attitude as the IMU yaw. The results are **not** a statement about accuracy on a real
 > robot.
 
-## Version 1.2.0 deployment
+## Version 1.2.1 deployment
 
 The ROS 2 package owns the runtime, launch, configuration and model in `ros2/legged_neural_odometry/`.
 The updated model is `models/estimator.onnx`; normal launch, the packaged service and Python `Odometry()` use it

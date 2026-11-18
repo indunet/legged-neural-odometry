@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <package format="3">
   <name>unitree_hg</name>
-  <version>1.2.0</version>
+  <version>1.2.1</version>
   <description>LowState, IMUState and MotorState copied from the Unitree HG interface. Field layout must stay identical to the robot /lowstate publisher. Bundled so this workspace does not depend on uqi-r11-robot-interface.</description>
   <maintainer email="deng_ran@aliyun.com">Deng Ran</maintainer>
   <license>BSD-3-Clause</license>

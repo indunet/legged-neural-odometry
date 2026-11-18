@@ -1,6 +1,7 @@
 //! Tiny HTTP server for the trajectory view (std only, no extra crates).
 //!
-//! `GET /` serves the page, `GET /api/trail` the JSON from [`Trail::query`].
+//! `GET /` serves the page, `GET /api/trail` the JSON from [`Trail::query`],
+//! and `POST /api/reset` drops the drawn trail without resetting the estimator.
 //! Every request is answered once and the connection is closed; the page
 //! polls and asks only for points newer than its cursor.
 
@@ -76,10 +77,20 @@ fn handle(mut stream: TcpStream, trail: &Mutex<Trail>) -> io::Result<()> {
 }
 
 fn route(method: &str, target: &str, trail: &Mutex<Trail>) -> (&'static str, &'static str, Vec<u8>) {
-    if method != "GET" {
-        return ("405 Method Not Allowed", "text/plain", b"GET only".to_vec());
-    }
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
+    if path == "/api/reset" {
+        if method != "POST" {
+            return ("405 Method Not Allowed", "text/plain", b"method not allowed".to_vec());
+        }
+        trail
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner())
+            .reset_trail();
+        return ("200 OK", "application/json", b"{}".to_vec());
+    }
+    if method != "GET" {
+        return ("405 Method Not Allowed", "text/plain", b"method not allowed".to_vec());
+    }
     match path {
         "/" | "/index.html" => ("200 OK", "text/html; charset=utf-8", PAGE.as_bytes().to_vec()),
         "/api/trail" => {
@@ -149,5 +160,36 @@ mod tests {
 
         assert!(get(addr, "GET /nope HTTP/1.1\r\n\r\n").starts_with("HTTP/1.1 404"));
         assert!(get(addr, "POST /api/trail HTTP/1.1\r\n\r\n").starts_with("HTTP/1.1 405"));
+        assert!(page.contains("api/reset"));
+    }
+
+    #[test]
+    fn post_reset_clears_the_drawn_trail_only() {
+        let trail = Arc::new(Mutex::new(Trail::new(0.0, 0.0)));
+        trail.lock().unwrap().push(0, [1.0, 2.0, 0.3], [0.4, -0.2], Quality::Ok);
+        trail.lock().unwrap().push(200, [1.25, 2.0, 0.3], [0.4, -0.2], Quality::Ok);
+        let addr = spawn("127.0.0.1", 0, Arc::clone(&trail)).unwrap();
+
+        let before = get(addr, "GET /api/trail HTTP/1.1\r\nHost: x\r\n\r\n");
+        let before: serde_json::Value =
+            serde_json::from_str(before.split("\r\n\r\n").nth(1).unwrap()).unwrap();
+        assert!(before["points"].as_array().unwrap().len() >= 1);
+        assert!(!before["speeds"].as_array().unwrap().is_empty());
+        let epoch = before["epoch"].as_u64().unwrap();
+
+        let posted = get(addr, "POST /api/reset HTTP/1.1\r\nHost: x\r\nContent-Length: 0\r\n\r\n");
+        assert!(posted.starts_with("HTTP/1.1 200 OK"));
+
+        let after = get(addr, "GET /api/trail HTTP/1.1\r\nHost: x\r\n\r\n");
+        let after: serde_json::Value =
+            serde_json::from_str(after.split("\r\n\r\n").nth(1).unwrap()).unwrap();
+        assert_eq!(after["epoch"], epoch + 1);
+        assert!(after["points"].as_array().unwrap().is_empty());
+        assert!(after["speeds"].as_array().unwrap().is_empty());
+        assert_eq!(after["ready"], true);
+        assert_eq!(after["pose"], before["pose"]);
+        assert_eq!(after["velocity"], before["velocity"]);
+        assert_eq!(after["path_length"], 0.0);
+        assert!(get(addr, "GET /api/reset HTTP/1.1\r\n\r\n").starts_with("HTTP/1.1 405"));
     }
 }

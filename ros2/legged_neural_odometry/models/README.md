@@ -1,6 +1,6 @@
-# 1.2.0 部署模型
+# 1.2.1 部署模型
 
-本目录与 ROS2 的源码、launch 和 config 一起构成 1.2.0 的完整部署工程。
+本目录与 ROS2 的源码、launch 和 config 一起构成 1.2.1 的完整部署工程。
 `estimator.onnx` 是当前默认模型，`calibration.json` 是对应校准，`model.json` 与 `implementation.json` 保留训练来源。
 Python `Odometry()`、ROS2 launch 和打包服务均使用本目录的模型；不再需要选择 `sim2real_v2`。
 

@@ -114,9 +114,9 @@ ROS 消息时间以首包到达时间锚定并跟随设备帧时间，不能代�
 
 ### 轨迹视图
 
-节点同时提供一个小网页，用来快速判断里程计是否靠谱：浏览器打开 `http://<机器人IP>:18088/`。页面是俯视图（x 向右、y 向上，网格标注单位为米），画当前这一段行走的估计轨迹。`quality` 为 `ok` 的线段是蓝色，`warn` 橙色，`alarm` 红色；轨迹上约每 0.5 m 一个小箭头，当前位姿处一个大的红色箭头，表示航向（yaw），绿点是起点。角上的面板显示 x、y、yaw、航向系速度、估计质量和已走距离。静止标定完成前页面显示“等待静止标定”。
+节点同时提供一个小网页，用来快速判断里程计是否靠谱：浏览器打开 `http://<机器人IP>:18088/`。页面是俯视图（x 向右、y 向上，网格标注单位为米），画当前这一段行走的估计轨迹。`quality` 为 `ok` 的线段是蓝色，`warn` 橙色，`alarm` 红色；轨迹上约每 0.5 m 一个小箭头，当前位姿处一个大的红色箭头，表示航向（yaw），绿点是起点。角上的面板显示 x、y、yaw、航向系速度、估计质量和已走距离。静止标定完成前页面显示“等待静止标定”。左下角是航向系速度曲线，蓝线为 `vx`、青线为 `vy`，右端是最新样本。速度大约每 100 ms 记一个点，静止时也记，保留时长与 `trail_duration_s` 相同，最多 20000 个点。
 
-页面用短 `GET /api/trail` 请求轮询（每 200 ms 一次，一次请求一次响应，不用 WebSocket）。首次请求返回整段窗口，之后带 `since=<cursor>&epoch=<epoch>`，只返回比 cursor 新的点和当前位姿；`oldest_t` 告诉页面该丢掉哪些旧点。估计器重置（重置服务、间隔超过 100 ms、时间倒退）会清空轨迹并让 `epoch` 加一，页面随之重新开始。只保留当前这一段，没有历史和回放。`curl 'http://<机器人IP>:18088/api/trail'` 返回同样的 JSON（`points` 为 `[x, y, yaw, t_ms, quality, path_m]`，quality 0/1/2 对应 ok/warn/alarm）。
+页面用短 `GET /api/trail` 请求轮询（每 200 ms 一次，一次请求一次响应，不用 WebSocket）。首次请求返回整段窗口，之后带 `since=<cursor>&epoch=<epoch>`，只返回比 cursor 新的轨迹点、速度点和当前位姿；`oldest_t` 与 `oldest_speed_t` 告诉页面该丢掉哪些旧点和旧速度。估计器重置（重置服务、间隔超过 100 ms、时间倒退）会清空轨迹并让 `epoch` 加一，页面随之重新开始。只保留当前这一段，没有历史和回放。`curl 'http://<机器人IP>:18088/api/trail'` 返回同样的 JSON（`points` 为 `[x, y, yaw, t_ms, quality, path_m]`，quality 0/1/2 对应 ok/warn/alarm；`speeds` 为 `[t_ms, vx, vy]`）。
 
 保留多少轨迹可以配置，两个限度同时生效，先到的那个起作用：
 
@@ -128,7 +128,7 @@ ROS 消息时间以首包到达时间锚定并跟随设备帧时间，不能代�
 | `web_bind` | `0.0.0.0` | 监听地址 |
 | `web_port` | `18088` | 监听端口 |
 
-机器人移动 2 cm 或转过约 2° 才记一个点，无论限度怎么设，最多保留 20000 个点。页面上有两个输入框（“最近 N 米 / N 秒”），通过 `?length_m=&duration_s=` 看更短的一段；请求只能收窄窗口，不会超过节点的限度。服务没有鉴权，请只在可信网络里使用，或把 `web_bind` 设为 `127.0.0.1` 再用 SSH 端口转发。端口被占用时节点会打日志并继续发布里程计，只是没有网页。示例：`ros2 run legged_neural_odometry legged_neural_odometry --ros-args -p web_bind:=127.0.0.1 -p trail_length_m:=20`。
+机器人移动 2 cm 或转过约 2° 才记一个点，无论限度怎么设，最多保留 20000 个点。页面使用节点配置的窗口，不再输入距离或时间。「重置轨迹」向 `POST /api/reset` 清空已画轨迹、速度曲线和已走距离，`epoch` 加一后从当前位置重新绘制。这个按钮不调用估计器重置服务，`/g1/odom` 的位姿保持连续。`GET /api/trail?length_m=&duration_s=` 仍可把单次请求收窄到不超过节点限度；`length_m` 只缩短轨迹，速度曲线跟随 `duration_s`。服务没有鉴权，请只在可信网络里使用，或把 `web_bind` 设为 `127.0.0.1` 再用 SSH 端口转发。端口被占用时节点会打日志并继续发布里程计，只是没有网页。示例：`ros2 run legged_neural_odometry legged_neural_odometry --ros-args -p web_bind:=127.0.0.1 -p trail_length_m:=20`。
 
 `unitree_hg` 消息定义放在 `ros2/unitree_hg`，只含 `LowState`、`IMUState`、`MotorState`，字段与宇树 `/lowstate` 一致。编译、打包和运行都不再依赖 `uqi-r11-robot-interface`。宇树侧升级 `LowState` 字段时，要同步更新这份拷贝，否则反序列化会错位。
 
@@ -144,14 +144,14 @@ ros2 launch legged_neural_odometry legged_neural_odometry.launch.py
 
 ```bash
 bash scripts/build-deb.sh      # 输出到 dist/
-sudo dpkg -i dist/legged-neural-odometry_1.2.0_humble_$(dpkg --print-architecture).deb
+sudo dpkg -i dist/legged-neural-odometry_1.2.1_humble_$(dpkg --print-architecture).deb
 sudo dpkg -r legged-neural-odometry
 ```
 
-deb 装到 `/opt/legged-neural-odometry`，包名和服务都是 `legged-neural-odometry`。安装结束后 `legged-neural-odometry.service` 会启动；`/lowstate` 还没有数据时节点保持运行。卸载会停掉服务并取消开机启动。版本号来自 `pyproject.toml`，当前是 1.2.0；构建会检查它与 `Cargo.toml`、`package.xml` 一致。
+deb 装到 `/opt/legged-neural-odometry`，包名和服务都是 `legged-neural-odometry`。安装结束后 `legged-neural-odometry.service` 会启动；`/lowstate` 还没有数据时节点保持运行。卸载会停掉服务并取消开机启动。版本号来自 `pyproject.toml`，当前是 1.2.1；构建会检查它与 `Cargo.toml`、`package.xml` 一致。
 
 
-## ROS2 1.2.0 部署与参数
+## ROS2 1.2.1 部署与参数
 
 重新编译安装后，节点默认读取包内 `models/estimator.onnx`，直接启动即可：
 
@@ -171,13 +171,6 @@ IMU 目标位置由当前 ONNX 元数据选择，旧权重转到骨盆原点，1
 一个 `LowState` 只有共同 tick，无法验证内部 IMU/编码器的独立采样偏差，驱动需先完成同步。
 ROS 适配器的时间差检查只对实际提供的独立时间有效，不能把同一个 tick 当作已经证明内部同步。
 
-`.deb` 服务也直接使用 1.2.0 新模型。如需指定其他模型或参数，可在 `/etc/default/legged-neural-odometry` 中设置：
-
-```bash
-G1_ODOM_MODEL_PATH=/opt/legged-neural-odometry/share/legged_neural_odometry/models/estimator.onnx
-# 可选：G1_ODOM_PARAMS_FILE=/绝对路径/runtime.yaml
-```
-
-然后 `sudo systemctl restart legged-neural-odometry`。使用该服务时应避免同时启动另一个发布同一话题的节点。
+`.deb` 服务也直接使用 1.2.0 新模型。单元会依次 source `/opt/ros/humble/setup.bash`、包内 `g1_dds.sh` 和 `setup.bash`，再用打包的 `estimator.onnx` 作为 `model_path` 启动节点，并设置 `HOME=/root` 和 `ROS_LOG_DIR=/var/log/legged-neural-odometry`。然后 `sudo systemctl restart legged-neural-odometry`。使用该服务时应避免同时启动另一个发布同一话题的节点。
 默认模型仍有已记录的标称误差回退与覆盖率不足；统一部署不改变这些评测事实。Humble 容器验证见
 [1.2.0 部署报告](../../reports/1.2.0/deployment.md)。

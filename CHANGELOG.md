@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 — 2026-11-18
+
+- Trajectory view plots heading-frame `vx` / `vy` at about 10 Hz, including while the robot is standing still.
+- **Reset trail** clears the drawn path, the speed chart and the distance walked, then draws again from the current pose. `/g1/odom` keeps its pose.
+- The page uses the node trail window (`trail_length_m` / `trail_duration_s`) and no longer asks for a distance or a time.
+
 ## 1.2.0 — 2026-11-18
 
 - Robust standstill detection uses encoder displacement, quantiles/MAD, entry dwell and exit hysteresis;
@@ -13,8 +19,8 @@
   and nominal-motion regressions remain documented; the old weights are retained only for historical comparison.
 - Rust ROS 2 now matches the Python v2 runtime: robust standstill/configurable thresholds, fixed frames, device tick
   unwrapping, quaternion/extrinsic/lever-arm adapter and model-contract validation. Diagnostics expose raw/gated velocity.
-- Install a single default model owned by the ROS2 package, remove the model-variant switch, and configure the service through
-  `/etc/default/legged-neural-odometry`. Humble Docker builds and end-to-end topic tests validate both models.
+- Install a single default model owned by the ROS2 package and remove the model-variant switch. The packaged unit
+  starts that model directly. Humble Docker builds and end-to-end topic tests validate both models.
 - ROS 2 node: built-in trajectory view at `http://<robot-ip>:18088/` (top-down path of the current run with heading
   arrows, coloured by `quality`). Served from the node with std only and polled with short incremental requests;
   `trail_length_m` / `trail_duration_s` set how much trail is kept, `web_enable` / `web_bind` / `web_port` the server.

@@ -28,7 +28,7 @@ install(DIRECTORY launch config
   DESTINATION share/${PROJECT_NAME}
 )
 
-# The ROS2 package owns the 1.2.0 model and its calibration/metadata.
+# The ROS2 package owns the 1.2.1 model and its calibration/metadata.
 install(DIRECTORY models
   DESTINATION share/${PROJECT_NAME}
   FILES_MATCHING PATTERN "*.onnx" PATTERN "*.json" PATTERN "*.md"

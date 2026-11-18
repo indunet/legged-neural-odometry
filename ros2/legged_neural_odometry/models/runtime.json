@@ -21,5 +21,5 @@
   "yaw_drift_deg_min_default": 1.0,
   "simulation_heading": "ideal simulated IMU attitude; not hardware accuracy",
   "frame_sampling": "time_weighted_fixed_20ms",
-  "deployment_version": "1.2.0"
+  "deployment_version": "1.2.1"
 }
