@@ -1,5 +1,6 @@
 """G1-only planar dataset: command/stop schedules on the G1 flat policy."""
 import argparse
+from collections import deque
 from concurrent.futures import ProcessPoolExecutor,as_completed
 import hashlib
 import json
@@ -11,25 +12,28 @@ import mujoco
 import numpy as np
 
 from . import planar_conditions as C
-from .common import ROOT,DT,FRAME_DT,FEATURE_NAMES,write_json,sha256
+from .common import ROOT,DT,FRAME_DT,FEATURE_NAMES,write_json,sha256,artifact_root
 from .sensors import FeatureBuilder
 from .simulation import Simulation,FLAT_POLICY
+from .randomization import SensorRandomizer,sensor_config
 
-GENERATION='g1_planar'
-DATA=ROOT/'data'/GENERATION
+GENERATION='g1_planar_v2'
+DATA=artifact_root()/'data'/GENERATION
 COUNTS={'train':2000,'stop_train':600,'val':200,'stop_val':60,
         'test_iid':100,'test_ood':60,'odometry':30,'stop_test':60}
+DEVELOPMENT_COUNTS={'train':128,'stop_train':48,'val':24,'stop_val':12,
+                    'test_iid':24,'test_ood':12,'odometry':10,'stop_test':12}
 TRAIN_SPLITS=('train','stop_train')
 VAL_SPLITS=('val','stop_val')
 TEST_SPLITS=('test_iid','test_ood','odometry','stop_test')
 
 
-def configs(pilot=False):
+def configs(pilot=False,counts=None):
     jobs=[]
-    for group,(split,count) in enumerate(COUNTS.items()):
+    for group,(split,count) in enumerate((counts or COUNTS).items()):
         if pilot:count=min(count,8 if split=='train' else 2)
         for index in range(count):
-            seed=400000000+group*1000000+index
+            seed=500000000+group*1000000+index
             rng=np.random.default_rng(seed)
             duration=90. if split=='odometry' else float(rng.uniform(24,40))
             schedule=C.stop_schedule(rng,duration) if split.startswith('stop') else C.sample_schedule(rng,duration)
@@ -45,6 +49,7 @@ def configs(pilot=False):
                           {'t0':2.,'t1':duration,'mode':'long_'+str(index%10),'target':list(table[index%10]),'transition':'step','ramp':0.}]
             ood=split=='test_ood'
             physics={'friction':.8 if nominal else float(rng.uniform(.18,.25) if ood else rng.uniform(.3,1.2)),
+                     'gait_period':.6 if nominal else float(rng.uniform(.57,.63)),
                      'mass_scale':1. if nominal else float(rng.uniform(.9,1.1)),
                      'payload':0. if nominal else float(rng.uniform(3.5,5.) if ood else rng.uniform(0.,3.)),
                      'kp_scale':(np.ones(29) if nominal else rng.uniform(.7,.85,29) if ood else rng.uniform(.85,1.15,29)).tolist(),
@@ -67,17 +72,19 @@ def configs(pilot=False):
             jobs.append({'generation':GENERATION,'split':split,'index':index,'seed':seed,
                          'duration':duration,'policy':'flat','course':{'kind':'flat'},'physics':physics,
                          'sensors':sensors,'schedule':schedule,'mismatch':C.nominal_mismatch() if nominal else C.sample_mismatch(rng),
-                         'pushes':pushes,'yaw_torques':yaw_torques,'version':1})
+                         'pushes':pushes,'yaw_torques':yaw_torques,'residual_sensors':sensor_config(rng,nominal),
+                         'imu_site':'imu_in_pelvis','version':2})
     return jobs
 
 
 def configure_sim(job):
-    sim=Simulation(job['seed'],noise=True,randomize=False)
+    sim=Simulation(job['seed'],noise=True,randomize=False,imu_site=job.get('imu_site','odom_imu'))
     p=job['physics'];sim.model.geom_friction[:,0]=p['friction']
     sim.model.body_mass[1:]*=p['mass_scale'];sim.model.body_inertia[1:]*=p['mass_scale']
     sim.model.body_mass[sim.model.body('torso_link').id]+=p['payload']
     sim.kp_scale=np.array(p['kp_scale']);sim.kd_scale=np.array(p['kd_scale'])
     sim.policy.limits*=p['torque_scale']
+    sim.policy.gait_period=p.get('gait_period',.6)
     for name,value in job['sensors'].items():setattr(sim,name,value)
     mujoco.mj_setConst(sim.model,sim.data);sim.reset()
     return sim
@@ -91,8 +98,10 @@ def generate(job,output):
         if info['config']!=job:raise ValueError(f'existing episode config differs: {path}')
         return info
     begin=time.monotonic();sim=configure_sim(job);builder=FeatureBuilder()
+    faults=SensorRandomizer(job['residual_sensors'],job['seed']+909)
     schedule=C.CommandSchedule(job,np.random.default_rng(job['seed']+77))
     filtered=np.zeros(3);rows={key:[] for key in ('features','label','pose','time','heading','imu_yaw','calibrated','command')}
+    pose_history=deque([(float(sim.data.time),sim.truth()[1].copy())],maxlen=60)
     for _ in range(int(job['duration']/DT)):
         t=float(sim.data.time);request,_=schedule.request(t,DT);command=schedule.policy_command(request,t)
         push=np.zeros(3);torque=0.
@@ -101,12 +110,21 @@ def generate(job,output):
         for event in job['yaw_torques']:
             if event['t']<=t<event['t']+event['duration']:torque+=event['torque']
         sim.data.xfrc_applied[sim.base,5]=torque
-        sim.step(command,push);sample=sim.observe(imu_yaw=True);frame=builder.push(sample)
-        if frame is not None:
-            velocity,pose=sim.truth();filtered+=FRAME_DT/(.2+FRAME_DT)*(velocity-filtered)
-            for name,value in {'features':frame,'label':filtered.copy(),'pose':pose,'time':sample.t,
+        sim.step(command,push);sample=faults.update(sim.observe(imu_yaw=True))
+        current_pose=sim.truth()[1]
+        pose_history.append((float(sim.data.time),current_pose.copy()))
+        packets=[] if sample is None else builder.push_frames(sample)
+        for packet in packets:
+            velocity,_=sim.truth()
+            # Frame times can fall between physics samples after packet loss.
+            # Retain a high-rate pose history to interpolate the true frame pose.
+            ht=np.array([r[0] for r in pose_history]);hp=np.array([r[1] for r in pose_history])
+            pose=np.array([np.interp(packet.t,ht,hp[:,k]) for k in range(3)]+
+                          [np.interp(packet.t,ht,np.unwrap(hp[:,3]))])
+            filtered+=FRAME_DT/(.2+FRAME_DT)*(velocity-filtered)
+            for name,value in {'features':faults.transform_frame(packet.features),'label':filtered.copy(),'pose':pose,'time':packet.t,
                                'heading':builder.attitude.yaw,'imu_yaw':sample.imu_yaw,
-                               'calibrated':builder.attitude.ready,'command':command}.items():rows[name].append(value)
+                               'calibrated':packet.ready,'command':command}.items():rows[name].append(value)
         if sim.fallen():break
     info={'generation':GENERATION,'robot':'Unitree G1 29-DOF','config':job,'file':str(path.relative_to(output)),
           'frames':len(rows['time']),'seconds':float(sim.data.time),'fell':sim.fallen(),'finished':not sim.fallen(),
@@ -125,11 +143,13 @@ def worker(args):
         return {'config':job,'error':repr(error),'traceback':traceback.format_exc()}
 
 
-def collect(pilot=False,workers=8):
-    output=ROOT/'data'/(GENERATION+'_pilot' if pilot else GENERATION);jobs=configs(pilot)
+def collect(pilot=False,workers=8,development=False):
+    output=DATA.with_name(GENERATION+'_pilot') if pilot else DATA
+    counts=DEVELOPMENT_COUNTS if development else COUNTS
+    jobs=configs(pilot,counts)
     output.mkdir(parents=True,exist_ok=True)
     config_hash=hashlib.sha256(json.dumps(jobs,sort_keys=True).encode()).hexdigest()
-    write_json(output/'config.json',{'generation':GENERATION,'counts':COUNTS,'pilot':pilot,'config_sha256':config_hash,
+    write_json(output/'config.json',{'generation':GENERATION,'counts':counts,'pilot':pilot,'development':development,'config_sha256':config_hash,
               'robot':'G1 only','policy_standing_gate':True,'reuse_historical_data':False,'frame_features':FEATURE_NAMES,
               'conditions':'continuous command/stop schedules; G1-specific flat physics and sensor randomization',
               'source_code_sha256':sha256(Path(__file__)),'policy_sha256':sha256(FLAT_POLICY)})
@@ -141,7 +161,7 @@ def collect(pilot=False,workers=8):
         for future in as_completed(futures):
             row=future.result();results.append(row)
             if len(results)%10==0 or len(results)==len(jobs):save()
-            write_json(ROOT/'runs/data_progress.json',{'stage':'g1_data','output':str(output),
+            write_json(artifact_root()/'runs/data_progress.json',{'stage':'g1_data','output':str(output),
                        'done':len(results),'total':len(jobs),'last':row,'updated':time.time()})
             print(len(results),'/',len(jobs),row.get('file'),row.get('fell'),row.get('error'),flush=True)
     save()
@@ -156,7 +176,8 @@ def audit(splits=None):
     training data in model lineage.
     """
     splits=set(splits or COUNTS);errors=[];digests={};groups={s:[] for s in splits}
-    for job in configs():
+    stored=json.loads((DATA/'config.json').read_text())
+    for job in configs(stored.get('pilot',False),stored.get('counts')):
         if job['split'] not in splits:continue
         relative=f"{job['split']}/ep_{job['index']:05d}.npz";path=DATA/relative
         if not path.exists():errors.append(f'missing {relative}');continue
@@ -183,7 +204,8 @@ def audit(splits=None):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--pilot',action='store_true');p.add_argument('--workers',type=int,default=8)
-    a=p.parse_args();collect(a.pilot,a.workers)
+    p.add_argument('--development',action='store_true',help='bounded 270-episode validation run, not the full recipe')
+    a=p.parse_args();collect(a.pilot,a.workers,a.development)
 
 
 if __name__=='__main__':main()

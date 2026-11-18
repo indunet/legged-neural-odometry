@@ -10,20 +10,35 @@ import time
 
 import numpy as np
 
-from .common import ROOT, FEATURE_NAMES, FRAME_DT, sha256, write_json
+from .common import ROOT, FEATURE_NAMES, FRAME_DT, sha256, write_json,artifact_root
 from .dataset import DATA, GENERATION, TRAIN_SPLITS, VAL_SPLITS
 from .labels import LABEL_FRAME, LABEL_TAU, lag_gain, relabel
 from .training_data import load_dataset
 
-RUN = ROOT/'runs'
-REPORT = ROOT/'reports'
-RELEASE = ROOT/'releases'
+RUN = artifact_root()/'runs'/'sim2real_v2'
+REPORT = artifact_root()/'reports'/'sim2real_v2'
+RELEASE = artifact_root()/'outputs'/'training'/'models'
+FULL_MEAN_RECIPE = {'epochs':40,'steps_per_epoch':600,'batch':2048,'lr':.003,
+               'static_boost':1.,'trajectory_weight':.5,'trajectory_batch':2}
+MEAN_RECIPE = dict(FULL_MEAN_RECIPE)
+WARM_START = False
 SEEDS = (0, 1, 2)
 WINDOWS = (25, 50)
 WINDOW_GAIN_REQUIRED = .05
 VARIANCE = {'epochs': 12, 'steps_per_epoch': 300, 'batch': 2048, 'lr': 1e-3, 'weight_decay': 1e-4,
             'loss': 'Gaussian NLL 0.5*(log var + r^2/var), mean frozen', 'selection': 'minimum in-pool validation NLL'}
-PROGRESS = ROOT/'runs/progress.json'
+FULL_VARIANCE = dict(VARIANCE)
+PROGRESS = RUN/'progress.json'
+
+
+def configure_recipe(development=False):
+    global WARM_START
+    WARM_START=development
+    MEAN_RECIPE.clear();MEAN_RECIPE.update(FULL_MEAN_RECIPE)
+    VARIANCE.clear();VARIANCE.update(FULL_VARIANCE)
+    if development:
+        MEAN_RECIPE.update(epochs=16,steps_per_epoch=100,batch=256,lr=.0005)
+        VARIANCE.update(epochs=4,steps_per_epoch=80,batch=256)
 
 
 def progress(**values):
@@ -40,15 +55,20 @@ def training_data_sha256():
     """Hash of every training file, audited once per run directory."""
     from .dataset import audit
     path = RUN/'training_data.json'
-    if not path.exists():
-        write_json(path, audit(TRAIN_SPLITS))
+    config_hash=json.loads((DATA/'config.json').read_text())['config_sha256']
+    cached=json.loads(path.read_text()) if path.exists() else {}
+    if cached.get('config_sha256')!=config_hash:
+        write_json(path, {**audit(TRAIN_SPLITS),'config_sha256':config_hash})
     return json.loads(path.read_text())['files_sha256']
 
 
 def lineage():
     return {'labels_sha256': sha256(ROOT/'src/g1_odom/labels.py'),
             'trainer_sha256': sha256(ROOT/'src/g1_odom/trainer.py'),
-            'training_data_sha256': training_data_sha256()}
+            'training_data_sha256': training_data_sha256(),
+            'sensor_pipeline_sha256':sha256(ROOT/'src/g1_odom/sensors.py'),
+            'trajectory_sha256':sha256(ROOT/'src/g1_odom/trajectory.py'),
+            'mean_recipe':dict(MEAN_RECIPE)}
 
 
 def member_dir(seed, window):
@@ -69,7 +89,10 @@ def train_mean(seed, window, device):
     from . import trainer
     folder = member_dir(seed, window)
     folder.mkdir(parents=True, exist_ok=True)
-    done = _checked(folder/'mean_complete.json', lineage())
+    initial=ROOT/'runs'/f'w{window}_seed{seed}'/'checkpoint.pt'
+    initial=initial if WARM_START and initial.exists() else None
+    expected={**lineage(),'initial_checkpoint_sha256':sha256(initial) if initial else None}
+    done = _checked(folder/'mean_complete.json', expected)
     if done:
         return done
 
@@ -80,12 +103,12 @@ def train_mean(seed, window, device):
     trainer.load_dataset = episode_loader
     try:
         metrics = trainer.train([DATA/s for s in TRAIN_SPLITS], folder, arch='tcn', features='noankle',
-                                  window=window, epochs=40, steps_per_epoch=600, batch=2048, lr=.003,
-                                  seed=seed, val_fraction=.1, init=None, outputs=('vx', 'vy'),
-                                  static_boost=0., channels=24, select='loss', device=device, progress=on_epoch)
+                                  window=window, **MEAN_RECIPE,
+                                  seed=seed, val_fraction=.1, init=initial, outputs=('vx', 'vy'),
+                                  channels=24, select='loss', device=device, progress=on_epoch)
     finally:
         trainer.load_dataset = original
-    result = {'seed': seed, 'window': window, 'metrics': metrics, 'label_frame': LABEL_FRAME, **lineage()}
+    result = {'seed': seed, 'window': window, 'metrics': metrics, 'label_frame': LABEL_FRAME, **expected}
     write_json(folder/'mean_complete.json', result)
     return result
 
@@ -213,7 +236,7 @@ def _mean_session(folder):
 def _validation_scores(predictions, episodes):
     from .evaluate import integrate, relative_pose
     from .labels import lag_correction
-    sq, n, endpoints = np.zeros(2), 0, []
+    sq, n, endpoints, drift = np.zeros(2), 0, [], []
     for velocity, row in zip(predictions, episodes):
         ends = np.arange(first_frame(row['time']), len(row['time']))
         residual = velocity-row['label'][ends, :2]
@@ -224,8 +247,15 @@ def _validation_scores(predictions, episodes):
         estimate[:, :2] += lag_correction(velocity, yaw-yaw[0], lag_gain())
         truth = relative_pose(np.c_[row['pose'][ends, :3], yaw])
         endpoints.append(float(np.linalg.norm(estimate[-1, :2]-truth[-1, :2])))
+        for horizon in (100,200,400):
+            for start in range(0,len(ends)-horizon,50):
+                stop=start+horizon
+                error=(estimate[stop,:2]-estimate[start,:2])-(truth[stop,:2]-truth[start,:2])
+                drift.append(float(np.linalg.norm(error)/(horizon*FRAME_DT)))
     rmse = np.sqrt(sq/n)
+    drift_score=float(np.mean(drift)) if drift else float('inf')
     return {'velocity_rmse': rmse.tolist(), 'planar_rmse_sum': float(rmse.sum()),
+            'trajectory_bias_mean_mps':drift_score,'selection_score':float(rmse.sum())+drift_score,
             'endpoint_mean_m': float(np.mean(endpoints)), 'episodes': len(episodes)}
 
 
@@ -278,8 +308,12 @@ def base_metadata(window, parameters):
             'joint_sample_rate_hz': 50., 'encoder_interface_rate_hz': 500, 'label_names': 'vx,vy',
             'label_tau': LABEL_TAU, 'label_frame': LABEL_FRAME, 'lag_compensation_s': lag_gain(),
             'output_frame': 'heading (gravity aligned, pelvis yaw)', 'arch': 'tcn_gauss', 'parameters': parameters,
-            'robot': 'Unitree G1 29-DOF', 'training_recipe': 'planar mean + frozen-mean Gaussian NLL variance',
-            'stationary_gate': 'standstill', 'heading_source': 'imu_yaw', 'data_generation': GENERATION, 'init': 'from_scratch', **lineage()}
+            'robot': 'Unitree G1 29-DOF', 'training_recipe': 'frame Huber + 2/4/8s world displacement + Gaussian variance',
+            'preprocessing_version':2,'imu_site':'imu_in_pelvis',
+            'imu_position_pelvis_m':'[0.04525,0,-0.08339]',
+            'joint_angle_convention':'absolute_radians','frame_sampling':'time_weighted_fixed_20ms',
+            'stationary_gate': 'robust_sensor_zupt_v2', 'heading_source': 'imu_yaw', 'data_generation': GENERATION,
+            'init':'legacy_mean_finetune' if WARM_START else 'from_scratch', **lineage()}
 
 
 def export_ensemble(window, primary, path):
@@ -321,14 +355,15 @@ def choose_mean_source(window, episodes):
     scores = {f'seed{seed}': _validation_scores(p, episodes) for seed, p in zip(SEEDS, per_member)}
     average = [np.mean(group, axis=0) for group in zip(*per_member)]
     scores['ensemble'] = _validation_scores(average, episodes)
-    best = min(scores, key=lambda k: scores[k]['planar_rmse_sum'])
+    best = min(scores, key=lambda k: scores[k]['selection_score'])
     primary = None if best == 'ensemble' else SEEDS.index(int(best[4:]))
-    return primary, {'rule': 'lowest extra-validation vx+vy RMSE among the ensemble average and each seed',
+    return primary, {'rule': 'lowest extra-validation vx+vy RMSE plus mean 2/4/8s displacement error per second',
                      'scores': scores, 'chosen': best}
 
 
-def train_all(device=None):
+def train_all(device=None,development=False):
     from .common import gpu_device
+    configure_recipe(development)
     device = device or gpu_device()
     RUN.mkdir(parents=True, exist_ok=True)
     REPORT.mkdir(parents=True, exist_ok=True)

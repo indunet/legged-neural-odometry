@@ -1,0 +1,17 @@
+legged_neural_odometry:
+  ros__parameters:
+    # Absolute SDK radians; never subtract the walking-policy default pose.
+    joint_angle_convention: absolute
+    imu_frame: pelvis
+    imu_position_pelvis_m: [0.04525, 0.0, -0.08339]
+    rotation_pelvis_sensor: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    joint_zero: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    joint_scale: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    max_sensor_skew_s: 0.004
+    stationary_dq_max: 0.12
+    stationary_gyro_max: 0.06
+    stationary_accel_std_max: 0.18
+    stationary_tau: 0.15
+    stationary_dwell_s: 0.3
+    stationary_q_span_max: 0.008
+    stationary_q_step_max: 0.003

@@ -13,6 +13,15 @@ ROS 2 Humble 节点（Rust + ONNX Runtime）把结果以 `nav_msgs/Odometry` 发
 
 ![Web 控制台](docs/images/web_odometry.png)
 
+## 1.2.0 部署
+
+运行时、启动文件、参数和权重统一位于 `ros2/legged_neural_odometry/`。
+当前默认权重为 `models/estimator.onnx`；普通 ROS2 launch、打包服务和 Python `Odometry()` 都直接加载它，
+无需再选择 `sim2real_v2`。后续训练先导出到 `outputs/training/models/`，经评估再更新部署目录。
+
+按用户要求，在完成对照后将新模型设为默认。此前记录的部分标称行走退化与协方差覆盖不足仍保留在历史报告中；
+目录统一和版本升级不等于已通过真机精度验收。详见 [1.2.0 部署报告](reports/1.2.0/deployment.md)。
+
 ## 这个项目做什么
 
 ```mermaid
@@ -23,7 +32,7 @@ flowchart LR
     D --> E["训练 3 个 TCN 种子<br/>+ 方差头"]
     E --> F["不确定度校准"]
     F --> G["在锁定的测试集上评测"]
-    G --> H["releases/estimator.onnx"]
+    G --> H["ros2/legged_neural_odometry/models/estimator.onnx"]
     H --> I["ROS 2 Humble 包<br/>(GitHub Releases 提供 .deb)"]
 ```
 
@@ -32,7 +41,7 @@ flowchart LR
 3. **训练与验证**：极小的时间卷积网络集成，带不确定度头；在留出数据上校准，在锁定的测试集上只评测一次。
 4. **部署**：导出的 ONNX 由 Python 运行时（`g1_odom.runtime.Odometry`）、Web 控制台和 ROS 2 节点共同使用。
 
-## 结果
+## 结果（v1 历史锁定评测）
 
 | 测试集（锁定权重后只评测一次） | 终点均值 | 位姿 2σ 覆盖 |
 |---|---:|---:|
@@ -59,7 +68,7 @@ pip install -e .
 from g1_odom.runtime import Odometry
 from g1_odom.sensors import SensorSample
 
-odom = Odometry()   # 加载 releases/estimator.onnx
+odom = Odometry()   # 加载 ros2/legged_neural_odometry/models/estimator.onnx
 # yaw：硬件 IMU 输出、已变换到骨盆坐标系的 yaw，单位 rad
 result = odom.update(SensorSample(t, gyro, accel, q, dq, imu_yaw=yaw, imu_yaw_t=t))
 # result 为 None（尚未就绪）或含 velocity / pose / pose_cov / uncertainty / quality 的字典
@@ -187,13 +196,14 @@ flowchart LR
     robot["G1 /lowstate<br/>unitree_hg/LowState"] --> rosNode
     subgraph rosNode [legged_neural_odometry 节点, Rust]
         direction TB
-        ext["关节下标 0-3, 6-9<br/>+ IMU 陀螺、加速度、rpy[2]"] --> core["特征、ONNX Runtime<br/>(动态加载)、协方差"]
+        ext["关节下标 0-3, 6-9<br/>+ IMU 陀螺、加速度、四元数"] --> core["特征、ONNX Runtime<br/>(动态加载)、协方差"]
     end
     rosNode --> odom["/g1/odom<br/>nav_msgs/Odometry，约 50 Hz"]
     reset["/legged_neural_odometry/reset<br/>std_srvs/Empty"] --> rosNode
 ```
 
-`LowState` 没有时间戳，节点使用自己的时钟。间隔超过 100 ms、时间倒退或出现非有限值时会重置估计器；
+节点用 `LowState.tick` 构造固定设备时间帧，ROS 时间以首包到达时间锚定。tick 默认按 1 ms 处理，需核对驱动；
+间隔超过 100 ms、tick 跳变或出现非有限值时会重置估计器；
 静止标定和第一个窗口完成之前不发布任何消息。消息定义在 `ros2/unitree_hg`（字段与宇树 `/lowstate` 完全一致），
 所以编译和运行都不依赖宇树 SDK。详见 [docs/zh-CN/usage.md](docs/zh-CN/usage.md)。
 
@@ -223,7 +233,7 @@ flowchart LR
 ├── src/g1_odom/        Python 包：仿真、数据、训练、评测、运行时、Web 控制台
 ├── ros2/               ROS 2 Humble：legged_neural_odometry（Rust 节点）与 unitree_hg（消息）
 ├── assets/unitree_g1/  宇树提供的 G1 模型、网格和步行策略（见 NOTICE.md）
-├── releases/           发布的 ONNX 模型、校准参数与元数据
+├── releases/           历史 v1 权重与校准，仅用于对照复现
 ├── reports/            评测报告与各阶段审计结果
 ├── configs/            资源配置示例与资源哈希锁定清单
 ├── scripts/            安装、Web 启动、deb 打包、资源校验、Web 冒烟测试

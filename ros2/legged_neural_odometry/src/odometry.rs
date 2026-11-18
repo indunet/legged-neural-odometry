@@ -5,9 +5,9 @@ use std::path::Path;
 
 use ndarray::Array3;
 
-use crate::features::FeatureBuilder;
+use crate::features::{FeatureBuilder, FeatureFrame};
 use crate::sample::{SampleFault, SensorSample};
-use crate::standstill::{keep_factor, StandstillDetector};
+use crate::standstill::{keep_factor, StandstillConfig, StandstillDetector, StationaryDiagnostics};
 use crate::uncertainty::{
     epistemic_speed_std, velocity_variance, Calibration, PoseCovariance, Quality, QualityMonitor,
 };
@@ -46,6 +46,8 @@ const WINDOW: usize = 25;
 pub struct OdometryResult {
     pub t: f64,
     pub velocity: [f64; 2],
+    pub raw_velocity: [f64; 2],
+    pub stationary_diagnostics: StationaryDiagnostics,
     pub pose: [f64; 3],
     pub gyro_z: f64,
     pub stationary: bool,
@@ -87,6 +89,9 @@ pub struct Odometry {
     builder: FeatureBuilder,
     frames: VecDeque<[f32; 25]>,
     still: StandstillDetector,
+    stationary_config: StandstillConfig,
+    pub imu_position_pelvis_m: [f64; 3],
+    pub preprocessing_version: u32,
     pose: [f64; 3],
     previous_velocity: Option<[f64; 2]>,
     last_t: Option<f64>,
@@ -112,7 +117,7 @@ impl Odometry {
             .map_err(model_err)?
             .commit_from_file(model)
             .map_err(model_err)?;
-        let (lag_gain, calibration) = {
+        let (lag_gain, calibration, imu_position_pelvis_m, preprocessing_version) = {
             let metadata = session.metadata().map_err(model_err)?;
             let feature_names = metadata_string(&metadata, "feature_names")?;
             if feature_names.split(',').collect::<Vec<_>>() != FEATURE_NAMES {
@@ -144,7 +149,50 @@ impl Odometry {
             let calibration: Calibration =
                 serde_json::from_str(&metadata_string(&metadata, "calibration")?)
                     .map_err(model_err)?;
-            (lag_gain, calibration)
+            let rate: f64 = metadata
+                .custom("frame_rate")
+                .unwrap_or_else(|| "50".into())
+                .parse()
+                .map_err(model_err)?;
+            let version: u32 = metadata
+                .custom("preprocessing_version")
+                .unwrap_or_else(|| "1".into())
+                .parse()
+                .map_err(model_err)?;
+            if rate != 50.0 || !(1..=2).contains(&version) {
+                return Err(OdometryError::Model(
+                    "unsupported model frame rate or preprocessing version".into(),
+                ));
+            }
+            if metadata
+                .custom("joint_angle_convention")
+                .unwrap_or_else(|| "absolute_radians".into())
+                != "absolute_radians"
+            {
+                return Err(OdometryError::Model(
+                    "model must consume absolute joint angles".into(),
+                ));
+            }
+            let site = metadata
+                .custom("imu_site")
+                .unwrap_or_else(|| "odom_imu".into());
+            let position: [f64; 3] = match metadata.custom("imu_position_pelvis_m") {
+                Some(value) => serde_json::from_str(&value).map_err(model_err)?,
+                None if site == "odom_imu" => [0.0; 3],
+                _ => {
+                    return Err(OdometryError::Model(
+                        "model IMU position metadata missing".into(),
+                    ))
+                }
+            };
+            if !["odom_imu", "imu_in_pelvis"].contains(&site.as_str())
+                || !position.iter().all(|v| v.is_finite())
+            {
+                return Err(OdometryError::Model(
+                    "unsupported IMU position contract".into(),
+                ));
+            }
+            (lag_gain, calibration, position, version)
         };
         let yaw_drift = yaw_drift_deg_min.unwrap_or(calibration.yaw_drift_deg_min_default);
         let mut odom = Self {
@@ -156,7 +204,10 @@ impl Odometry {
             calibration,
             builder: FeatureBuilder::new(),
             frames: VecDeque::with_capacity(WINDOW),
-            still: StandstillDetector::new(),
+            still: StandstillDetector::new(StandstillConfig::default()),
+            stationary_config: StandstillConfig::default(),
+            imu_position_pelvis_m,
+            preprocessing_version,
             pose: [0.0; 3],
             previous_velocity: None,
             last_t: None,
@@ -168,6 +219,13 @@ impl Odometry {
         Ok(odom)
     }
 
+    pub fn configure_standstill(&mut self, config: StandstillConfig) -> Result<(), OdometryError> {
+        config.validate().map_err(OdometryError::Model)?;
+        self.stationary_config = config;
+        self.reset_state();
+        Ok(())
+    }
+
     pub fn reset(&mut self) {
         self.reset_state();
     }
@@ -175,7 +233,7 @@ impl Odometry {
     fn reset_state(&mut self) {
         self.builder = FeatureBuilder::new();
         self.frames.clear();
-        self.still = StandstillDetector::new();
+        self.still = StandstillDetector::new(self.stationary_config.clone());
         self.pose = [0.0; 3];
         self.previous_velocity = None;
         self.last_t = None;
@@ -197,18 +255,31 @@ impl Odometry {
         if !sample.imu_yaw_t.is_finite() || !(-1e-9..=0.02 + 1e-9).contains(&yaw_age) {
             return Err(SampleFault::Yaw.into());
         }
-        let frame = self.builder.push(sample)?;
-        let Some(frame) = frame else { return Ok(None) };
+        let packets = self.builder.push_frames(sample)?;
+        let mut latest = None;
+        for packet in packets {
+            if let Some(result) = self.update_frame(packet)? {
+                latest = Some(result);
+            }
+        }
+        Ok(latest)
+    }
+
+    fn update_frame(
+        &mut self,
+        packet: FeatureFrame,
+    ) -> Result<Option<OdometryResult>, OdometryError> {
+        let frame = packet.features;
         if self.frames.len() == WINDOW {
             self.frames.pop_front();
         }
         self.frames.push_back(frame);
         let quiet = self.still.update(&frame);
-        if self.frames.len() < WINDOW || !self.builder.attitude.ready {
+        if self.frames.len() < WINDOW || !packet.ready {
             return Ok(None);
         }
 
-        let yaw = sample.imu_yaw;
+        let yaw = packet.imu_yaw;
         if self.last_yaw.is_none() {
             self.last_yaw = Some(yaw);
         }
@@ -221,9 +292,9 @@ impl Odometry {
         let velocity = [predicted[0] * keep, predicted[1] * keep];
         let dt = match self.last_t {
             None => 0.0,
-            Some(previous) => sample.t - previous,
+            Some(previous) => packet.t - previous,
         };
-        self.last_t = Some(sample.t);
+        self.last_t = Some(packet.t);
         let average = match self.previous_velocity {
             None => velocity,
             Some(previous) => [
@@ -265,10 +336,12 @@ impl Odometry {
         let speed = epistemic_speed_std(epistemic, &self.calibration);
         let quality = self.quality.update(speed);
         Ok(Some(OdometryResult {
-            t: sample.t,
+            t: packet.t,
             velocity,
+            raw_velocity: predicted,
+            stationary_diagnostics: self.still.diagnostics.clone(),
             pose,
-            gyro_z: sample.gyro[2],
+            gyro_z: frame[2] as f64,
             stationary: quiet > 0.95,
             stationary_degree: quiet,
             velocity_cov: [variance[0], 0.0, 0.0, variance[1]],

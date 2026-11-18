@@ -11,7 +11,7 @@ from .standstill import StandstillDetector
 from .sensors import SensorSample, FeatureBuilder
 from .uncertainty import PoseCovariance, QualityMonitor, epistemic_std, gate_keep, velocity_variance
 
-MODEL = ROOT/'releases'/'estimator.onnx'
+MODEL = ROOT/'ros2'/'legged_neural_odometry'/'models'/'estimator.onnx'
 
 
 class Odometry:
@@ -22,7 +22,8 @@ class Odometry:
     calibration (ONNX metadata or ``calibration``); otherwise ``velocity_cov``,
     ``pose_cov``, ``uncertainty`` and ``quality`` are None.
     """
-    def __init__(self, model=None, calibration=None, yaw_drift_deg_min=None):
+    def __init__(self, model=None, calibration=None, yaw_drift_deg_min=None, stationary_config=None):
+        self.stationary_config = dict(stationary_config or {})
         paths=list(model) if isinstance(model,(list,tuple)) else [Path(model or MODEL)]
         options=ort.SessionOptions();options.intra_op_num_threads=1;options.inter_op_num_threads=1
         self.sessions=[ort.InferenceSession(str(p),options,providers=['CPUExecutionProvider']) for p in paths]
@@ -33,6 +34,12 @@ class Odometry:
             meta=session.get_modelmeta().custom_metadata_map
             if tuple(meta['feature_names'].split(','))!=FEATURE_NAMES:
                 raise ValueError('model feature order does not match the G1 sensor contract')
+            if float(meta.get('frame_rate',50.))!=50. or int(meta.get('preprocessing_version',1)) not in (1,2):
+                raise ValueError('unsupported model frame rate or preprocessing version')
+            if meta.get('joint_angle_convention','absolute_radians')!='absolute_radians':
+                raise ValueError('model must consume absolute joint angles in radians')
+            if meta.get('imu_site','odom_imu')!=self.metadata.get('imu_site','odom_imu'):
+                raise ValueError('ensemble members must use the same IMU position contract')
             if session.get_inputs()[0].shape[1:]!=shape[1:] or meta['label_names']!=self.metadata['label_names']:
                 raise ValueError('ensemble members must share window and outputs')
         if tuple(self.metadata['label_names'].split(','))!=('vx','vy'):
@@ -54,7 +61,7 @@ class Odometry:
         self.reset()
 
     def reset(self):
-        self.builder=FeatureBuilder();self.frames=deque(maxlen=self.window);self.still=StandstillDetector()
+        self.builder=FeatureBuilder();self.frames=deque(maxlen=self.window);self.still=StandstillDetector(**self.stationary_config)
         self.pose=np.zeros(3);self.previous_velocity=None;self.last_t=None
         self.last_yaw=None;self.relative_yaw=0.;self.latest=None;self.first_world_velocity=None
         if self.calibration:
@@ -82,11 +89,25 @@ class Odometry:
         yaw_t=sample.t if sample.imu_yaw_t is None else sample.imu_yaw_t
         if not np.isfinite(yaw_t) or not -1e-9<=sample.t-yaw_t<=.02+1e-9:
             raise ValueError('IMU yaw timestamp must be current or at most 20 ms old')
-        frame=self.builder.push(sample)
-        if frame is None:return None
+        frames=self.builder.push_frames(sample)
+        latest=None
+        for packet in frames:
+            result=self._update_frame(packet)
+            if result is not None:latest=result
+        if latest is not None:latest['latency_us']=(time.perf_counter()-start)*1e6
+        return latest
+
+    def sensor_adapter(self, **kwargs):
+        """Build the SDK adapter for this model's IMU position/axes contract."""
+        from .hardware import G1SensorAdapter
+        position=json.loads(self.metadata.get('imu_position_pelvis_m','[0,0,0]'))
+        return G1SensorAdapter(target_position=position, **kwargs)
+
+    def _update_frame(self, packet):
+        frame=packet.features
         self.frames.append(frame);quiet=self.still.update(frame)
-        if len(self.frames)<self.window or not self.builder.attitude.ready:return None
-        yaw=float(sample.imu_yaw)
+        if len(self.frames)<self.window or not packet.ready:return None
+        yaw=float(packet.imu_yaw)
         if self.last_yaw is None:self.last_yaw=yaw
         self.relative_yaw+=float(np.arctan2(np.sin(yaw-self.last_yaw),np.cos(yaw-self.last_yaw)))
         self.last_yaw=yaw
@@ -94,8 +115,8 @@ class Odometry:
         velocity=np.asarray(predicted,dtype=float)
         keep=float(gate_keep(velocity,self.still.value))
         velocity=self.still.gate_velocity(velocity)
-        dt=0. if self.last_t is None else sample.t-self.last_t
-        self.last_t=sample.t
+        dt=0. if self.last_t is None else packet.t-self.last_t
+        self.last_t=packet.t
         average=velocity if self.previous_velocity is None else .5*(velocity+self.previous_velocity)
         mid_yaw=.5*(self.pose[2]+self.relative_yaw)
         c,s=np.cos(mid_yaw),np.sin(mid_yaw)
@@ -119,8 +140,9 @@ class Odometry:
             uncertainty={'aleatoric_std':(cal['aleatoric_scale']*np.sqrt(aleatoric)).tolist(),
                          'epistemic_std':(cal['epistemic_scale']*np.sqrt(epistemic)).tolist(),
                          'epistemic_speed_std':speed}
-        self.latest={'t':float(sample.t),'velocity':velocity.tolist(),'pose':pose.tolist(),
+        self.latest={'t':float(packet.t),'velocity':velocity.tolist(),'raw_velocity':np.asarray(predicted).tolist(),'pose':pose.tolist(),
                      'stationary':bool(quiet>.95),'stationary_degree':float(quiet),'ready':True,
+                     'stationary_diagnostics':dict(self.still.diagnostics),
                      'velocity_cov':velocity_cov,'pose_cov':pose_cov,'uncertainty':uncertainty,'quality':quality,
-                     'latency_us':(time.perf_counter()-start)*1e6}
+                     'latency_us':0.}
         return self.latest

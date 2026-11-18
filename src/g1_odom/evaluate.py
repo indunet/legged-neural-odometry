@@ -218,7 +218,7 @@ def evaluate_split(sess, episodes, cal, variants):
 def run_online(name, command, seed, push, friction):
     from .runtime import Odometry
     from .simulation import Simulation
-    sim = Simulation(seed=seed, noise=True)
+    sim = Simulation(seed=seed, noise=True,imu_site='imu_in_pelvis')
     if friction:
         sim.model.geom_friction[:, 0] = friction
     odom = Odometry(RELEASE/'estimator.onnx')
@@ -341,14 +341,15 @@ def make_report(result):
              '- 标签：由记录的骨盆位置差分，在世界坐标系做 0.2 s 一阶低通，再旋转到当前航向。'
              '积分端加 (τ + dt/2)·(v_now − v_start)（世界系）抵消滤波滞后；'
              f"把标签当作网络输出积分，训练与验证集上整条轨迹最大位置误差不超过 {100*floor:.3f} cm。",
-             '- 均值网络：TCN24（约 6k 参数），二维配方：Huber(0.1)、AdamW + OneCycleLR、batch 2048、40×600 steps、'
-             '整轨迹 90/10 划分、按验证 Huber 选模；种子 0/1/2 从零训练。',
+             '- 均值网络：TCN24，Huber(0.1) + 连续 2/4/8 秒世界系位移损失；AdamW + OneCycleLR，'
+             '整轨迹 90/10 划分，按固定验证片段上的速度与累计位移联合选模；种子 0/1/2，初始化来源见模型元数据。'
+             f"实际训练配方：{training.get('mean_recipe',{})}。",
              '- 不确定度：冻结均值后，每个种子训练方差头（高斯负对数似然）；三种子合成一张图，输出均值、平均方差（偶然）'
              '与种子间方差（模型）。在额外验证集上校准后，用误差状态 [px, py, yaw, bx, by] 传播位姿协方差。', '',
              '## 选择与校准（只用验证集）', '',
              f"- 窗口：种子 0 在额外验证集上，25 帧终点均值 {_cm(window['scores']['25']['endpoint_mean_m'])} cm，"
              f"50 帧 {_cm(window['scores']['50']['endpoint_mean_m'])} cm；提升 ≥ 5% 才换，选定 **{training['window']} 帧**。",
-             f"- 均值来源：{training['mean_source']['chosen']}（额外验证集 vx+vy RMSE 最低者）。",
+             f"- 均值来源：{training['mean_source']['chosen']}（额外验证速度误差与连续位移联合选择）。",
              f"- 校准：偶然方差系数 {cal['aleatoric_scale']:.3f}，种子间方差系数 {cal['epistemic_scale']:.3f}，"
              f"相关时间 T_c = {cal['correlation_time_s']:.3f} s，偏置占比 ρ = {cal['bias_fraction']:.3f}，"
              f"位姿缩放 {cal['pose_scale']:.3f}；验证集速度 1σ／2σ 覆盖率 {_pct(cal['validation']['coverage_1sigma'])}／"
@@ -365,8 +366,8 @@ def make_report(result):
     lines += ['', f"test_ood 为低摩擦、重负载、低刚度与扭矩折减的组合，{ood['released']['overall']['fell']} 条跌倒；"
               f"只看未跌倒轨迹，终点均值 {_cm(ood['released']['complete']['endpoint_xy_m']['mean'])} cm。"
               '跌倒时速度很大，滞后补偿会把跌倒瞬间的速度加到位姿上；部署时应在跌倒检测后停止或重置里程计。', '',
-              f"静止门控在额外验证集上生效的帧数为 {cal.get('static_frames', '—')}（G1 平地策略在零速指令下站定，与 Unitree 部署一致，"
-              '关节速度低于门限）；静止时的精度主要来自网络本身。', '',
+              f"静止门控在额外验证集上生效的帧数为 {cal.get('static_frames', '—')}。"
+              'v2 使用关节角变化、稳健噪声统计、进入延时与退出滞回；零速修正不再受网络预测速度上限限制。', '',
               '## 不确定度（校准参数已锁定）', '',
               '| 测试集 | 速度 NLL | 1σ 覆盖 | 2σ 覆盖 | ENCE | σ 与 |误差| 秩相关 | 位姿 2σ 覆盖 | 位姿 NEES 均值 | 终点 2σ 覆盖 | warn+alarm 帧 |',
               '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
@@ -407,6 +408,8 @@ def make_report(result):
               '- 窗口、均值来源与全部校准参数只用额外验证集（val 200 + stop_val 60）；测试集在锁定后评测一次。',
               '- 速度误差参考世界系 0.2 s 低通标签；位置误差参考实际骨盆位置，只做初始位姿对齐；跌倒段保留。',
               '- Huber(delta=0.1) 在残差约 0.005 m/s 时等价于均方误差。',
-              '- 不确定度是仿真内的统计校准；真机步态、IMU 安装误差和时延不在训练分布内，届时应以种子间分歧告警为准并重新校准。',
+              '- 不确定度仅在仿真中校准。训练已加入残余安装误差、独立传感器延迟、振动和丢包，但范围不代表真机实测值。'
+              '三个种子可能共同偏错，quality=ok 不保证没有系统偏差；硬件上仍需单独验证。',
+              '- 候选模型是否替换默认权重，另见 implementation.md 与 acceptance.json。',
               '- 复现：`.venv/bin/python -m g1_odom run --device cpu`。', '']
     (REPORT/'report.md').write_text('\n'.join(lines))

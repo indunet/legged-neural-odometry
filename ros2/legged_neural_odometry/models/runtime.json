@@ -1,0 +1,25 @@
+{
+  "heading_source": "imu_yaw",
+  "stationary_gate": "robust_sensor_zupt_v2",
+  "label_frame": "world_lowpass",
+  "lag_compensation_s": 0.21000000000000002,
+  "window": 25,
+  "network_sha256": "240c2a03bd2e05d358ecd115f99c6c82bb52568165b5eb149393dca7dd436a5a",
+  "outputs": [
+    "velocity",
+    "velocity_cov",
+    "pose",
+    "pose_cov",
+    "uncertainty",
+    "quality",
+    "raw_velocity",
+    "stationary_degree",
+    "stationary_diagnostics"
+  ],
+  "pose_cov_order": "x, y, yaw; row-major 3x3",
+  "velocity_cov_order": "vx, vy; row-major 2x2",
+  "yaw_drift_deg_min_default": 1.0,
+  "simulation_heading": "ideal simulated IMU attitude; not hardware accuracy",
+  "frame_sampling": "time_weighted_fixed_20ms",
+  "deployment_version": "1.2.0"
+}

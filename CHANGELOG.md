@@ -1,18 +1,28 @@
 # Changelog
 
-## 1.0.2
+## 1.2.0 — 2026-11-18
 
-- Trajectory page: the info panel and the language button sit at the top right. Scroll zooms and drag pans the map; double-click resumes following the path.
-- The current pose is one outline: a circle with a triangular heading nose. The nose sides are tangents of the circle and the tip is a short arc.
-
-## 1.0.1
-
-- Debian file name includes the ROS distro: `legged-neural-odometry_<version>_humble_<arch>.deb`.
-- systemd unit sets `HOME` and `ROS_LOG_DIR` (Humble exits without `HOME`) and sources the packaged
-  `g1_dds.sh` (`ROS_DOMAIN_ID=0`, CycloneDDS on `enP8p1s0`) instead of `/home/unitree/unitree_ros2/setup.sh`.
+- Robust standstill detection uses encoder displacement, quantiles/MAD, entry dwell and exit hysteresis;
+  strong standstill suppresses network velocity bias regardless of its magnitude.
+- Fixed 20 ms feature frames use time-weighted IMU data, interpolated joints/heading and process all frames across gaps.
+- G1 SDK adapter validates absolute joint angles, motor mapping, sensor timing and IMU extrinsics/lever-arm correction.
+- New data uses the native pelvis IMU with residual mounting, encoder, timing, vibration and dropout randomization.
+- Continuous 2/4/8 s displacement supervision and model selection, with resumable training.
+- Consolidate the 270-trajectory ensemble, calibration and metadata into `ros2/legged_neural_odometry/models/`.
+  At user request, the new model is the unified ROS2/Python default after comparison. Historical acceptance failures
+  and nominal-motion regressions remain documented; the old weights are retained only for historical comparison.
+- Rust ROS 2 now matches the Python v2 runtime: robust standstill/configurable thresholds, fixed frames, device tick
+  unwrapping, quaternion/extrinsic/lever-arm adapter and model-contract validation. Diagnostics expose raw/gated velocity.
+- Install a single default model owned by the ROS2 package, remove the model-variant switch, and configure the service through
+  `/etc/default/legged-neural-odometry`. Humble Docker builds and end-to-end topic tests validate both models.
 - ROS 2 node: built-in trajectory view at `http://<robot-ip>:18088/` (top-down path of the current run with heading
   arrows, coloured by `quality`). Served from the node with std only and polled with short incremental requests;
   `trail_length_m` / `trail_duration_s` set how much trail is kept, `web_enable` / `web_bind` / `web_port` the server.
+  The info panel and the language button sit at the top right. Scroll zooms and drag pans the map; double-click resumes
+  following the path. The current pose is one outline: a circle with a triangular heading nose.
+- Debian file name includes the ROS distro: `legged-neural-odometry_<version>_humble_<arch>.deb`.
+- systemd unit sets `HOME` and `ROS_LOG_DIR` (Humble exits without `HOME`) and sources the packaged
+  `g1_dds.sh` (`ROS_DOMAIN_ID=0`, CycloneDDS on `enP8p1s0`) instead of `/home/unitree/unitree_ros2/setup.sh`.
 
 ## 1.0.0
 

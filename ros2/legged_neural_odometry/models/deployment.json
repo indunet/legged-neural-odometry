@@ -1,0 +1,9 @@
+{
+  "version": "1.2.0",
+  "default_model": "estimator.onnx",
+  "model_sha256": "240c2a03bd2e05d358ecd115f99c6c82bb52568165b5eb149393dca7dd436a5a",
+  "selection": "New model selected as the unified default at user request after comparison.",
+  "accuracy_acceptance_passed": false,
+  "acceptance_report": "reports/sim2real_v2/acceptance.json",
+  "notes": "Structural integration does not change recorded nominal-motion regressions or covariance coverage."
+}

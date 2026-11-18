@@ -1,0 +1,27 @@
+{
+  "pass": true,
+  "environment": "ROS 2 Humble Docker, amd64",
+  "cases": [
+    {
+      "model_role": "1.2.0 default",
+      "model_sha256": "240c2a03bd2e05d358ecd115f99c6c82bb52568165b5eb149393dca7dd436a5a",
+      "matched_frames": 262,
+      "worst_velocity_mps": 8.940696716308594e-08,
+      "worst_pose_m": 2.5105021450588794e-08,
+      "worst_pose_covariance": 1.8466585691157e-09,
+      "stationary_raw_speed_mps": 0.09493873924121385,
+      "stationary_gated_speed_mps": 1.4833758141081974e-06,
+      "verified": [
+        "installed model loading",
+        "Python numerical parity",
+        "ROS covariance mapping",
+        "device tick wrap",
+        "arrival jitter",
+        "fixed frame times",
+        "noisy standstill",
+        "motion release",
+        "reset calibration"
+      ]
+    }
+  ]
+}

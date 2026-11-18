@@ -1,0 +1,25 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "variant": "default",
+      "started": true
+    },
+    {
+      "variant": "sim2real_v2",
+      "started": true
+    },
+    {
+      "rejected": "relative joint angles",
+      "exit_code": 1
+    },
+    {
+      "rejected": "torso IMU",
+      "exit_code": 1
+    },
+    {
+      "rejected": "bad rotation",
+      "exit_code": 1
+    }
+  ]
+}

@@ -1,0 +1,2480 @@
+{
+  "protocol": "paired sensor-only replay on identical G1 physical traces; locked release; ideal yaw except named drift case",
+  "limitations": [
+    "Synthetic diagnosis, not real-robot validation.",
+    "R11 and G1 sensitivity use their respective data; absolute cross-robot accuracy is not compared.",
+    "Sparse sensor input drops intermediate raw samples without anti-alias filtering.",
+    "Pitch mounting case leaves the pelvis heading input correct to isolate velocity estimation."
+  ],
+  "model_sha256": "ff2858e1cc46a00bdc04e595407c5c6e7e4a8d4f1697a11da4b3b7abfea99269",
+  "seconds": 30.0,
+  "seeds": [
+    810001,
+    810002
+  ],
+  "raw_summary": {
+    "baseline": {
+      "endpoint_m": 0.013515509014084813,
+      "ate_m": 0.008489270498796051,
+      "velocity_rmse_mps": 0.002081039559589344,
+      "warn_or_alarm_fraction": 0.0
+    },
+    "original_pelvis_imu": {
+      "endpoint_m": 0.04310604407577429,
+      "ate_m": 0.02779502813663999,
+      "velocity_rmse_mps": 0.004593464754882375,
+      "warn_or_alarm_fraction": 0.0
+    },
+    "mount_pitch_2deg": {
+      "endpoint_m": 0.041331521204044756,
+      "ate_m": 0.02666178509734851,
+      "velocity_rmse_mps": 0.0032496955449204967,
+      "warn_or_alarm_fraction": 0.0
+    },
+    "joint_delay_20ms": {
+      "endpoint_m": 0.1425729797957331,
+      "ate_m": 0.09049643462034342,
+      "velocity_rmse_mps": 0.009172737848820778,
+      "warn_or_alarm_fraction": 0.0
+    },
+    "joint_zero_plus_0.02rad": {
+      "endpoint_m": 0.07091757462826155,
+      "ate_m": 0.04741540367307965,
+      "velocity_rmse_mps": 0.005116218462476284,
+      "warn_or_alarm_fraction": 0.0
+    },
+    "input_100hz": {
+      "endpoint_m": 0.03382997543757748,
+      "ate_m": 0.022090948343683164,
+      "velocity_rmse_mps": 0.00500113490444947,
+      "warn_or_alarm_fraction": 0.0
+    },
+    "input_50hz": {
+      "endpoint_m": 0.05439273589401906,
+      "ate_m": 0.036965492043582564,
+      "velocity_rmse_mps": 0.010598119743922338,
+      "warn_or_alarm_fraction": 0.0
+    },
+    "hardware_gravity": {
+      "endpoint_m": 0.015235643569811134,
+      "ate_m": 0.011811809364961559,
+      "velocity_rmse_mps": 0.0035140981192421108,
+      "warn_or_alarm_fraction": 0.0
+    },
+    "q_minus_policy_default": {
+      "endpoint_m": 0.3120975996829629,
+      "ate_m": 0.17890314330824184,
+      "velocity_rmse_mps": 0.017263494211419168,
+      "warn_or_alarm_fraction": 0.6987134502923977
+    },
+    "yaw_drift_3deg_min": {
+      "endpoint_m": 0.04747109734294421,
+      "ate_m": 0.023798898878678938,
+      "velocity_rmse_mps": 0.002081039559589344,
+      "warn_or_alarm_fraction": 0.0
+    }
+  },
+  "raw_traces": [
+    {
+      "seed": 810001,
+      "scene": "standing",
+      "fell": false,
+      "variants": {
+        "baseline": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.004854895657600737,
+          "ate_m": 0.002989291971169233,
+          "endpoint_perfect_heading_m": 0.004854895657600737,
+          "velocity_rmse_mps": 0.0004825104972791244,
+          "velocity_bias_mps": [
+            0.00010994580427002415,
+            0.00011947627629951077
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.9642105263157895
+        },
+        "original_pelvis_imu": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.0044053471821986065,
+          "ate_m": 0.0026147364702891183,
+          "endpoint_perfect_heading_m": 0.0044053471821986065,
+          "velocity_rmse_mps": 0.0005123761775468647,
+          "velocity_bias_mps": [
+            9.900225791314754e-05,
+            0.00011724277784044296
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.9642105263157895
+        },
+        "mount_pitch_2deg": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.004952192184540954,
+          "ate_m": 0.003069320466152713,
+          "endpoint_perfect_heading_m": 0.004952192184540954,
+          "velocity_rmse_mps": 0.00048106126604617003,
+          "velocity_bias_mps": [
+            0.00011113767140186953,
+            0.0001308143191613398
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.9642105263157895
+        },
+        "joint_delay_20ms": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.005660775056776428,
+          "ate_m": 0.0037335462822991002,
+          "endpoint_perfect_heading_m": 0.005660775056776428,
+          "velocity_rmse_mps": 0.0005511957111073117,
+          "velocity_bias_mps": [
+            0.00010284448647502183,
+            0.00011918019020744164
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.9642105263157895
+        },
+        "joint_zero_plus_0.02rad": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.007300679396588034,
+          "ate_m": 0.005625816461020892,
+          "endpoint_perfect_heading_m": 0.007300679396588034,
+          "velocity_rmse_mps": 0.0010959226806205903,
+          "velocity_bias_mps": [
+            0.0002993661203702512,
+            6.176110246638285e-05
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.9642105263157895
+        },
+        "input_100hz": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.0048720602048997926,
+          "ate_m": 0.003010207446980274,
+          "endpoint_perfect_heading_m": 0.0048720602048997926,
+          "velocity_rmse_mps": 0.0005322502275311579,
+          "velocity_bias_mps": [
+            9.183205329853038e-05,
+            0.00012506588042008078
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.9649122807017544
+        },
+        "input_50hz": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.004806137753631705,
+          "ate_m": 0.002944776505296925,
+          "endpoint_perfect_heading_m": 0.004806137753631705,
+          "velocity_rmse_mps": 0.0006310340399930302,
+          "velocity_bias_mps": [
+            6.824616399218052e-05,
+            0.00012156995892525107
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.9649122807017544
+        },
+        "hardware_gravity": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.004575558884674348,
+          "ate_m": 0.002760796083921115,
+          "endpoint_perfect_heading_m": 0.004575558884674348,
+          "velocity_rmse_mps": 0.0005097466320264846,
+          "velocity_bias_mps": [
+            9.762988493980314e-05,
+            0.00011331319275818553
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.9642105263157895
+        },
+        "q_minus_policy_default": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.669201529773791,
+          "ate_m": 0.38740335414975846,
+          "endpoint_perfect_heading_m": 0.669201529773791,
+          "velocity_rmse_mps": 0.02356655411636207,
+          "velocity_bias_mps": [
+            -0.02287622430478344,
+            -0.005523147850941787
+          ],
+          "warn_or_alarm_fraction": 1.0,
+          "stationary_fraction": 0.9642105263157895
+        },
+        "yaw_drift_3deg_min": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.004854928822127286,
+          "ate_m": 0.002989326260406464,
+          "endpoint_perfect_heading_m": 0.004854895657600737,
+          "velocity_rmse_mps": 0.0004825104972791244,
+          "velocity_bias_mps": [
+            0.00010994580427002415,
+            0.00011947627629951077
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.9642105263157895
+        }
+      }
+    },
+    {
+      "seed": 810001,
+      "scene": "forward",
+      "fell": false,
+      "variants": {
+        "baseline": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.027455190050790158,
+          "ate_m": 0.01492842632841921,
+          "endpoint_perfect_heading_m": 0.027455190050790158,
+          "velocity_rmse_mps": 0.0026803984030731613,
+          "velocity_bias_mps": [
+            -4.3273395988091585e-05,
+            -0.000919828336584464
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.0
+        },
+        "original_pelvis_imu": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.13018781671838675,
+          "ate_m": 0.07591824318615256,
+          "endpoint_perfect_heading_m": 0.13018781671838675,
+          "velocity_rmse_mps": 0.00752453947542015,
+          "velocity_bias_mps": [
+            0.003919565967936485,
+            -0.0024443552108423085
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.0
+        },
+        "mount_pitch_2deg": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.07688969447529433,
+          "ate_m": 0.04147528055124602,
+          "endpoint_perfect_heading_m": 0.07688969447529433,
+          "velocity_rmse_mps": 0.0041347209898939755,
+          "velocity_bias_mps": [
+            -0.002456813626871588,
+            -0.001153357145168143
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.0
+        },
+        "joint_delay_20ms": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.31323362791886983,
+          "ate_m": 0.18109894181347588,
+          "endpoint_perfect_heading_m": 0.31323362791886983,
+          "velocity_rmse_mps": 0.014865929418458677,
+          "velocity_bias_mps": [
+            -0.010923044080694746,
+            0.002618340321242445
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.0
+        },
+        "joint_zero_plus_0.02rad": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.1561333275528085,
+          "ate_m": 0.09177024666039488,
+          "endpoint_perfect_heading_m": 0.1561333275528085,
+          "velocity_rmse_mps": 0.007588044659878783,
+          "velocity_bias_mps": [
+            0.0047272345760613205,
+            -0.002967466759406422
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.0
+        },
+        "input_100hz": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.057020431074241394,
+          "ate_m": 0.03113412934451428,
+          "endpoint_perfect_heading_m": 0.057020431074241394,
+          "velocity_rmse_mps": 0.007116948934136264,
+          "velocity_bias_mps": [
+            -0.002040263527187594,
+            -0.00026596884284475644
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.0
+        },
+        "input_50hz": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.10679008361188955,
+          "ate_m": 0.060546203308230954,
+          "endpoint_perfect_heading_m": 0.10679008361188955,
+          "velocity_rmse_mps": 0.015404096271793394,
+          "velocity_bias_mps": [
+            -0.0038312425219430898,
+            -0.0002544852229018719
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.0
+        },
+        "hardware_gravity": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.04572326141022016,
+          "ate_m": 0.031857413864724904,
+          "endpoint_perfect_heading_m": 0.04572326141022016,
+          "velocity_rmse_mps": 0.004743219678361543,
+          "velocity_bias_mps": [
+            0.0010582521959602886,
+            -0.0011196006712253111
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.0
+        },
+        "q_minus_policy_default": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.08152560641063887,
+          "ate_m": 0.04828906985450512,
+          "endpoint_perfect_heading_m": 0.08152560641063887,
+          "velocity_rmse_mps": 0.008482089283139418,
+          "velocity_bias_mps": [
+            0.00017738151255501306,
+            0.0027473144697004186
+          ],
+          "warn_or_alarm_fraction": 0.11719298245614035,
+          "stationary_fraction": 0.0
+        },
+        "yaw_drift_3deg_min": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.11545140840592617,
+          "ate_m": 0.04996783299477344,
+          "endpoint_perfect_heading_m": 0.027455190050790158,
+          "velocity_rmse_mps": 0.0026803984030731613,
+          "velocity_bias_mps": [
+            -4.3273395988091585e-05,
+            -0.000919828336584464
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.0
+        }
+      }
+    },
+    {
+      "seed": 810001,
+      "scene": "mixed_stop",
+      "fell": false,
+      "variants": {
+        "baseline": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.005200967063784299,
+          "ate_m": 0.0050987826439057695,
+          "endpoint_perfect_heading_m": 0.005200967063784299,
+          "velocity_rmse_mps": 0.002955643166561906,
+          "velocity_bias_mps": [
+            0.0001245628989792231,
+            -7.095900067456917e-05
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.18035087719298246
+        },
+        "original_pelvis_imu": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.015483519090524471,
+          "ate_m": 0.016916134571103032,
+          "endpoint_perfect_heading_m": 0.015483519090524471,
+          "velocity_rmse_mps": 0.005906929847315656,
+          "velocity_bias_mps": [
+            0.0012187533306701002,
+            -0.00017969307389545443
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.18035087719298246
+        },
+        "mount_pitch_2deg": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.028366326870528688,
+          "ate_m": 0.025713028906622925,
+          "endpoint_perfect_heading_m": 0.028366326870528688,
+          "velocity_rmse_mps": 0.004556171384110806,
+          "velocity_bias_mps": [
+            -0.0008159638521968162,
+            0.0017417189260494322
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.18035087719298246
+        },
+        "joint_delay_20ms": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.08890002941295477,
+          "ate_m": 0.07397096485853001,
+          "endpoint_perfect_heading_m": 0.08890002941295477,
+          "velocity_rmse_mps": 0.011698741971602538,
+          "velocity_bias_mps": [
+            -0.0036549726493714024,
+            0.0008534159781346447
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.18035087719298246
+        },
+        "joint_zero_plus_0.02rad": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.07390446919808888,
+          "ate_m": 0.059586421951960164,
+          "endpoint_perfect_heading_m": 0.07390446919808888,
+          "velocity_rmse_mps": 0.007346114853989366,
+          "velocity_bias_mps": [
+            0.004443502866473517,
+            -0.002145276898543907
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.18035087719298246
+        },
+        "input_100hz": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.022630537999556746,
+          "ate_m": 0.021023373767353613,
+          "endpoint_perfect_heading_m": 0.022630537999556746,
+          "velocity_rmse_mps": 0.007347214155691954,
+          "velocity_bias_mps": [
+            -0.0008939460694929244,
+            -0.00013167026070688053
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.18105263157894738
+        },
+        "input_50hz": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.03254184623329116,
+          "ate_m": 0.03504176209501348,
+          "endpoint_perfect_heading_m": 0.03254184623329116,
+          "velocity_rmse_mps": 0.015769413139946543,
+          "velocity_bias_mps": [
+            -0.0016185258480016069,
+            -0.0007963343026564127
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.18035087719298246
+        },
+        "hardware_gravity": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.002774763089663398,
+          "ate_m": 0.008020214960295148,
+          "endpoint_perfect_heading_m": 0.002774763089663398,
+          "velocity_rmse_mps": 0.005004025180861565,
+          "velocity_bias_mps": [
+            0.0004893129579871381,
+            0.0002908373849623063
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.18035087719298246
+        },
+        "q_minus_policy_default": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.18508215415323623,
+          "ate_m": 0.09842383232104343,
+          "endpoint_perfect_heading_m": 0.18508215415323623,
+          "velocity_rmse_mps": 0.01997823918159293,
+          "velocity_bias_mps": [
+            -0.011135282592449473,
+            0.005862716365355666
+          ],
+          "warn_or_alarm_fraction": 1.0,
+          "stationary_fraction": 0.18035087719298246
+        },
+        "yaw_drift_3deg_min": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.008343466781574544,
+          "ate_m": 0.007863735568353703,
+          "endpoint_perfect_heading_m": 0.005200967063784299,
+          "velocity_rmse_mps": 0.002955643166561906,
+          "velocity_bias_mps": [
+            0.0001245628989792231,
+            -7.095900067456917e-05
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.18035087719298246
+        }
+      }
+    },
+    {
+      "seed": 810002,
+      "scene": "standing",
+      "fell": false,
+      "variants": {
+        "baseline": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.005230749705684168,
+          "ate_m": 0.003313099137570808,
+          "endpoint_perfect_heading_m": 0.005230749705684168,
+          "velocity_rmse_mps": 0.0004910935571247739,
+          "velocity_bias_mps": [
+            0.00010244582056847612,
+            0.00014198775625879413
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.9635087719298245
+        },
+        "original_pelvis_imu": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.004797071607572946,
+          "ate_m": 0.0029434554614223485,
+          "endpoint_perfect_heading_m": 0.004797071607572946,
+          "velocity_rmse_mps": 0.0005665011534869895,
+          "velocity_bias_mps": [
+            9.174969772047968e-05,
+            0.00014000590242686917
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.9635087719298245
+        },
+        "mount_pitch_2deg": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.005317657452608325,
+          "ate_m": 0.0033999284131021393,
+          "endpoint_perfect_heading_m": 0.005317657452608326,
+          "velocity_rmse_mps": 0.0005203686940642113,
+          "velocity_bias_mps": [
+            9.754932559736008e-05,
+            0.00015612449682939175
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.9635087719298245
+        },
+        "joint_delay_20ms": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.00605951161345529,
+          "ate_m": 0.004073128509946279,
+          "endpoint_perfect_heading_m": 0.00605951161345529,
+          "velocity_rmse_mps": 0.0006074688849242511,
+          "velocity_bias_mps": [
+            9.471328184217355e-05,
+            0.00014106529713574538
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.9635087719298245
+        },
+        "joint_zero_plus_0.02rad": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.007425125564394,
+          "ate_m": 0.005688851688895344,
+          "endpoint_perfect_heading_m": 0.007425125564394,
+          "velocity_rmse_mps": 0.0009606655849519577,
+          "velocity_bias_mps": [
+            0.0002868769232289838,
+            8.491889598589831e-05
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.9635087719298245
+        },
+        "input_100hz": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.005270231245336415,
+          "ate_m": 0.003347732568003079,
+          "endpoint_perfect_heading_m": 0.005270231245336415,
+          "velocity_rmse_mps": 0.0005519149389021017,
+          "velocity_bias_mps": [
+            9.349023188667828e-05,
+            0.0001487021741263558
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.9635087719298245
+        },
+        "input_50hz": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.005264580398635845,
+          "ate_m": 0.0033475919695042356,
+          "endpoint_perfect_heading_m": 0.005264580398635845,
+          "velocity_rmse_mps": 0.00068728112103002,
+          "velocity_bias_mps": [
+            6.694684717695071e-05,
+            0.00014062911707335966
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.9635087719298245
+        },
+        "hardware_gravity": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.005077175474933582,
+          "ate_m": 0.003193417912419703,
+          "endpoint_perfect_heading_m": 0.005077175474933582,
+          "velocity_rmse_mps": 0.0006146804607392385,
+          "velocity_bias_mps": [
+            7.599743544911603e-05,
+            0.00015206049660663462
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.9635087719298245
+        },
+        "q_minus_policy_default": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.648493923848941,
+          "ate_m": 0.3772026964528732,
+          "endpoint_perfect_heading_m": 0.648493923848941,
+          "velocity_rmse_mps": 0.02285138600519022,
+          "velocity_bias_mps": [
+            -0.022542274098980256,
+            -0.0035016680142589624
+          ],
+          "warn_or_alarm_fraction": 1.0,
+          "stationary_fraction": 0.9635087719298245
+        },
+        "yaw_drift_3deg_min": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 0.01142794429428045,
+          "endpoint_m": 0.005230699729750847,
+          "ate_m": 0.003313054529432395,
+          "endpoint_perfect_heading_m": 0.005230749705684168,
+          "velocity_rmse_mps": 0.0004910935571247739,
+          "velocity_bias_mps": [
+            0.00010244582056847612,
+            0.00014198775625879413
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.9635087719298245
+        }
+      }
+    },
+    {
+      "seed": 810002,
+      "scene": "forward",
+      "fell": false,
+      "variants": {
+        "baseline": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.023746693648789285,
+          "ate_m": 0.012836923457457712,
+          "endpoint_perfect_heading_m": 0.023746693648789285,
+          "velocity_rmse_mps": 0.0027231752128508394,
+          "velocity_bias_mps": [
+            -0.0008378516001852075,
+            0.00014353777657113927
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.0
+        },
+        "original_pelvis_imu": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.09719043105123082,
+          "ate_m": 0.05724873594537417,
+          "endpoint_perfect_heading_m": 0.09719043105123082,
+          "velocity_rmse_mps": 0.007017104813551536,
+          "velocity_bias_mps": [
+            0.0031991082282854296,
+            -0.0013573907770101398
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.0
+        },
+        "mount_pitch_2deg": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.09620664074026986,
+          "ate_m": 0.05397021883987618,
+          "endpoint_perfect_heading_m": 0.09620664074026986,
+          "velocity_rmse_mps": 0.0045919089730948204,
+          "velocity_bias_mps": [
+            -0.0034289105558590063,
+            -0.00013351830676098232
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.0
+        },
+        "joint_delay_20ms": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.3429840521405787,
+          "ate_m": 0.198753784185983,
+          "endpoint_perfect_heading_m": 0.3429840521405787,
+          "velocity_rmse_mps": 0.015557090952634117,
+          "velocity_bias_mps": [
+            -0.011827888118269604,
+            0.003289080874438922
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.0
+        },
+        "joint_zero_plus_0.02rad": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.1165002599524696,
+          "ate_m": 0.06931551462237454,
+          "endpoint_perfect_heading_m": 0.1165002599524696,
+          "velocity_rmse_mps": 0.006753687605293442,
+          "velocity_bias_mps": [
+            0.0036749142515300017,
+            -0.0020263754055987802
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.0
+        },
+        "input_100hz": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.08130316313852613,
+          "ate_m": 0.045936467890162355,
+          "endpoint_perfect_heading_m": 0.08130316313852613,
+          "velocity_rmse_mps": 0.007191797170036903,
+          "velocity_bias_mps": [
+            -0.0028513747513224073,
+            0.0006448446702633738
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.0
+        },
+        "input_50hz": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.13334798178296894,
+          "ate_m": 0.07680557290594717,
+          "endpoint_perfect_heading_m": 0.13334798178296894,
+          "velocity_rmse_mps": 0.015420838257947853,
+          "velocity_bias_mps": [
+            -0.004743563588681933,
+            0.0005497867370473998
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.0
+        },
+        "hardware_gravity": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.013585425228891317,
+          "ate_m": 0.00948862677604548,
+          "endpoint_perfect_heading_m": 0.013585425228891317,
+          "velocity_rmse_mps": 0.004819242718608188,
+          "velocity_bias_mps": [
+            -6.927351703063887e-05,
+            0.0006204939753132628
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.0
+        },
+        "q_minus_policy_default": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.10331264040756284,
+          "ate_m": 0.05968535927165503,
+          "endpoint_perfect_heading_m": 0.10331264040756284,
+          "velocity_rmse_mps": 0.008812336674911983,
+          "velocity_bias_mps": [
+            -0.00035865970224390305,
+            0.003543626248299897
+          ],
+          "warn_or_alarm_fraction": 0.11157894736842106,
+          "stationary_fraction": 0.0
+        },
+        "yaw_drift_3deg_min": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 11.341782275975444,
+          "endpoint_m": 0.14971348543772434,
+          "ate_m": 0.06741140897130116,
+          "endpoint_perfect_heading_m": 0.023746693648789285,
+          "velocity_rmse_mps": 0.0027231752128508394,
+          "velocity_bias_mps": [
+            -0.0008378516001852075,
+            0.00014353777657113927
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.0
+        }
+      }
+    },
+    {
+      "seed": 810002,
+      "scene": "mixed_stop",
+      "fell": false,
+      "variants": {
+        "baseline": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.014604557957860236,
+          "ate_m": 0.011769099454253579,
+          "endpoint_perfect_heading_m": 0.014604557957860234,
+          "velocity_rmse_mps": 0.003153416520646256,
+          "velocity_bias_mps": [
+            -0.00028537683979471435,
+            0.0003515425045928056
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.1887719298245614
+        },
+        "original_pelvis_imu": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.006572078804732127,
+          "ate_m": 0.01112886318549871,
+          "endpoint_perfect_heading_m": 0.006572078804732127,
+          "velocity_rmse_mps": 0.0060333370619730506,
+          "velocity_bias_mps": [
+            0.0008086515069613638,
+            0.0002446742441663345
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.1887719298245614
+        },
+        "mount_pitch_2deg": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.03625661550102639,
+          "ate_m": 0.032342933407091115,
+          "endpoint_perfect_heading_m": 0.03625661550102639,
+          "velocity_rmse_mps": 0.005213941962312999,
+          "velocity_bias_mps": [
+            -0.001426184789408927,
+            0.0021665988943447697
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.1887719298245614
+        },
+        "joint_delay_20ms": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.09859988263176356,
+          "ate_m": 0.08134824207182625,
+          "endpoint_perfect_heading_m": 0.09859988263176356,
+          "velocity_rmse_mps": 0.011756000154197765,
+          "velocity_bias_mps": [
+            -0.004153079138256182,
+            0.0011083940532490503
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.1887719298245614
+        },
+        "joint_zero_plus_0.02rad": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.06424158610522022,
+          "ate_m": 0.052505570653832115,
+          "endpoint_perfect_heading_m": 0.06424158610522022,
+          "velocity_rmse_mps": 0.006952875390123568,
+          "velocity_bias_mps": [
+            0.0038813223679484304,
+            -0.001837233952802981
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.1887719298245614
+        },
+        "input_100hz": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.03188342896290437,
+          "ate_m": 0.028093779045085393,
+          "endpoint_perfect_heading_m": 0.03188342896290437,
+          "velocity_rmse_mps": 0.007266684000398439,
+          "velocity_bias_mps": [
+            -0.0013165018580289156,
+            0.00025844596800236435
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.1887719298245614
+        },
+        "input_50hz": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.043605785583697175,
+          "ate_m": 0.04310704547750259,
+          "endpoint_perfect_heading_m": 0.043605785583697175,
+          "velocity_rmse_mps": 0.015676055632823184,
+          "velocity_bias_mps": [
+            -0.0021128751191137195,
+            -0.00043985673381037956
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.1887719298245614
+        },
+        "hardware_gravity": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.019677677330483992,
+          "ate_m": 0.015550386592363,
+          "endpoint_perfect_heading_m": 0.019677677330483992,
+          "velocity_rmse_mps": 0.005393674044855645,
+          "velocity_bias_mps": [
+            -0.00024424879817701745,
+            0.001221100173496598
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.1887719298245614
+        },
+        "q_minus_policy_default": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.18496974350360754,
+          "ate_m": 0.10241454779961573,
+          "endpoint_perfect_heading_m": 0.18496974350360754,
+          "velocity_rmse_mps": 0.01989036000731838,
+          "velocity_bias_mps": [
+            -0.01141242220053683,
+            0.006702885301595689
+          ],
+          "warn_or_alarm_fraction": 0.9635087719298245,
+          "stationary_fraction": 0.1887719298245614
+        },
+        "yaw_drift_3deg_min": {
+          "ready": true,
+          "frames": 1425,
+          "seconds": 28.47999999999426,
+          "path_m": 5.111424022155969,
+          "endpoint_m": 0.00123259488056202,
+          "ate_m": 0.011248034947806467,
+          "endpoint_perfect_heading_m": 0.014604557957860234,
+          "velocity_rmse_mps": 0.003153416520646256,
+          "velocity_bias_mps": [
+            -0.00028537683979471435,
+            0.0003515425045928056
+          ],
+          "warn_or_alarm_fraction": 0.0,
+          "stationary_fraction": 0.1887719298245614
+        }
+      }
+    }
+  ],
+  "feature_sensitivity": {
+    "g1": {
+      "path": "/root/g1_odometry/releases/estimator.onnx",
+      "sha256": "ff2858e1cc46a00bdc04e595407c5c6e7e4a8d4f1697a11da4b3b7abfea99269",
+      "episodes": 12,
+      "mean_prediction_delta_rms_mps": {
+        "mount_pitch_2deg": 0.005023957133137931,
+        "gravity_pitch_1deg": 0.0052798335285236435,
+        "joint_delay_20ms": 0.015510996105149388,
+        "joint_zero_plus_0.02rad": 0.008138371786723534
+      },
+      "rows": [
+        {
+          "file": "/root/g1_odometry/data/g1_planar/test_iid/ep_00000.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.004978612530976534,
+              "prediction_delta_bias_mps": [
+                -0.0013543833047151566,
+                -0.0002586783084552735
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.0051629990339279175,
+              "prediction_delta_bias_mps": [
+                0.0039226701483130455,
+                -0.00027252623112872243
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.015520686283707619,
+              "prediction_delta_bias_mps": [
+                -0.006975576281547546,
+                3.7363664887379855e-05
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.008109314367175102,
+              "prediction_delta_bias_mps": [
+                0.005142721813172102,
+                -0.0020081892143934965
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/g1_odometry/data/g1_planar/test_iid/ep_00001.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.004884624388068914,
+              "prediction_delta_bias_mps": [
+                0.00012006868928438053,
+                -0.0001882642536656931
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.005335582885891199,
+              "prediction_delta_bias_mps": [
+                0.004125344101339579,
+                -0.0005013245972804725
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.015559577383100986,
+              "prediction_delta_bias_mps": [
+                -0.0029274383559823036,
+                0.0009517261059954762
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.008490429259836674,
+              "prediction_delta_bias_mps": [
+                0.006340096704661846,
+                -0.001928027835674584
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/g1_odometry/data/g1_planar/test_iid/ep_00002.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.00461497763171792,
+              "prediction_delta_bias_mps": [
+                -0.00185304693877697,
+                -0.0008819140493869781
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.004941308405250311,
+              "prediction_delta_bias_mps": [
+                0.004133802372962236,
+                -0.0006310213939286768
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.02011118084192276,
+              "prediction_delta_bias_mps": [
+                -0.01168208196759224,
+                -0.0016804425977170467
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.008721326477825642,
+              "prediction_delta_bias_mps": [
+                0.005472680553793907,
+                -0.0022949352860450745
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/g1_odometry/data/g1_planar/test_iid/ep_00003.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.0037185277324169874,
+              "prediction_delta_bias_mps": [
+                -0.0005654037813656032,
+                -0.0010150515008717775
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.004623247776180506,
+              "prediction_delta_bias_mps": [
+                0.003980433102697134,
+                -0.000830556673463434
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.013571139425039291,
+              "prediction_delta_bias_mps": [
+                -0.00390882370993495,
+                0.0010766240302473307
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.007155692204833031,
+              "prediction_delta_bias_mps": [
+                0.00403998838737607,
+                -0.0024585877545177937
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/g1_odometry/data/g1_planar/test_iid/ep_00004.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.00607320899143815,
+              "prediction_delta_bias_mps": [
+                -0.0004900461644865572,
+                -0.002034250646829605
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.005995668470859528,
+              "prediction_delta_bias_mps": [
+                0.004276638384908438,
+                -0.0017054968047887087
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.01658676192164421,
+              "prediction_delta_bias_mps": [
+                -0.004859212785959244,
+                0.00309709832072258
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.007903634570538998,
+              "prediction_delta_bias_mps": [
+                0.003697571810334921,
+                -0.00156921218149364
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/g1_odometry/data/g1_planar/test_iid/ep_00005.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.006190770771354437,
+              "prediction_delta_bias_mps": [
+                -0.00045045462320558727,
+                0.003056416055187583
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.0060248710215091705,
+              "prediction_delta_bias_mps": [
+                0.003938919864594936,
+                0.001964811934158206
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.014504562132060528,
+              "prediction_delta_bias_mps": [
+                -0.00397188076749444,
+                -0.0008172059897333384
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.010585890151560307,
+              "prediction_delta_bias_mps": [
+                0.007887070998549461,
+                -0.004779548849910498
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/g1_odometry/data/g1_planar/test_iid/ep_00006.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.004023405723273754,
+              "prediction_delta_bias_mps": [
+                0.00015388592146337032,
+                0.0022028514649719
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.004721750505268574,
+              "prediction_delta_bias_mps": [
+                0.003756169928237796,
+                0.0012380677508190274
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.011002246290445328,
+              "prediction_delta_bias_mps": [
+                -0.002485357690602541,
+                0.0004197449015919119
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.00943311583250761,
+              "prediction_delta_bias_mps": [
+                0.008466679602861404,
+                -0.003050744067877531
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/g1_odometry/data/g1_planar/test_iid/ep_00007.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.005513863172382116,
+              "prediction_delta_bias_mps": [
+                -0.0010649937903508544,
+                0.00209409068338573
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.005361943505704403,
+              "prediction_delta_bias_mps": [
+                0.0038244726601988077,
+                0.0013200020184740424
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.014559079892933369,
+              "prediction_delta_bias_mps": [
+                -0.004389645531773567,
+                0.0023770355619490147
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.00809126440435648,
+              "prediction_delta_bias_mps": [
+                0.005487604066729546,
+                -0.003489929484203458
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/g1_odometry/data/g1_planar/test_iid/ep_00008.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.004071591421961784,
+              "prediction_delta_bias_mps": [
+                -0.00180567626375705,
+                -0.0012784624705091119
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.004356416407972574,
+              "prediction_delta_bias_mps": [
+                0.0035950427409261465,
+                -0.0011647852370515466
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.014577152207493782,
+              "prediction_delta_bias_mps": [
+                -0.002820656867697835,
+                0.003446392947807908
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.00744862062856555,
+              "prediction_delta_bias_mps": [
+                0.004335340112447739,
+                -0.0017236362909898162
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/g1_odometry/data/g1_planar/test_iid/ep_00009.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.005435475148260593,
+              "prediction_delta_bias_mps": [
+                -0.0019577096682041883,
+                -0.0030107132624834776
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.005416514817625284,
+              "prediction_delta_bias_mps": [
+                0.004075169563293457,
+                -0.0023909476585686207
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.022026628255844116,
+              "prediction_delta_bias_mps": [
+                -0.007675241678953171,
+                0.0024783930275589228
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.006852863356471062,
+              "prediction_delta_bias_mps": [
+                0.003059917129576206,
+                -0.0004296319093555212
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/g1_odometry/data/g1_planar/test_iid/ep_00010.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.004271660465747118,
+              "prediction_delta_bias_mps": [
+                -0.0006081166793592274,
+                -0.0012137602316215634
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.005024038255214691,
+              "prediction_delta_bias_mps": [
+                0.003973611630499363,
+                -0.0010509546846151352
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.012064147740602493,
+              "prediction_delta_bias_mps": [
+                -0.00453554280102253,
+                -7.759495201753452e-05
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.006509554106742144,
+              "prediction_delta_bias_mps": [
+                0.003375570522621274,
+                -0.001857942552305758
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/g1_odometry/data/g1_planar/test_iid/ep_00011.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.006510767620056868,
+              "prediction_delta_bias_mps": [
+                -0.0003667480777949095,
+                0.0011181241134181619
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.006393661256879568,
+              "prediction_delta_bias_mps": [
+                0.004484981298446655,
+                0.0008166987681761384
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.016048790886998177,
+              "prediction_delta_bias_mps": [
+                -0.005992519669234753,
+                1.847586281655822e-05
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.008358756080269814,
+              "prediction_delta_bias_mps": [
+                0.004546242766082287,
+                -0.003148370422422886
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "r11_planar": {
+      "path": "/root/r11_odometry/learned_models/full_05_stop/vxvy_noankle_stopdata/estimator.onnx",
+      "sha256": "14a00729c396e7bbb7748763aedbf1b5a9c1016e33f3fe2c7e08cd3ae65fe07a",
+      "episodes": 12,
+      "mean_prediction_delta_rms_mps": {
+        "mount_pitch_2deg": 0.0023590682928139963,
+        "gravity_pitch_1deg": 0.0025162289093714207,
+        "joint_delay_20ms": 0.01677349427094062,
+        "joint_zero_plus_0.02rad": 0.006075373695542415
+      },
+      "rows": [
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00000.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.0022807111963629723,
+              "prediction_delta_bias_mps": [
+                0.0002718576288316399,
+                0.0008699536556378007
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.0023752665147185326,
+              "prediction_delta_bias_mps": [
+                0.001520610647276044,
+                0.0001724383473629132
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.014993447810411453,
+              "prediction_delta_bias_mps": [
+                -0.0016869449755176902,
+                0.0014745163498446345
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.005814720876514912,
+              "prediction_delta_bias_mps": [
+                0.00043830362847074866,
+                0.002245675539597869
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00001.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.0016187011497095227,
+              "prediction_delta_bias_mps": [
+                -0.00020184580353088677,
+                0.0008001232054084539
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.001765705645084381,
+              "prediction_delta_bias_mps": [
+                0.0011611611116677523,
+                0.00012001400318695232
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.014576495625078678,
+              "prediction_delta_bias_mps": [
+                -0.00340547738596797,
+                -7.893109432188794e-05
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.005046994891017675,
+              "prediction_delta_bias_mps": [
+                5.1162925956305116e-05,
+                0.0033724913373589516
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00002.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.0035062292590737343,
+              "prediction_delta_bias_mps": [
+                0.00024356083304155618,
+                0.0002818825887516141
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.003230564296245575,
+              "prediction_delta_bias_mps": [
+                0.0015448962803930044,
+                -0.0002156146802008152
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.029530679807066917,
+              "prediction_delta_bias_mps": [
+                -0.0022615205962210894,
+                0.008640346117317677
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.009989815764129162,
+              "prediction_delta_bias_mps": [
+                0.00013925817620474845,
+                0.0024906035978347063
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00003.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.002348266774788499,
+              "prediction_delta_bias_mps": [
+                0.00010040875349659473,
+                -0.0002134807436959818
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.002724622143432498,
+              "prediction_delta_bias_mps": [
+                0.0019238180248066783,
+                -0.00022206545691005886
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.020468441769480705,
+              "prediction_delta_bias_mps": [
+                -0.0006279494846239686,
+                0.00019402704492677003
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.0062187789008021355,
+              "prediction_delta_bias_mps": [
+                0.000752507068682462,
+                0.0029073208570480347
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00004.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.0022128361742943525,
+              "prediction_delta_bias_mps": [
+                0.0012361622648313642,
+                0.0001658131368458271
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.002186527941375971,
+              "prediction_delta_bias_mps": [
+                0.0016348756616935134,
+                -3.342101990710944e-05
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.008418244309723377,
+              "prediction_delta_bias_mps": [
+                -0.0006411175709217787,
+                0.0004233228391967714
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.0048781768418848515,
+              "prediction_delta_bias_mps": [
+                0.00249495473690331,
+                0.0006309875752776861
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00005.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.002269238233566284,
+              "prediction_delta_bias_mps": [
+                -0.00018248939886689186,
+                0.0007023077341727912
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.0032507157884538174,
+              "prediction_delta_bias_mps": [
+                0.0023242253810167313,
+                -0.0006925420602783561
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.021615896373987198,
+              "prediction_delta_bias_mps": [
+                -0.001429476891644299,
+                0.0013489096891134977
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.007001930382102728,
+              "prediction_delta_bias_mps": [
+                -9.776739716471639e-06,
+                0.002996379043906927
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00006.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.002550019882619381,
+              "prediction_delta_bias_mps": [
+                0.0005175669793970883,
+                -1.6984109606710263e-05
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.003015216439962387,
+              "prediction_delta_bias_mps": [
+                0.0024010809138417244,
+                -0.00029522369732148945
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.019011560827493668,
+              "prediction_delta_bias_mps": [
+                -0.0019873108249157667,
+                0.0024166577495634556
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.0067213005386292934,
+              "prediction_delta_bias_mps": [
+                0.0011805249378085136,
+                0.0027747557032853365
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00007.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.0027155433781445026,
+              "prediction_delta_bias_mps": [
+                0.00042838731314986944,
+                0.0005870719905942678
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.0026099844835698605,
+              "prediction_delta_bias_mps": [
+                0.0015772479819133878,
+                -0.0002611856325529516
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.01839527301490307,
+              "prediction_delta_bias_mps": [
+                -0.0010444502113386989,
+                0.0010129553265869617
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.006138228811323643,
+              "prediction_delta_bias_mps": [
+                -0.0008344841189682484,
+                0.0013627675361931324
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00008.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.00250819930806756,
+              "prediction_delta_bias_mps": [
+                0.0012274973560124636,
+                -0.0001472051808377728
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.002368668792769313,
+              "prediction_delta_bias_mps": [
+                0.001878493931144476,
+                -8.462344703730196e-05
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.010679073631763458,
+              "prediction_delta_bias_mps": [
+                -4.028013427159749e-05,
+                0.00015703871031291783
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.004949759691953659,
+              "prediction_delta_bias_mps": [
+                0.001072278362698853,
+                0.0027343418914824724
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00009.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.0017648417269811034,
+              "prediction_delta_bias_mps": [
+                -0.00023051429889164865,
+                3.1427891372004524e-05
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.001861126278527081,
+              "prediction_delta_bias_mps": [
+                0.001262942678295076,
+                -0.00014768751861993223
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.018367264419794083,
+              "prediction_delta_bias_mps": [
+                -0.0026676016859710217,
+                0.001365040079690516
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.005021209828555584,
+              "prediction_delta_bias_mps": [
+                -0.00032085913699120283,
+                0.002961130579933524
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00010.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.0022101751528680325,
+              "prediction_delta_bias_mps": [
+                -5.364972093957476e-05,
+                0.000132070854306221
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.002531384816393256,
+              "prediction_delta_bias_mps": [
+                0.001666157622821629,
+                -0.00032005461980588734
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.013579507358372211,
+              "prediction_delta_bias_mps": [
+                -0.0006013405509293079,
+                0.0019519927445799112
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.005058780778199434,
+              "prediction_delta_bias_mps": [
+                0.0005147767369635403,
+                0.002229280536994338
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00011.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.002324057277292013,
+              "prediction_delta_bias_mps": [
+                0.0010383547050878406,
+                -0.00030869542388245463
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.0022749637719243765,
+              "prediction_delta_bias_mps": [
+                0.0015593019779771566,
+                -0.0004394298593979329
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.011646046303212643,
+              "prediction_delta_bias_mps": [
+                -0.0017369788838550448,
+                0.0008313761209137738
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.006064787041395903,
+              "prediction_delta_bias_mps": [
+                0.0018221087520942092,
+                0.001363967196084559
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "r11_spatial": {
+      "path": "/root/r11_odometry/learned_models/full_07_drift/vxvyvz_head/estimator.onnx",
+      "sha256": "9925aefff4d53ff5f4d6a81f47a687c6e047b37945ba4846f29f58c5b1af8748",
+      "episodes": 12,
+      "mean_prediction_delta_rms_mps": {
+        "mount_pitch_2deg": 0.001937268874219929,
+        "gravity_pitch_1deg": 0.0019484704729014386,
+        "joint_delay_20ms": 0.017171322988967102,
+        "joint_zero_plus_0.02rad": 0.006740134287004669
+      },
+      "rows": [
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00000.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.002384769730269909,
+              "prediction_delta_bias_mps": [
+                -0.00012483396858442575,
+                0.000979816890321672
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.0018504307372495532,
+              "prediction_delta_bias_mps": [
+                0.00043865517363883555,
+                0.0007899299380369484
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.016572382301092148,
+              "prediction_delta_bias_mps": [
+                -0.0042653074488043785,
+                0.0012113595148548484
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.00614911550655961,
+              "prediction_delta_bias_mps": [
+                -7.85172451287508e-05,
+                0.0025762817822396755
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00001.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.0015463412273675203,
+              "prediction_delta_bias_mps": [
+                -0.00032703220495022833,
+                0.000557130784727633
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.0012417985126376152,
+              "prediction_delta_bias_mps": [
+                0.0005648887017741799,
+                0.00021802898845635355
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.01397167518734932,
+              "prediction_delta_bias_mps": [
+                -0.0038843946531414986,
+                0.0015993919223546982
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.0057946983724832535,
+              "prediction_delta_bias_mps": [
+                0.00023985677398741245,
+                0.0032214645761996508
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00002.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.0034018075093626976,
+              "prediction_delta_bias_mps": [
+                0.000571977929212153,
+                0.0002887388109229505
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.0027567935176193714,
+              "prediction_delta_bias_mps": [
+                0.0014450524467974901,
+                -0.00016292647342197597
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.030418841168284416,
+              "prediction_delta_bias_mps": [
+                -0.0018144346540793777,
+                0.007354611065238714
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.008005070500075817,
+              "prediction_delta_bias_mps": [
+                0.0012402364518493414,
+                0.0016786098713055253
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00003.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.0017570812487974763,
+              "prediction_delta_bias_mps": [
+                -0.0001482548104831949,
+                -0.00020401671645231545
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.002187057863920927,
+              "prediction_delta_bias_mps": [
+                0.0013056519674137235,
+                0.00016068776312749833
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.02188701182603836,
+              "prediction_delta_bias_mps": [
+                -0.0017621289007365704,
+                -0.0010169293964281678
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.0063199978321790695,
+              "prediction_delta_bias_mps": [
+                0.0007600829121656716,
+                0.0033093923702836037
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00004.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.0013012115377932787,
+              "prediction_delta_bias_mps": [
+                0.00016703674918971956,
+                -6.452883826568723e-05
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.0014842917444184422,
+              "prediction_delta_bias_mps": [
+                0.0010861705522984266,
+                0.00017746383673511446
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.008419756777584553,
+              "prediction_delta_bias_mps": [
+                -0.0011469974415376782,
+                4.210407132632099e-05
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.005890251137316227,
+              "prediction_delta_bias_mps": [
+                0.0032316131982952356,
+                0.0011206686031073332
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00005.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.0021019934210926294,
+              "prediction_delta_bias_mps": [
+                -0.0007702001021243632,
+                -0.00025673993513919413
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.0026674435939639807,
+              "prediction_delta_bias_mps": [
+                0.0016251348424702883,
+                0.00013228914758656174
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.020660823211073875,
+              "prediction_delta_bias_mps": [
+                -0.002517347689718008,
+                0.00012242146476637572
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.007898351177573204,
+              "prediction_delta_bias_mps": [
+                -0.000683905731420964,
+                0.005059780552983284
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00006.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.002457844093441963,
+              "prediction_delta_bias_mps": [
+                -0.00045836137724108994,
+                -0.00036878621904179454
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.0022897410672158003,
+              "prediction_delta_bias_mps": [
+                0.0009953301632776856,
+                -0.00030161498580127954
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.020059920847415924,
+              "prediction_delta_bias_mps": [
+                -0.0027000580448657274,
+                0.003459415165707469
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.007289208471775055,
+              "prediction_delta_bias_mps": [
+                8.649835217511281e-05,
+                0.004240589216351509
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00007.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.0022136131301522255,
+              "prediction_delta_bias_mps": [
+                0.0003231425362173468,
+                -6.508549267891794e-05
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.002650278387591243,
+              "prediction_delta_bias_mps": [
+                0.0015852885553613305,
+                4.878996332990937e-05
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.018547402694821358,
+              "prediction_delta_bias_mps": [
+                -0.0029364810325205326,
+                -0.0003122911730315536
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.007969359867274761,
+              "prediction_delta_bias_mps": [
+                0.00011780940985772759,
+                0.004059324041008949
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00008.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.0013249762123450637,
+              "prediction_delta_bias_mps": [
+                1.126163169828942e-05,
+                -6.7084747570334e-06
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.001403691596351564,
+              "prediction_delta_bias_mps": [
+                0.0006254289182834327,
+                0.0003944996860809624
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.010313060134649277,
+              "prediction_delta_bias_mps": [
+                -0.0009455615654587746,
+                -1.8172132740801317e-06
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.006946100387722254,
+              "prediction_delta_bias_mps": [
+                0.002319266553968191,
+                0.0026140750851482153
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00009.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.0013450096594169736,
+              "prediction_delta_bias_mps": [
+                -0.0005829152651131153,
+                -6.379438127623871e-05
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.0014515583170577884,
+              "prediction_delta_bias_mps": [
+                0.000824210059363395,
+                8.807423000689596e-05
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.020242158323526382,
+              "prediction_delta_bias_mps": [
+                -0.003216239158064127,
+                0.0006047851056791842
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.005934963934123516,
+              "prediction_delta_bias_mps": [
+                9.049871005117893e-05,
+                0.003989856690168381
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00010.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.0018564097117632627,
+              "prediction_delta_bias_mps": [
+                -0.000582038308493793,
+                -0.00036495516542345285
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.0017621921142563224,
+              "prediction_delta_bias_mps": [
+                0.0009552871924825013,
+                0.000133264169562608
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.01372526679188013,
+              "prediction_delta_bias_mps": [
+                -0.002238762564957142,
+                0.0005061745177954435
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.006403579842299223,
+              "prediction_delta_bias_mps": [
+                0.0002416701609035954,
+                0.003447424853220582
+              ]
+            }
+          }
+        },
+        {
+          "file": "/root/r11_odometry/learned_data/full_06_vz/test_iid/ep_00011.npz",
+          "changes": {
+            "mount_pitch_2deg": {
+              "prediction_delta_rms_mps": 0.0015561690088361502,
+              "prediction_delta_bias_mps": [
+                0.0003882092423737049,
+                -0.00036727217957377434
+              ]
+            },
+            "gravity_pitch_1deg": {
+              "prediction_delta_rms_mps": 0.0016363682225346565,
+              "prediction_delta_bias_mps": [
+                0.0011595290852710605,
+                -0.0001412150595569983
+              ]
+            },
+            "joint_delay_20ms": {
+              "prediction_delta_rms_mps": 0.011237576603889465,
+              "prediction_delta_bias_mps": [
+                -0.0005607707425951958,
+                9.723823313834146e-05
+              ]
+            },
+            "joint_zero_plus_0.02rad": {
+              "prediction_delta_rms_mps": 0.006280914414674044,
+              "prediction_delta_bias_mps": [
+                0.002225107280537486,
+                0.0011250781826674938
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "cadence_probe": [
+    {
+      "input_hz": 500,
+      "interarrival_jitter_uniform_us": 0.0,
+      "output_hz": 49.999999999999986,
+      "frame_dt_min_max_ms": [
+        19.999999999997797,
+        20.00000000000668
+      ]
+    },
+    {
+      "input_hz": 200,
+      "interarrival_jitter_uniform_us": 0.0,
+      "output_hz": 49.99999999999919,
+      "frame_dt_min_max_ms": [
+        19.999999999999574,
+        20.000000000003126
+      ]
+    },
+    {
+      "input_hz": 100,
+      "interarrival_jitter_uniform_us": 0.0,
+      "output_hz": 50.000000000000846,
+      "frame_dt_min_max_ms": [
+        19.999999999999574,
+        20.000000000000018
+      ]
+    },
+    {
+      "input_hz": 60,
+      "interarrival_jitter_uniform_us": 0.0,
+      "output_hz": 29.999999999999773,
+      "frame_dt_min_max_ms": [
+        33.333333333333215,
+        33.33333333333499
+      ]
+    },
+    {
+      "input_hz": 50,
+      "interarrival_jitter_uniform_us": 0.0,
+      "output_hz": 50.00000000000062,
+      "frame_dt_min_max_ms": [
+        19.999999999999574,
+        20.000000000000462
+      ]
+    },
+    {
+      "input_hz": 500,
+      "interarrival_jitter_uniform_us": 50.0,
+      "output_hz": 47.68506046409142,
+      "frame_dt_min_max_ms": [
+        20.00068113673148,
+        22.04498959585033
+      ]
+    },
+    {
+      "input_hz": 500,
+      "interarrival_jitter_uniform_us": 200.0,
+      "output_hz": 47.69668008125409,
+      "frame_dt_min_max_ms": [
+        20.002724546928974,
+        22.179958383401367
+      ]
+    }
+  ],
+  "static_probe": {
+    "source": "/root/g1_odometry/data/g1_planar/odometry/ep_00007.npz",
+    "source_sha256": "fdeaba6f1c96c531bb2b5dbe492010e52721f5748fcc4482370796741a92083e",
+    "source_schedule": [
+      {
+        "t0": 0.0,
+        "t1": 2.0,
+        "mode": "stand",
+        "target": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "transition": "step",
+        "ramp": 0.0
+      },
+      {
+        "t0": 2.0,
+        "t1": 90.0,
+        "mode": "long_7",
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "transition": "step",
+        "ramp": 0.0
+      }
+    ],
+    "protocol": "same repeated recorded stationary frames; one synthetic feature change at a time; first second excluded",
+    "cases": {
+      "baseline": {
+        "raw_speed_mean_mps": 0.0017704576021060348,
+        "gated_speed_mean_mps": 8.513038163666477e-08,
+        "stationary_fraction": 1.0,
+        "raw_speed_over_0.02_fraction": 0.0,
+        "integrated_velocity_norm_m": 2.3959412600033496e-06
+      },
+      "dq_noise_std_0.03": {
+        "raw_speed_mean_mps": 0.0032463755924254656,
+        "gated_speed_mean_mps": 0.00011686676713013271,
+        "stationary_fraction": 0.9347826086956522,
+        "raw_speed_over_0.02_fraction": 0.0,
+        "integrated_velocity_norm_m": 0.0026216713209826882
+      },
+      "dq_noise_std_0.05": {
+        "raw_speed_mean_mps": 0.004807078279554844,
+        "gated_speed_mean_mps": 0.004683880371789086,
+        "stationary_fraction": 0.0,
+        "raw_speed_over_0.02_fraction": 0.0,
+        "integrated_velocity_norm_m": 0.054683801135256206
+      },
+      "accel_z_noise_std_0.15": {
+        "raw_speed_mean_mps": 0.0017724880017340183,
+        "gated_speed_mean_mps": 0.0017572704649989716,
+        "stationary_fraction": 0.0,
+        "raw_speed_over_0.02_fraction": 0.0,
+        "integrated_velocity_norm_m": 0.0458760818194318
+      },
+      "unseen_crouch_0.1rad": {
+        "raw_speed_mean_mps": 0.0020525059662759304,
+        "gated_speed_mean_mps": 7.514612469970704e-08,
+        "stationary_fraction": 1.0,
+        "raw_speed_over_0.02_fraction": 0.0,
+        "integrated_velocity_norm_m": 2.0838542271577367e-06
+      },
+      "unseen_crouch_0.2rad": {
+        "raw_speed_mean_mps": 0.006359668914228678,
+        "gated_speed_mean_mps": 2.687797082043526e-07,
+        "stationary_fraction": 1.0,
+        "raw_speed_over_0.02_fraction": 0.0,
+        "integrated_velocity_norm_m": 7.653301443841164e-06
+      },
+      "joint_zero_plus_0.1rad": {
+        "raw_speed_mean_mps": 0.14903637766838074,
+        "gated_speed_mean_mps": 0.14903637708474451,
+        "stationary_fraction": 1.0,
+        "raw_speed_over_0.02_fraction": 1.0,
+        "integrated_velocity_norm_m": 4.250483642299491
+      },
+      "gate_at_full_stationary": {
+        "0.005": [
+          0.0,
+          0.0
+        ],
+        "0.01": [
+          0.0,
+          0.0
+        ],
+        "0.015": [
+          0.007499999999999998,
+          0.0
+        ],
+        "0.02": [
+          0.02,
+          0.0
+        ],
+        "0.03": [
+          0.03,
+          0.0
+        ]
+      }
+    }
+  },
+  "script_sha256": "8f3ba6eeb5b248fd5df6282db7fe1dcfb23fd63e87d9391fd25edcd46c50e97b"
+}

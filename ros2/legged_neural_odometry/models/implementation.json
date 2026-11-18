@@ -1,0 +1,28 @@
+{
+  "candidate_status": "not_promoted_nominal_regression",
+  "onnx_sha256": "240c2a03bd2e05d358ecd115f99c6c82bb52568165b5eb149393dca7dd436a5a",
+  "files": {
+    "src/g1_odom/__init__.py": "c921c27bf0552de64a70c6b6e462383525734fdec49f3b8b3bc4b778d2bdd127",
+    "src/g1_odom/__main__.py": "7cf006bac55ade59ea51e528d4657d9f622b5ad2dfd51c96f4fd289a5961d514",
+    "src/g1_odom/common.py": "e4d2382c061e56e55a92591834c558480265d2078b70f8cdfbce08455abfeafa",
+    "src/g1_odom/dataset.py": "03da619fd10cf9ad78f2299ca2525df54c3efcd83effea24e87cd076eb9ea68c",
+    "src/g1_odom/evaluate.py": "61acc5dc9f3e8e32e46c322156570f7f0884ae6ec1e64c39b02d314ffd31905d",
+    "src/g1_odom/hardware.py": "491736727aa294f0e4d632461f50bdc3336b257678bb73af557897fcde23ba0a",
+    "src/g1_odom/labels.py": "3610923acc1d265e13cf6bb0dc1e117b76ca813fcea517cb00213645f762e1f8",
+    "src/g1_odom/live.py": "33bffa743fb2f58b4394c89daebbbe6766b64b2b78dd971b9adf64689f3beba8",
+    "src/g1_odom/model.py": "98640eb23339943d89a8dc43dd28df2ad342dea4a723ea0d52c624ee50f87769",
+    "src/g1_odom/planar_conditions.py": "8847e95e91fed11fdf0eb503fdb154f24b4daed1b7441232a978f9ab06e478be",
+    "src/g1_odom/randomization.py": "cf3ce96bb567c586342ba1fe4524319ed41354206553f16f3d86226f5066c57c",
+    "src/g1_odom/runtime.py": "0a3168398d5a6f0be3e5e4f4a4a1bfa4573e0c342e6e6cfe225f2364220fb93a",
+    "src/g1_odom/sensors.py": "56fd9c2b7946ac4f288ab30de4ff7f429401f3fa8ac8e092574ba7ecfe1e6681",
+    "src/g1_odom/serve.py": "b72b2ac0751bcc2cdce83fccdc7bf832ae1494aed38f270b3624912c34c04198",
+    "src/g1_odom/simulation.py": "f485634d0581a6e3825732d43cd15a4ec6c93c3eb55720e1f83d919f8c3b5fec",
+    "src/g1_odom/standstill.py": "d889c453874fb5701039bab0b584255d1df025dbad691bc186b19f3dc07d0572",
+    "src/g1_odom/train.py": "13370db19a273a56f5e34e998f1870dace786cd6a6273edfd6a4770126c21f93",
+    "src/g1_odom/trainer.py": "3cf833bdb8410099d8c1d666043802877ed4ec1e03543a9c4af93a1e64f37083",
+    "src/g1_odom/training_data.py": "b4240541da737af3f76a1263197d8e3bd8e4d20a10115b7feaa5c12540b5cc6d",
+    "src/g1_odom/trajectory.py": "0045555e96250da8f33e91de737b145df807640b3dad3176203da25933109b13",
+    "src/g1_odom/uncertainty.py": "8c2dc0f312f870741c6ae69e125c164472b52639e5ab8721fe1015777fdc55e7",
+    "src/g1_odom/workflow.py": "5d10c2419f1ffa0307349e3bece13fe79eea34cb48b94c5d06585c4e46d689b3"
+  }
+}

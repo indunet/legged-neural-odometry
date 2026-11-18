@@ -3,6 +3,7 @@ import pytest
 import torch
 
 from g1_odom.common import FRAME_DT, ROOT
+from g1_odom.dataset import DATA
 from g1_odom.evaluate import integrate, relative_pose
 from g1_odom.labels import lag_correction, lag_gain, lowpass, world_lowpass_labels
 from g1_odom.model import TCN, TCNGaussian
@@ -10,7 +11,7 @@ from g1_odom.runtime import Odometry
 from g1_odom.sensors import SensorSample
 from g1_odom.uncertainty import PoseCovariance, velocity_variance
 
-RELEASE = ROOT/'releases'
+RELEASE = ROOT/'ros2'/'legged_neural_odometry'/'models'
 CAL = {'aleatoric_scale': 1., 'epistemic_scale': 2., 'static_var': [1e-6, 1e-6], 'var_floor': 1e-8,
        'bias_fraction': .3, 'correlation_time_s': .15, 'bias_time_s': None, 'pose_scale': 1.2,
        'quality_warn': .01, 'quality_alarm': .03}
@@ -41,10 +42,10 @@ def test_perfect_labels_reconstruct_position_below_1cm():
     assert np.linalg.norm(plain[-1, :2]-relative_pose(pose[ends])[-1, :2]) > 10*error.max()
 
 
-@pytest.mark.skipif(not (ROOT/'data/g1_planar/stop_val').exists(), reason='recorded G1 data absent')
+@pytest.mark.skipif(not (DATA/'stop_val').exists(), reason='recorded v2 G1 data absent')
 def test_perfect_labels_on_recorded_g1_validation():
     from g1_odom.train import episode_loader
-    for row in episode_loader(ROOT/'data/g1_planar/stop_val')[:10]:
+    for row in episode_loader(DATA/'stop_val')[:10]:
         ends = np.arange(75, len(row['time']))
         yaw = np.unwrap(row['pose'][ends, 3])
         estimate = integrate(row['label'][ends, :2], yaw)

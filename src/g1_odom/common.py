@@ -1,8 +1,14 @@
 from pathlib import Path
 import hashlib
 import json
+import os
 
 ROOT = Path(__file__).resolve().parents[2]  # repository root (src layout; install with `pip install -e .`)
+
+
+def artifact_root():
+    """Keep independent training recipes/data in separate, explicit workspaces."""
+    return Path(os.environ.get('G1_ODOM_ARTIFACT_ROOT',str(ROOT))).resolve()
 DT = 0.002
 FRAME_DT = 0.02
 JOINTS = tuple(f'{side}_{joint}_joint' for side in ('left', 'right')

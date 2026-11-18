@@ -198,7 +198,8 @@ def _choose_epoch(candidates, select, vz_cap):
 def train(datasets, out_dir, arch="tcn", features="all", window=WINDOW, epochs=20,
           steps_per_epoch=400, batch=2048, lr=3e-3, seed=0, val_fraction=0.1,
           init=None, extra_episodes=None, progress=None, device=None, outputs=LABEL_NAMES,
-          static_boost=0., grow_outputs=False, channels=None, select="loss", vz_cap=None):
+          static_boost=0., grow_outputs=False, channels=None, select="loss", vz_cap=None,
+          trajectory_weight=0., trajectory_seconds=(2.,4.,8.), trajectory_batch=2):
     """Train one variant; returns the metrics dict. ``init``: checkpoint to fine-tune.
 
     ``static_boost``: standing windows (label speed < 0.03 m/s) are sampled (1 + boost)
@@ -255,6 +256,12 @@ def train(datasets, out_dir, arch="tcn", features="all", window=WINDOW, epochs=2
     label_index = label_columns(names, outputs)
     train_data = Windows(train_eps, feature_index, window, device, label_index)
     val_data = Windows(val_eps, feature_index, window, device, label_index) if val_eps else train_data
+    trajectory_train=trajectory_val=None
+    if trajectory_weight:
+        if outputs!=('vx','vy'):raise ValueError('trajectory supervision requires vx,vy world-low-pass labels')
+        from .trajectory import TrajectoryWindows
+        trajectory_train=TrajectoryWindows(train_eps,feature_index,window,trajectory_seconds,device)
+        trajectory_val=TrajectoryWindows(val_eps or train_eps,feature_index,window,trajectory_seconds,device)
 
     if checkpoint:
         mean, std = np.array(checkpoint["mean"]), np.array(checkpoint["std"])
@@ -282,6 +289,8 @@ def train(datasets, out_dir, arch="tcn", features="all", window=WINDOW, epochs=2
     signature={"datasets":[str(Path(d).resolve()) for d in datasets],"seed":seed,
                "epochs":epochs,"steps":steps_per_epoch,"batch":batch,"lr":lr,
                "outputs":list(outputs),"static_boost":static_boost,"select":select,
+               "trajectory_weight":trajectory_weight,"trajectory_seconds":list(trajectory_seconds),
+               "trajectory_batch":trajectory_batch,
                "train_windows":len(train_data),"val_windows":len(val_data)}
     state_file=out_dir/"training_state.pt"
     first_epoch=0
@@ -299,6 +308,9 @@ def train(datasets, out_dir, arch="tcn", features="all", window=WINDOW, epochs=2
         for _ in range(steps_per_epoch):
             x, y = train_data.batch(sample_ends(rng, train_data.ends, static, batch, static_boost))
             loss = loss_fn(model(x), y)
+            if trajectory_train is not None:
+                drift_loss,_=trajectory_train.loss(model,rng,trajectory_batch)
+                loss=loss+trajectory_weight*drift_loss
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
@@ -307,10 +319,17 @@ def train(datasets, out_dir, arch="tcn", features="all", window=WINDOW, epochs=2
         val_loss, val_rmse = evaluate_loss(model, val_data, loss_fn)
         row = {"epoch": epoch + 1, "train": running / steps_per_epoch, "val": val_loss,
                "val_rmse": val_rmse.tolist(), "seconds": time.monotonic() - started}
+        if trajectory_val is not None:
+            model.eval()
+            row['trajectory']=trajectory_val.evaluate(model)
+            # Fixed clips and all horizons; velocity RMSE remains a regression
+            # constraint instead of allowing a single lucky endpoint to win.
+            row['selection_score']=float(val_loss)+trajectory_weight*np.mean([v['bias_mse'] for v in row['trajectory'].values()])
+            model.train()
         history.append(row)
         planar = epoch_score(val_loss, val_rmse, outputs, "planar", None)
         vz = float(val_rmse[vz_index]) if vz_index is not None else 0.0
-        candidates.append((float(val_loss), planar, vz,
+        candidates.append((float(row.get('selection_score',val_loss)), planar, vz,
                            {k: v.detach().clone() for k, v in model.state_dict().items()}))
         torch.save({'signature':signature,'epoch':epoch,'model':model.state_dict(),
                     'optimizer':optimizer.state_dict(),'scheduler':scheduler.state_dict(),
@@ -335,9 +354,12 @@ def train(datasets, out_dir, arch="tcn", features="all", window=WINDOW, epochs=2
                "static_boost": static_boost, "lr": lr, "select": select, "vz_cap": vz_cap,
                "vz_cap_met": cap_met, "inherited_weights": bool(checkpoint and inherit_weights),
                "device": device, "seconds": time.monotonic() - started}
-    metrics['selected_epoch']=min(history,key=lambda row:row['val'])['epoch']
-    metrics['selection_validation_loss']=min(row['val'] for row in history)
-    metrics['recipe']='frame Huber only; no drift refinement'
+    selected=min(history,key=lambda row:row.get('selection_score',row['val']))
+    metrics['selected_epoch']=selected['epoch']
+    metrics['selection_validation_loss']=selected['val']
+    metrics['trajectory_weight']=trajectory_weight
+    metrics['trajectory_validation']=selected.get('trajectory')
+    metrics['recipe']='frame Huber + continuous world displacement' if trajectory_weight else 'frame Huber only'
     model = model.cpu()
     torch.save({"arch": arch, "window": window, "channels": width, "feature_index": feature_index,
                 "outputs": list(outputs), "mean": mean.tolist(),

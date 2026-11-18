@@ -2,13 +2,60 @@
 
 # Usage
 
+## 1.2.0 Python runtime and SDK input
+
+The default `Odometry()` loads the 1.2.0 model from the ROS2 package and uses its native-IMU metadata:
+
+```python
+from g1_odom.runtime import Odometry
+
+odom = Odometry()  # 1.2.0: ROS2 package model
+adapter = odom.sensor_adapter()  # target IMU position comes from model metadata
+sample = adapter.from_low_state(low_state, t_device)
+result = odom.update(sample)
+```
+
+`t_device` is monotonic device sampling time in seconds. Use raw SDK `motor_state.q/dq` and `imu_state`, not callback
+arrival time or joint angles with the walking-policy default pose subtracted. The motor indices are
+`[0,1,2,3,6,7,8,9]`; angles and speeds are absolute rad and rad/s. `angle_convention='relative'` is rejected, although
+the numbers alone cannot reliably identify an already-subtracted pose. SDK quaternions are wxyz and are transformed
+to the pelvis frame before extracting yaw.
+
+The assumed physical pelvis IMU location is `[0.04525,0,-0.08339]` m; verify it on the robot. Known extrinsics and
+calibration can be supplied as `rotation_pelvis_sensor`, `imu_position`, `joint_zero` and `joint_scale`.
+The adapter corrects angular/centripetal lever-arm acceleration to the model's target location: the pelvis origin for
+v1, the native pelvis IMU for the 1.2.0 model. Angular acceleration needs a previous sample and differentiating noisy
+gyro readings can degrade this correction. A torso IMU is rejected because its transform requires waist kinematics.
+
+For asynchronous sensors, pass `imu_t` and `joint_t`. The maximum relative skew is 4 ms by default; buffer and align
+independent streams on their device timestamps first. Rewriting timestamps does not synchronize measurements.
+Already aligned `SensorSample` inputs in the correct frame and at the model's target IMU location remain supported.
+
+Frames use a fixed 20 ms device-time grid: IMU is time-weighted, joints/gravity/yaw are interpolated, and every complete
+frame across a packet gap is processed. The returned `result['t']` is the latest frame time, possibly earlier than the
+last packet. Keep high-rate input; interpolation cannot recover lost high-frequency information.
+
+For drift diagnosis, record `raw_velocity`, `stationary_degree`, `stationary_diagnostics` and gated `velocity`.
+Diagnostics include joint-angle span, joint-speed P90, gyro P90, acceleration MAD spread and decision reason.
+`Odometry(stationary_config={...})` accepts `dq_max`, `gyro_max`, `accel_std_max`, `q_span_max`, `q_step_max` and
+`dwell_s`. Defaults passed simulation regression, not hardware calibration. Entry requires a full quiet window and
+dwell; clear motion releases the constraint. Sustained standstill suppresses velocity regardless of network output.
+Constant-speed carrying or sliding without joint motion can remain unobservable with these sensors alone.
+
+The new model is the deployment default after comparison at user request. Recorded nominal regressions and
+covariance-coverage failures remain documented; the default selection does not certify hardware accuracy. See the
+[1.2.0 deployment report](../reports/1.2.0/deployment.md).
+
+The Rust ROS 2 node now implements the same v2 preprocessing, standstill and sensor-adapter behavior. Rebuild and
+install the updated node; replacing only the model leaves the old deployment logic in place.
+
 ## Inference API
 
 ```python
 from g1_odom.runtime import Odometry
 from g1_odom.sensors import SensorSample
 
-odom = Odometry()            # default releases/estimator.onnx; or pass a list of members + calibration='releases/calibration.json'
+odom = Odometry()            # default ros2/legged_neural_odometry/models/estimator.onnx; or pass a list of members + calibration='ros2/legged_neural_odometry/models/calibration.json'
 # yaw is the hardware IMU yaw already transformed to the pelvis frame, in rad, e.g. low_state.imu_state.rpy[2]
 # (check the mounting frame).
 result = odom.update(SensorSample(t, gyro, accel, q, dq, imu_yaw=yaw, imu_yaw_t=t))
@@ -28,8 +75,8 @@ result = odom.update(SensorSample(t, gyro, accel, q, dq, imu_yaw=yaw, imu_yaw_t=
   leg: hip_pitch, hip_roll, hip_yaw, knee).
 - Sensors run at 500 Hz, network features at 50 Hz. Normalization is part of the ONNX graph; feature names, rates,
   window, label frame and calibration parameters are stored in the model metadata.
-- The simulated IMU sits at the pelvis origin with the pelvis attitude. For a real IMU apply the extrinsic transform
-  and handle lever-arm effects if the IMU is offset.
+- The v1 model expects IMU data at the pelvis origin; the 1.2.0 model uses the native pelvis IMU location stored
+  in its metadata. Both use pelvis-aligned axes. Apply the appropriate extrinsic and lever-arm transforms.
 - Velocity is in the gravity-aligned pelvis heading frame. Pose is relative to the moment the estimator became ready;
   yaw is zero at that moment and wraps continuously across ±π.
 - A missing or invalid `imu_yaw` raises an error; there is no gyro-integration fallback. `imu_yaw_t` must not be later
@@ -46,15 +93,14 @@ result = odom.update(SensorSample(t, gyro, accel, q, dq, imu_yaw=yaw, imu_yaw_t=
 
 ## Release files
 
-In `releases/`:
+In `ros2/legged_neural_odometry/models/` (`releases/` retains the historical v1 model):
 
 - `estimator.onnx`: the three-seed ensemble. Input `features` (1 × 25 × 25), outputs `velocity`, `aleatoric_var`,
   `epistemic_var`; the `calibration` metadata carries the calibration parameters.
 - `members/estimator_seed{0,1,2}.onnx`: single seeds with outputs `velocity`, `log_var`.
 - `calibration.json`, `model.json` (validation evidence for window and mean source; label / trainer / training data
   hashes), `runtime.json` (output field conventions).
-- `implementation.json`: hash snapshot of the implementation files at release time. Its paths use the layout from
-  before the directory cleanup (`g1_odom/…`, `web/…`) and are kept as a historical record only.
+- `implementation.json`: hash snapshot of the implementation files at release time. The snapshot records training-time source; later deployment integration does not rewrite training provenance.
 
 ## Web console
 
@@ -79,13 +125,17 @@ localhost by default and has no authentication; use SSH port forwarding or a lis
 
 `ros2/legged_neural_odometry` is a ROS 2 Humble node. It subscribes to `/lowstate` (`unitree_hg/msg/LowState`, reliable,
 keep-last 10), takes the G1 SDK joint indices `0, 1, 2, 3, 6, 7, 8, 9` (hip_pitch, hip_roll, hip_yaw, knee of the left
-and right leg) and the gyro, accelerometer and `rpy[2]` of `imu_state`. Once features are ready it publishes
+and right leg), transforms the gyro, accelerometer and quaternion of `imu_state` into the pelvis frame and applies
+the model-specific IMU lever arm. Once features are ready it publishes
 `/g1/odom` (`nav_msgs/Odometry`) at about 50 Hz. `frame_id` defaults to `odom` and `child_frame_id` to `pelvis`. The pose
 is relative to the first ready moment. `twist.linear.x/y` is the heading-frame velocity and `angular.z` is the gyro z of
 the frame that closes it. The reset service is `/legged_neural_odometry/reset`.
 
-`LowState` has no timestamp, so the node uses its own clock. A gap over 100 ms, time going backwards or a non-finite
-value resets the estimator. Nothing is published before the standstill calibration completes or while the window is not
+The node uses `LowState.tick` for device-time features (configurable `tick_period_s`, default 0.001); duplicate ticks
+are dropped, wrap is unwrapped, and a discontinuity or gap above 100 ms resets calibration. ROS header time is anchored
+to the first received packet, then follows device/frame time. This removes arrival jitter from integration but is not
+an absolute clock-synchronization protocol. `timestamp_source:=arrival` is an explicit fallback that logs a warning.
+A non-finite sample also resets the estimator. Nothing is published before the standstill calibration completes or while the window is not
 full. The accelerometer should read about 9.81 m/s² at rest; if nothing is ever published, the acceleration norm in the
 log tells you whether the driver sends accelerations in g.
 
@@ -144,11 +194,45 @@ Packaging, installing and removing. Prebuilt `amd64` and `arm64` debs are attach
 
 ```bash
 bash scripts/build-deb.sh        # writes to dist/
-sudo dpkg -i dist/legged-neural-odometry_1.0.2_humble_$(dpkg --print-architecture).deb
+sudo dpkg -i dist/legged-neural-odometry_1.2.0_humble_$(dpkg --print-architecture).deb
 sudo dpkg -r legged-neural-odometry
 ```
 
 The deb installs into `/opt/legged-neural-odometry`; the package and service are both named
 `legged-neural-odometry`. The service starts after installation and keeps running while `/lowstate` has no data.
-Removal stops the service and disables it at boot. The version comes from `pyproject.toml` (currently 1.0.2); the
+Removal stops the service and disables it at boot. The version comes from `pyproject.toml` (currently 1.2.0); the
 build checks that it matches `Cargo.toml` and `package.xml`.
+
+
+## ROS 2 1.2.0 deployment and parameters
+
+Rebuild and install the self-contained ROS2 package. Its `models/estimator.onnx` is the single default:
+
+```bash
+ros2 launch legged_neural_odometry legged_neural_odometry.launch.py
+ros2 topic echo /g1/odom/diagnostics
+```
+
+Normal launch and the packaged service load the updated model directly. Use `model_path:=/absolute/model.onnx`
+for an explicit override, and `params_file:=/absolute/runtime.yaml` for sensor calibration and standstill thresholds.
+The template is `ros2/legged_neural_odometry/config/runtime.yaml`; restart the node after editing it.
+The node requires raw absolute joint angles and a valid wxyz IMU quaternion, transforms that orientation to the pelvis
+frame and extracts yaw. It no longer reads `rpy[2]` directly. IMU target location comes from the selected model metadata.
+The standstill parameters are `stationary_dq_max`, `stationary_gyro_max`, `stationary_accel_std_max`,
+`stationary_q_span_max`, `stationary_q_step_max`, `stationary_dwell_s` and `stationary_tau`.
+
+The default assumes 1 ms per tick; verify against the driver or a recording. A frozen/zero tick must be fixed at the
+driver, or explicitly use the arrival-time fallback. `LowState` provides only one common tick: the node cannot verify
+independent internal IMU/encoder sampling skew. Drivers must align those streams before constructing the message.
+
+The packaged systemd service also loads the 1.2.0 model directly. Optional overrides in
+`/etc/default/legged-neural-odometry` can select another model or parameter file:
+
+```bash
+G1_ODOM_MODEL_PATH=/opt/legged-neural-odometry/share/legged_neural_odometry/models/estimator.onnx
+# Optional: G1_ODOM_PARAMS_FILE=/absolute/runtime.yaml
+```
+
+Then restart with `sudo systemctl restart legged-neural-odometry`. Avoid launching another publisher on the same
+topics while the service runs. The default model still has documented nominal-motion and coverage limitations.
+See the [1.2.0 validation report](../reports/1.2.0/deployment.md).

@@ -1,0 +1,51 @@
+{
+  "generation": "g1_planar_v2",
+  "onnx_sha256": "240c2a03bd2e05d358ecd115f99c6c82bb52568165b5eb149393dca7dd436a5a",
+  "window": 25,
+  "mean_source": "ensemble",
+  "window_selection": {
+    "rule": "adopt 50 frames only if extra-validation mean endpoint error improves by >= 5%",
+    "scores": {
+      "25": {
+        "velocity_rmse": [
+          0.009886532562756345,
+          0.008692600932918512
+        ],
+        "planar_rmse_sum": 0.018579133495674856,
+        "trajectory_bias_mean_mps": 0.00452284333756926,
+        "selection_score": 0.023101976833244116,
+        "endpoint_mean_m": 0.08205691629503645,
+        "episodes": 36
+      },
+      "50": {
+        "velocity_rmse": [
+          0.015717970358233684,
+          0.019192840570218656
+        ],
+        "planar_rmse_sum": 0.03491081092845234,
+        "trajectory_bias_mean_mps": 0.008514364227110369,
+        "selection_score": 0.04342517515556271,
+        "endpoint_mean_m": 0.15781353487448277,
+        "episodes": 36
+      }
+    },
+    "endpoint_gain": -0.9232203938430084,
+    "chosen_window": 25,
+    "data": "extra validation val+stop_val; world-low-pass labels; ideal yaw; lag compensation; no stationary gate"
+  },
+  "rule": "window, mean source and calibration from extra validation only; tests run after locking",
+  "labels_sha256": "3610923acc1d265e13cf6bb0dc1e117b76ca813fcea517cb00213645f762e1f8",
+  "trainer_sha256": "3cf833bdb8410099d8c1d666043802877ed4ec1e03543a9c4af93a1e64f37083",
+  "training_data_sha256": "307a34ffa4e889b55ec8b0ca9424e0404aa131d873815ec1debd4c42da7d5476",
+  "sensor_pipeline_sha256": "56fd9c2b7946ac4f288ab30de4ff7f429401f3fa8ac8e092574ba7ecfe1e6681",
+  "trajectory_sha256": "0045555e96250da8f33e91de737b145df807640b3dad3176203da25933109b13",
+  "mean_recipe": {
+    "epochs": 16,
+    "steps_per_epoch": 100,
+    "batch": 256,
+    "lr": 0.0005,
+    "static_boost": 1.0,
+    "trajectory_weight": 0.5,
+    "trajectory_batch": 2
+  }
+}

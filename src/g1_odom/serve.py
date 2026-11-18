@@ -12,8 +12,9 @@ import threading
 import time
 import uuid
 
-from .common import ROOT,write_json
+from .common import ROOT,write_json,sha256
 from .runtime import MODEL
+from .train import PROGRESS,REPORT
 
 WEB=Path(__file__).resolve().parent/'web'
 BOUNDARY='g1frame'
@@ -77,7 +78,7 @@ class App:
             state={'status':'error','error':f'worker exited {self.proc.returncode}','samples':[]}
         state['released']=MODEL.is_file()
         state['session']=self.folder.name if self.folder else None
-        state['pipeline']=read_json(ROOT/'runs/progress.json')
+        state['pipeline']=read_json(PROGRESS)
         data=read_json(ROOT/'runs/data_progress.json');data.pop('last',None);state['data']=data
         return state
 
@@ -94,8 +95,11 @@ class App:
         log.close();return {'ok':True,'pid':self.job.pid}
 
 def report_summary():
-    """Headline accuracy and uncertainty of the released model from reports/evaluation.json."""
-    report=read_json(ROOT/'reports/evaluation.json')
+    """Only show accuracy measured for the model actually used by the live runtime."""
+    if not MODEL.is_file():return {}
+    digest=sha256(MODEL)
+    candidates=(REPORT/'evaluation.json',ROOT/'reports/sim2real_v2/evaluation.json',ROOT/'reports/evaluation.json')
+    report=next((r for path in candidates if (r:=read_json(path)).get('locked_sha256')==digest),{})
     if not report.get('datasets'):return {}
     cal=report.get('calibration') or {}
     splits={}

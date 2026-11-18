@@ -1,5 +1,6 @@
 """Command line entry point: ``python -m g1_odom <command>`` or ``g1-odom <command>``."""
 import argparse
+import importlib
 import runpy
 import sys
 
@@ -16,7 +17,7 @@ def main():
     if args.command == 'fetch':
         runpy.run_path(str(ROOT/'scripts/fetch_assets.py'), run_name='__main__')
     else:
-        runpy.run_module('g1_odom.' + COMMANDS[args.command], run_name='__main__')
+        importlib.import_module('g1_odom.' + COMMANDS[args.command]).main()
 
 
 if __name__ == '__main__':

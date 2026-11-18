@@ -112,6 +112,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          cp releases/estimator.onnx releases/calibration.json dist/
+          cp ros2/legged_neural_odometry/models/estimator.onnx ros2/legged_neural_odometry/models/calibration.json dist/
           ls -l dist
           gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"

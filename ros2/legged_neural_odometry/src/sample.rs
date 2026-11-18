@@ -27,6 +27,9 @@ pub enum SampleFault {
     NonFinite,
     Timestamp,
     Yaw,
+    Alignment,
+    Quaternion,
+    JointAngle,
 }
 
 impl std::fmt::Display for SampleFault {
@@ -34,6 +37,9 @@ impl std::fmt::Display for SampleFault {
         match self {
             Self::NonFinite => write!(f, "non-finite sensor sample"),
             Self::Timestamp => write!(f, "sensor timestamps must increase with gaps <= 100 ms"),
+            Self::Alignment => write!(f, "IMU/encoder device timestamps are not aligned"),
+            Self::Quaternion => write!(f, "invalid IMU quaternion"),
+            Self::JointAngle => write!(f, "joint angles must be absolute radians"),
             Self::Yaw => write!(f, "IMU yaw is missing or older than 20 ms"),
         }
     }

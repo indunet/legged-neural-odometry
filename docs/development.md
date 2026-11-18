@@ -29,6 +29,30 @@ should only be enabled with `egl`. An already set `MUJOCO_GL` environment variab
 
 ## Reproducing the full pipeline
 
+v2 data, checkpoints, reports and candidate weights are separate from v1. Use a fresh artifact root when changing
+training scale or recipe:
+
+```bash
+# Full recipe: 3110 new trajectories, 3 seeds, 40 x 600 steps, 2/4/8 s displacement supervision.
+G1_ODOM_ARTIFACT_ROOT="$PWD/outputs/full_v2" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  .venv/bin/python -m g1_odom run --device cpu --skip-online
+
+# Completed development recipe: 270 trajectories, fine-tuned means 16 x 100, batch 256; variance 4 x 80.
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  .venv/bin/python -m g1_odom run --development --device cpu --skip-online
+
+# Paired legacy/new-runtime/candidate regression, including standing, slow walking, stop/go and faults.
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  .venv/bin/python scripts/verify_sim2real_v2.py --workers 4
+```
+
+`G1_ODOM_ARTIFACT_ROOT` moves generated artifacts only; source and robot assets remain in the repository. Without it,
+v2 uses `data/g1_planar_v2/`, `runs/sim2real_v2/`, `reports/sim2real_v2/` and `outputs/training/models/`.
+Training and calibration do not overwrite the deployed model in `ros2/legged_neural_odometry/models/`. Keep `--development` consistent when resuming.
+The completed 270-trajectory run is not a completed 3110-trajectory retrain.
+
+## Individual stages
+
 ```bash
 # collect (existing matching trajectories are reused) -> data audit -> label audit -> train -> calibrate -> test;
 # every stage can be interrupted and resumed
@@ -37,15 +61,14 @@ should only be enabled with `egl`. An already set `MUJOCO_GL` environment variab
 .venv/bin/python -m g1_odom run --stage evaluate --skip-online
 ```
 
-The stages are `collect`, `audit`, `labels`, `train`, `calibrate` and `evaluate`. Data goes to `data/g1_planar/`,
-checkpoints and logs to `runs/`, reports to `reports/`. Training only accepts data under `data/g1_planar/`; checkpoints
-record the hashes of labels, trainer and training data and refuse reuse when they differ, so use a fresh run directory.
-Sampling uses at most 8 processes by default; lower it with `workers` in `resources.json` or `--workers`.
-A full retrain takes about 15 minutes on a GPU; the same pipeline is much slower on CPU, and numbers will not match GPU
-training bit for bit.
+The stages are `collect`, `audit`, `labels`, `train`, `calibrate` and `evaluate`. Training only accepts the
+corresponding v2 dataset. Checkpoints record label, trainer, sensor, trajectory-loss, data and recipe hashes and reject
+incompatible reuse. Editing these sources, even formatting, can invalidate checkpoints. Use one CPU/GPU and at most
+8 collection processes; lower this with `resources.json` or `--workers`. Full training cost depends on the hardware.
 
-> The content hashes of `src/g1_odom/labels.py` and `trainer.py` are written into checkpoints and `releases/model.json`.
-> Editing these two files, even only formatting, invalidates existing checkpoints.
+Candidate implementation hashes are a snapshot of training-time source. Pulling upstream does not change the
+historical training provenance; validate the merged runtime separately. The Rust v2 port is validated with Python
+golden traces and installed-node topic tests in ROS 2 Humble Docker; see the [integration report](../reports/sim2real_v2/ros2_integration.md).
 
 ## Tests
 

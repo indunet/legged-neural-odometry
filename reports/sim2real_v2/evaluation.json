@@ -1,0 +1,4804 @@
+{
+  "locked_sha256": "240c2a03bd2e05d358ecd115f99c6c82bb52568165b5eb149393dca7dd436a5a",
+  "calibration": {
+    "aleatoric_scale": 0.7289459026750574,
+    "epistemic_scale": 1.526222642588817,
+    "static_var": [
+      4.7905890669071726e-06,
+      8.749619983159133e-07
+    ],
+    "static_frames": 8183,
+    "var_floor": 1e-08,
+    "velocity_nll": -4.542138870137354,
+    "correlation_time_s": 0.10316237303760384,
+    "bias_fraction": 0.05428579632050323,
+    "bias_time_s": null,
+    "autocorrelation": [
+      1.0,
+      0.8860396078381614,
+      0.7927756970291016,
+      0.6657100536554635,
+      0.5932777254017874,
+      0.4698807596987883,
+      0.39067550830401687,
+      0.29156052910474467,
+      0.22557768784577004,
+      0.13771942229183745,
+      0.09520458542803774,
+      0.06145599981837065,
+      0.04824107546411135,
+      0.014297554422444113,
+      -0.015068262677924956,
+      -0.0469255165298016,
+      -0.06286526117680422,
+      -0.0531362551765557,
+      -0.046584108538653975,
+      -0.04636608379888478,
+      -0.04698978416358919,
+      -0.039948606031491765,
+      -0.02494643933929926,
+      0.003839018628919211,
+      0.03974383372214975,
+      0.08105641558618225,
+      0.11633971498526242,
+      0.15501355672518807,
+      0.19581282849295928,
+      0.2351569914993399,
+      0.2474149602183581,
+      0.23421764872977857,
+      0.20012073285800577,
+      0.1618887831279854,
+      0.12248422288628007,
+      0.08403349654352588,
+      0.045151917414432856,
+      0.008825549141703677,
+      -0.027523023288680695,
+      -0.05946257670051102,
+      -0.08285809226379512,
+      -0.09448466129000893,
+      -0.09872456548339188,
+      -0.09807949249912129,
+      -0.09498741901146339,
+      -0.09007352789560756,
+      -0.08280229838356219,
+      -0.06916941105071543,
+      -0.05402229418908537,
+      -0.03817379542809614,
+      -0.024681142354276667
+    ],
+    "pose_scale": 1.1001704907386272,
+    "pose_scale_unscaled_nees_mean": 2.3984270862400034,
+    "quality_tau_s": 1.0,
+    "quality_warn": 0.016403940915430897,
+    "quality_alarm": 0.022822548864222216,
+    "quality_rule": "EMA(1 s) of calibrated seed-disagreement speed std vs extra-validation p99 / p99.9",
+    "validation": {
+      "episodes": 36,
+      "frames": 53661,
+      "coverage_1sigma": 0.7584651795531205,
+      "coverage_2sigma": 0.9557127150071747,
+      "pose_nees_samples": 1058
+    },
+    "data": "extra validation val+stop_val only; ideal simulated yaw; yaw drift excluded while fitting",
+    "yaw_drift_deg_min_default": 1.0,
+    "window": 25,
+    "staging_sha256": "9f0ef77f8dd5c4bc9e2a17672ac384c387a410c012612cac9ed973cb393aa7f9"
+  },
+  "heading_reference": "ideal simulated IMU yaw; not real Unitree accuracy",
+  "scoring": "frames from 1.5 s; falls kept; position against true pelvis pose with initial alignment only",
+  "datasets": {
+    "test_iid": {
+      "no_lag_compensation": {
+        "overall": {
+          "episodes": 24,
+          "valid": 24,
+          "fell": 0,
+          "ate_xy_m": {
+            "mean": 0.09490129183273165,
+            "median": 0.08782987546264749,
+            "p95": 0.15443649505325352
+          },
+          "endpoint_xy_m": {
+            "mean": 0.11948901300137499,
+            "median": 0.1251896283536671,
+            "p95": 0.2473126017443292
+          },
+          "velocity_rmse_episode_mean": [
+            0.009048985088385085,
+            0.008386505638274358
+          ],
+          "rpe": {
+            "5": {
+              "segments": 293,
+              "position_mean_m": 0.14146459196868794
+            },
+            "10": {
+              "segments": 73,
+              "position_mean_m": 0.1758812300828739
+            },
+            "20": {
+              "segments": 2,
+              "position_mean_m": 0.08815845641737886
+            }
+          }
+        },
+        "complete": {
+          "episodes": 24,
+          "valid": 24,
+          "fell": 0,
+          "ate_xy_m": {
+            "mean": 0.09490129183273165,
+            "median": 0.08782987546264749,
+            "p95": 0.15443649505325352
+          },
+          "endpoint_xy_m": {
+            "mean": 0.11948901300137499,
+            "median": 0.1251896283536671,
+            "p95": 0.2473126017443292
+          },
+          "velocity_rmse_episode_mean": [
+            0.009048985088385085,
+            0.008386505638274358
+          ],
+          "rpe": {
+            "5": {
+              "segments": 293,
+              "position_mean_m": 0.14146459196868794
+            },
+            "10": {
+              "segments": 73,
+              "position_mean_m": 0.1758812300828739
+            },
+            "20": {
+              "segments": 2,
+              "position_mean_m": 0.08815845641737886
+            }
+          }
+        },
+        "episodes": [
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00000.npz",
+            "frames": 1184,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.1319708598186898,
+            "ate_xy_m": 0.09436459374672301,
+            "velocity_rmse": [
+              0.011607352714109403,
+              0.00821341358802972
+            ],
+            "path_m": 3.826815128326416,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00001.npz",
+            "frames": 1523,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.3229694443505136,
+            "ate_xy_m": 0.16608796931696032,
+            "velocity_rmse": [
+              0.009191023100477497,
+              0.007848138720999554
+            ],
+            "path_m": 13.880061149597168,
+            "rpe": {
+              "5": {
+                "segments": 12,
+                "position_mean_m": 0.2055561113294846,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 6,
+                "position_mean_m": 0.11675739882413554,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00002.npz",
+            "frames": 1659,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.13044461200446297,
+            "ate_xy_m": 0.0858778078906184,
+            "velocity_rmse": [
+              0.007956413858821955,
+              0.009414970951400608
+            ],
+            "path_m": 9.831171989440918,
+            "rpe": {
+              "5": {
+                "segments": 18,
+                "position_mean_m": 0.10330102811253618,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00003.npz",
+            "frames": 1584,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.10324164185404974,
+            "ate_xy_m": 0.0855977391780847,
+            "velocity_rmse": [
+              0.006716608832489742,
+              0.007751439836389723
+            ],
+            "path_m": 10.185243606567383,
+            "rpe": {
+              "5": {
+                "segments": 20,
+                "position_mean_m": 0.12199550758813797,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 3,
+                "position_mean_m": 0.13183900511799818,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00004.npz",
+            "frames": 1790,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.16294769300342132,
+            "ate_xy_m": 0.03870246649196925,
+            "velocity_rmse": [
+              0.007719739217399907,
+              0.0063860317360984395
+            ],
+            "path_m": 5.06640625,
+            "rpe": {
+              "5": {
+                "segments": 1,
+                "position_mean_m": 0.15264988850465122,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00005.npz",
+            "frames": 1151,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.05788351927210023,
+            "ate_xy_m": 0.07618421573407758,
+            "velocity_rmse": [
+              0.007364438014417188,
+              0.00995254968827559
+            ],
+            "path_m": 7.014560699462891,
+            "rpe": {
+              "5": {
+                "segments": 8,
+                "position_mean_m": 0.07932647531071155,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00006.npz",
+            "frames": 1619,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.07981340295436261,
+            "ate_xy_m": 0.10146363275290234,
+            "velocity_rmse": [
+              0.008314179673686264,
+              0.008409444434871868
+            ],
+            "path_m": 8.83056354522705,
+            "rpe": {
+              "5": {
+                "segments": 13,
+                "position_mean_m": 0.11536030790354684,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00007.npz",
+            "frames": 1817,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.13174756234382534,
+            "ate_xy_m": 0.06937802988645828,
+            "velocity_rmse": [
+              0.0068590654060371285,
+              0.0070140429936897085
+            ],
+            "path_m": 8.579300880432129,
+            "rpe": {
+              "5": {
+                "segments": 21,
+                "position_mean_m": 0.13333101520055632,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00008.npz",
+            "frames": 1348,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.10080747688839069,
+            "ate_xy_m": 0.09259349099887204,
+            "velocity_rmse": [
+              0.009787592585243346,
+              0.008521649602345815
+            ],
+            "path_m": 7.712737083435059,
+            "rpe": {
+              "5": {
+                "segments": 5,
+                "position_mean_m": 0.1758032471967777,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00009.npz",
+            "frames": 1729,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.06259641726000516,
+            "ate_xy_m": 0.1547192338829927,
+            "velocity_rmse": [
+              0.012139513478832496,
+              0.008109847342607862
+            ],
+            "path_m": 19.025480270385742,
+            "rpe": {
+              "5": {
+                "segments": 28,
+                "position_mean_m": 0.17418246635803586,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 24,
+                "position_mean_m": 0.21922668140311466,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00010.npz",
+            "frames": 1749,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.24868070480121932,
+            "ate_xy_m": 0.15105875294071688,
+            "velocity_rmse": [
+              0.010937156127331545,
+              0.008257294259656376
+            ],
+            "path_m": 10.351912498474121,
+            "rpe": {
+              "5": {
+                "segments": 18,
+                "position_mean_m": 0.1719986161834074,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 3,
+                "position_mean_m": 0.26558819720579635,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00011.npz",
+            "frames": 1243,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.23956001775528535,
+            "ate_xy_m": 0.1472435888746976,
+            "velocity_rmse": [
+              0.010304878737492057,
+              0.007875499027398808
+            ],
+            "path_m": 10.235899925231934,
+            "rpe": {
+              "5": {
+                "segments": 13,
+                "position_mean_m": 0.20114415402410626,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 3,
+                "position_mean_m": 0.2225418359258606,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00012.npz",
+            "frames": 1540,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.02589197138869343,
+            "ate_xy_m": 0.04878154958166666,
+            "velocity_rmse": [
+              0.008569508319483008,
+              0.007942379164645293
+            ],
+            "path_m": 3.956883192062378,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00013.npz",
+            "frames": 1285,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.04176759231496215,
+            "ate_xy_m": 0.04032344582394153,
+            "velocity_rmse": [
+              0.0076249440542024175,
+              0.010721477371754
+            ],
+            "path_m": 4.633984088897705,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00014.npz",
+            "frames": 1554,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.15148677818977677,
+            "ate_xy_m": 0.15283430835139827,
+            "velocity_rmse": [
+              0.011510238163992048,
+              0.009180661824934471
+            ],
+            "path_m": 13.254006385803223,
+            "rpe": {
+              "5": {
+                "segments": 11,
+                "position_mean_m": 0.2132356145634982,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 5,
+                "position_mean_m": 0.19106851270136493,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00015.npz",
+            "frames": 1276,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.1333569899890681,
+            "ate_xy_m": 0.08978194303467658,
+            "velocity_rmse": [
+              0.008791642262446055,
+              0.010135046346416156
+            ],
+            "path_m": 8.13528060913086,
+            "rpe": {
+              "5": {
+                "segments": 13,
+                "position_mean_m": 0.11437247938901408,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00016.npz",
+            "frames": 1477,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.03061241307807374,
+            "ate_xy_m": 0.07036949528798724,
+            "velocity_rmse": [
+              0.008611447567010282,
+              0.009411621064785504
+            ],
+            "path_m": 8.390884399414062,
+            "rpe": {
+              "5": {
+                "segments": 15,
+                "position_mean_m": 0.1550844872526028,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00017.npz",
+            "frames": 1740,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.15485111761187112,
+            "ate_xy_m": 0.06298121026279906,
+            "velocity_rmse": [
+              0.005990154422994619,
+              0.005538258913406322
+            ],
+            "path_m": 5.3919806480407715,
+            "rpe": {
+              "5": {
+                "segments": 8,
+                "position_mean_m": 0.12965900378776707,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00018.npz",
+            "frames": 1354,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.06197630247749108,
+            "ate_xy_m": 0.04591463233960716,
+            "velocity_rmse": [
+              0.006908687537670363,
+              0.00827907356553422
+            ],
+            "path_m": 3.8805289268493652,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00019.npz",
+            "frames": 1803,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.032475514373423955,
+            "ate_xy_m": 0.06287442890549617,
+            "velocity_rmse": [
+              0.010088046467573088,
+              0.008929880280127572
+            ],
+            "path_m": 7.133686065673828,
+            "rpe": {
+              "5": {
+                "segments": 7,
+                "position_mean_m": 0.1287083073494079,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00020.npz",
+            "frames": 1895,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.1199346447028712,
+            "ate_xy_m": 0.13172588783029274,
+            "velocity_rmse": [
+              0.008769566963174739,
+              0.008081653435906255
+            ],
+            "path_m": 20.668338775634766,
+            "rpe": {
+              "5": {
+                "segments": 27,
+                "position_mean_m": 0.12791761487838035,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 16,
+                "position_mean_m": 0.1328434577724142,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 2,
+                "position_mean_m": 0.08815845641737886,
+                "yaw_mean_deg": 0.0
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00021.npz",
+            "frames": 1267,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.05743051750878382,
+            "ate_xy_m": 0.05576521926399986,
+            "velocity_rmse": [
+              0.008845121623406638,
+              0.007887317798024098
+            ],
+            "path_m": 8.082939147949219,
+            "rpe": {
+              "5": {
+                "segments": 17,
+                "position_mean_m": 0.06353840179984936,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00022.npz",
+            "frames": 1553,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.1451851423041325,
+            "ate_xy_m": 0.14612438562080687,
+            "velocity_rmse": [
+              0.01006360864461735,
+              0.009284069235058366
+            ],
+            "path_m": 11.248652458190918,
+            "rpe": {
+              "5": {
+                "segments": 15,
+                "position_mean_m": 0.1445998690395541,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 3,
+                "position_mean_m": 0.16526154268735607,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00023.npz",
+            "frames": 1779,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.1401039757875258,
+            "ate_xy_m": 0.10688297598781417,
+            "velocity_rmse": [
+              0.01250471434833287,
+              0.008130374136228266
+            ],
+            "path_m": 13.186594009399414,
+            "rpe": {
+              "5": {
+                "segments": 23,
+                "position_mean_m": 0.14475626529616886,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 10,
+                "position_mean_m": 0.14408154187537442,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          }
+        ]
+      },
+      "released": {
+        "overall": {
+          "episodes": 24,
+          "valid": 24,
+          "fell": 0,
+          "ate_xy_m": {
+            "mean": 0.04761237605407855,
+            "median": 0.04162146357958742,
+            "p95": 0.08347417826955855
+          },
+          "endpoint_xy_m": {
+            "mean": 0.07128776728990599,
+            "median": 0.060689880424121885,
+            "p95": 0.12947451839983842
+          },
+          "velocity_rmse_episode_mean": [
+            0.009048985088385085,
+            0.008386505638274358
+          ],
+          "rpe": {
+            "5": {
+              "segments": 293,
+              "position_mean_m": 0.04231781699808985
+            },
+            "10": {
+              "segments": 73,
+              "position_mean_m": 0.06290097704096896
+            },
+            "20": {
+              "segments": 2,
+              "position_mean_m": 0.11083941089930976
+            }
+          }
+        },
+        "complete": {
+          "episodes": 24,
+          "valid": 24,
+          "fell": 0,
+          "ate_xy_m": {
+            "mean": 0.04761237605407855,
+            "median": 0.04162146357958742,
+            "p95": 0.08347417826955855
+          },
+          "endpoint_xy_m": {
+            "mean": 0.07128776728990599,
+            "median": 0.060689880424121885,
+            "p95": 0.12947451839983842
+          },
+          "velocity_rmse_episode_mean": [
+            0.009048985088385085,
+            0.008386505638274358
+          ],
+          "rpe": {
+            "5": {
+              "segments": 293,
+              "position_mean_m": 0.04231781699808985
+            },
+            "10": {
+              "segments": 73,
+              "position_mean_m": 0.06290097704096896
+            },
+            "20": {
+              "segments": 2,
+              "position_mean_m": 0.11083941089930976
+            }
+          }
+        },
+        "episodes": [
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00000.npz",
+            "frames": 1184,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.12898138748132326,
+            "ate_xy_m": 0.07693897746855533,
+            "velocity_rmse": [
+              0.011607352714109403,
+              0.00821341358802972
+            ],
+            "path_m": 3.826815128326416,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.06426403005875173,
+            "epistemic_speed_mean": 0.005694749299436808,
+            "velocity_rmse_norm": 0.014219381132727773
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00001.npz",
+            "frames": 1523,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.1029740879041813,
+            "ate_xy_m": 0.06561278942049681,
+            "velocity_rmse": [
+              0.009191023100477497,
+              0.007848138720999554
+            ],
+            "path_m": 13.880061149597168,
+            "rpe": {
+              "5": {
+                "segments": 12,
+                "position_mean_m": 0.0390925530618519,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 6,
+                "position_mean_m": 0.07740476080616689,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.08690211212358122,
+            "epistemic_speed_mean": 0.007031863555312157,
+            "velocity_rmse_norm": 0.012085867243088669
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00002.npz",
+            "frames": 1659,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.05134990040147589,
+            "ate_xy_m": 0.054374744568426815,
+            "velocity_rmse": [
+              0.007956413858821955,
+              0.009414970951400608
+            ],
+            "path_m": 9.831171989440918,
+            "rpe": {
+              "5": {
+                "segments": 18,
+                "position_mean_m": 0.04347869111379859,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.1024461909625502,
+            "epistemic_speed_mean": 0.007968461140990257,
+            "velocity_rmse_norm": 0.012326645914788487
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00003.npz",
+            "frames": 1584,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.01264808113359012,
+            "ate_xy_m": 0.014752313019854241,
+            "velocity_rmse": [
+              0.006716608832489742,
+              0.007751439836389723
+            ],
+            "path_m": 10.185243606567383,
+            "rpe": {
+              "5": {
+                "segments": 20,
+                "position_mean_m": 0.012843715505316638,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 3,
+                "position_mean_m": 0.0058683976388740795,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.08672454077416727,
+            "epistemic_speed_mean": 0.005844710860401392,
+            "velocity_rmse_norm": 0.010256590746727147
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00004.npz",
+            "frames": 1790,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.04390063343101574,
+            "ate_xy_m": 0.02913197616382608,
+            "velocity_rmse": [
+              0.007719739217399907,
+              0.0063860317360984395
+            ],
+            "path_m": 5.06640625,
+            "rpe": {
+              "5": {
+                "segments": 1,
+                "position_mean_m": 0.044336862847871326,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.06496020480896779,
+            "epistemic_speed_mean": 0.005410092417150736,
+            "velocity_rmse_norm": 0.010018771128193264
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00005.npz",
+            "frames": 1151,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.04869268995686667,
+            "ate_xy_m": 0.037959258399619736,
+            "velocity_rmse": [
+              0.007364438014417188,
+              0.00995254968827559
+            ],
+            "path_m": 7.014560699462891,
+            "rpe": {
+              "5": {
+                "segments": 8,
+                "position_mean_m": 0.038107108261959455,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.052131906452549684,
+            "epistemic_speed_mean": 0.007160605397075415,
+            "velocity_rmse_norm": 0.012380960890245466
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00006.npz",
+            "frames": 1619,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.08564681526958379,
+            "ate_xy_m": 0.06296493909183086,
+            "velocity_rmse": [
+              0.008314179673686264,
+              0.008409444434871868
+            ],
+            "path_m": 8.83056354522705,
+            "rpe": {
+              "5": {
+                "segments": 13,
+                "position_mean_m": 0.05649473913816179,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.050772634378018905,
+            "epistemic_speed_mean": 0.006082396954298019,
+            "velocity_rmse_norm": 0.011825579873711713
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00007.npz",
+            "frames": 1817,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.041186078845857114,
+            "ate_xy_m": 0.02490047153861581,
+            "velocity_rmse": [
+              0.0068590654060371285,
+              0.0070140429936897085
+            ],
+            "path_m": 8.579300880432129,
+            "rpe": {
+              "5": {
+                "segments": 21,
+                "position_mean_m": 0.019367335219188493,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.07053192312206467,
+            "epistemic_speed_mean": 0.00591123104095459,
+            "velocity_rmse_norm": 0.009810381101752533
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00008.npz",
+            "frames": 1348,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.05993998752469281,
+            "ate_xy_m": 0.04154709125987003,
+            "velocity_rmse": [
+              0.009787592585243346,
+              0.008521649602345815
+            ],
+            "path_m": 7.712737083435059,
+            "rpe": {
+              "5": {
+                "segments": 5,
+                "position_mean_m": 0.04689403501413811,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.06039331923502488,
+            "epistemic_speed_mean": 0.007055336143821478,
+            "velocity_rmse_norm": 0.012977499010204981
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00009.npz",
+            "frames": 1729,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.020430649473367965,
+            "ate_xy_m": 0.02940232415985077,
+            "velocity_rmse": [
+              0.012139513478832496,
+              0.008109847342607862
+            ],
+            "path_m": 19.025480270385742,
+            "rpe": {
+              "5": {
+                "segments": 28,
+                "position_mean_m": 0.021126438830246903,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 24,
+                "position_mean_m": 0.03088430172452183,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.11838731237144333,
+            "epistemic_speed_mean": 0.008681263774633408,
+            "velocity_rmse_norm": 0.01459922639810616
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00010.npz",
+            "frames": 1749,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.1318756951435914,
+            "ate_xy_m": 0.08438884684791449,
+            "velocity_rmse": [
+              0.010937156127331545,
+              0.008257294259656376
+            ],
+            "path_m": 10.351912498474121,
+            "rpe": {
+              "5": {
+                "segments": 18,
+                "position_mean_m": 0.07614244993784897,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 3,
+                "position_mean_m": 0.14089873035379033,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.10876687445601604,
+            "epistemic_speed_mean": 0.0068864161148667336,
+            "velocity_rmse_norm": 0.013704170629563124
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00011.npz",
+            "frames": 1243,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.09082753080906268,
+            "ate_xy_m": 0.05831030009966084,
+            "velocity_rmse": [
+              0.010304878737492057,
+              0.007875499027398808
+            ],
+            "path_m": 10.235899925231934,
+            "rpe": {
+              "5": {
+                "segments": 13,
+                "position_mean_m": 0.04463617244337645,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 3,
+                "position_mean_m": 0.09196179410381516,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.07659959763551265,
+            "epistemic_speed_mean": 0.006730091758072376,
+            "velocity_rmse_norm": 0.012969734412275972
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00012.npz",
+            "frames": 1540,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.03509295594523799,
+            "ate_xy_m": 0.01934468184704021,
+            "velocity_rmse": [
+              0.008569508319483008,
+              0.007942379164645293
+            ],
+            "path_m": 3.956883192062378,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.04910538041011826,
+            "epistemic_speed_mean": 0.007002703379839659,
+            "velocity_rmse_norm": 0.011684085742268436
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00013.npz",
+            "frames": 1285,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.03592851867762476,
+            "ate_xy_m": 0.023216669809504546,
+            "velocity_rmse": [
+              0.0076249440542024175,
+              0.010721477371754
+            ],
+            "path_m": 4.633984088897705,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.06758699811044273,
+            "epistemic_speed_mean": 0.00723431957885623,
+            "velocity_rmse_norm": 0.013156361535878775
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00014.npz",
+            "frames": 1554,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.1263347491678807,
+            "ate_xy_m": 0.08465915720358089,
+            "velocity_rmse": [
+              0.011510238163992048,
+              0.009180661824934471
+            ],
+            "path_m": 13.254006385803223,
+            "rpe": {
+              "5": {
+                "segments": 11,
+                "position_mean_m": 0.05380835909415238,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 5,
+                "position_mean_m": 0.09190747588430218,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.058817110085959926,
+            "epistemic_speed_mean": 0.007289326749742031,
+            "velocity_rmse_norm": 0.014723115639552274
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00015.npz",
+            "frames": 1276,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.08216870366241469,
+            "ate_xy_m": 0.04169583589930481,
+            "velocity_rmse": [
+              0.008791642262446055,
+              0.010135046346416156
+            ],
+            "path_m": 8.13528060913086,
+            "rpe": {
+              "5": {
+                "segments": 13,
+                "position_mean_m": 0.06401109687137412,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.07997256735392819,
+            "epistemic_speed_mean": 0.007438208442181349,
+            "velocity_rmse_norm": 0.013416860218204226
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00016.npz",
+            "frames": 1477,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.025008805650936283,
+            "ate_xy_m": 0.036910753838664524,
+            "velocity_rmse": [
+              0.008611447567010282,
+              0.009411621064785504
+            ],
+            "path_m": 8.390884399414062,
+            "rpe": {
+              "5": {
+                "segments": 15,
+                "position_mean_m": 0.032798656351597795,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.05636576537814958,
+            "epistemic_speed_mean": 0.009765779599547386,
+            "velocity_rmse_norm": 0.012756788007428901
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00017.npz",
+            "frames": 1740,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.06143977332355096,
+            "ate_xy_m": 0.03224035855574408,
+            "velocity_rmse": [
+              0.005990154422994619,
+              0.005538258913406322
+            ],
+            "path_m": 5.3919806480407715,
+            "rpe": {
+              "5": {
+                "segments": 8,
+                "position_mean_m": 0.058194480036098936,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.07791088125247635,
+            "epistemic_speed_mean": 0.004225683398544788,
+            "velocity_rmse_norm": 0.008158079541365522
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00018.npz",
+            "frames": 1354,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.012662080138675706,
+            "ate_xy_m": 0.024570622616687184,
+            "velocity_rmse": [
+              0.006908687537670363,
+              0.00827907356553422
+            ],
+            "path_m": 3.8805289268493652,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.032263655491391534,
+            "epistemic_speed_mean": 0.005743018351495266,
+            "velocity_rmse_norm": 0.010782996920925532
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00019.npz",
+            "frames": 1803,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.03112191746151603,
+            "ate_xy_m": 0.02115666257416702,
+            "velocity_rmse": [
+              0.010088046467573088,
+              0.008929880280127572
+            ],
+            "path_m": 7.133686065673828,
+            "rpe": {
+              "5": {
+                "segments": 7,
+                "position_mean_m": 0.024068724081245784,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.08143714476700342,
+            "epistemic_speed_mean": 0.0060838982462882996,
+            "velocity_rmse_norm": 0.013472618281140662
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00020.npz",
+            "frames": 1895,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.1224206407707793,
+            "ate_xy_m": 0.07183337653311822,
+            "velocity_rmse": [
+              0.008769566963174739,
+              0.008081653435906255
+            ],
+            "path_m": 20.668338775634766,
+            "rpe": {
+              "5": {
+                "segments": 27,
+                "position_mean_m": 0.029841351476065134,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 16,
+                "position_mean_m": 0.0539220683026462,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 2,
+                "position_mean_m": 0.11083941089930976,
+                "yaw_mean_deg": 0.0
+              }
+            },
+            "endpoint_sigma_xy_m": 0.12856973115927597,
+            "epistemic_speed_mean": 0.007962292991578579,
+            "velocity_rmse_norm": 0.011925536758557303
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00021.npz",
+            "frames": 1267,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.10504670300203611,
+            "ate_xy_m": 0.06440929841399151,
+            "velocity_rmse": [
+              0.008845121623406638,
+              0.007887317798024098
+            ],
+            "path_m": 8.082939147949219,
+            "rpe": {
+              "5": {
+                "segments": 17,
+                "position_mean_m": 0.04972276443874789,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.07452328763728407,
+            "epistemic_speed_mean": 0.007249623537063599,
+            "velocity_rmse_norm": 0.011850989772161797
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00022.npz",
+            "frames": 1553,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.1295615415031058,
+            "ate_xy_m": 0.07829105632554162,
+            "velocity_rmse": [
+              0.01006360864461735,
+              0.009284069235058366
+            ],
+            "path_m": 11.248652458190918,
+            "rpe": {
+              "5": {
+                "segments": 15,
+                "position_mean_m": 0.061023600559917825,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 3,
+                "position_mean_m": 0.09571272955994066,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.0762065372084819,
+            "epistemic_speed_mean": 0.0056224400177598,
+            "velocity_rmse_norm": 0.01369197431028027
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_iid/ep_00023.npz",
+            "frames": 1779,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.1256664882793768,
+            "ate_xy_m": 0.06408451964201871,
+            "velocity_rmse": [
+              0.01250471434833287,
+              0.008130374136228266
+            ],
+            "path_m": 13.186594009399414,
+            "rpe": {
+              "5": {
+                "segments": 23,
+                "position_mean_m": 0.06551845026224994,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 10,
+                "position_mean_m": 0.10605040905320981,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.06967582909243605,
+            "epistemic_speed_mean": 0.007753364741802216,
+            "velocity_rmse_norm": 0.014915457234977817
+          }
+        ]
+      },
+      "uncertainty": {
+        "frames": 36919,
+        "velocity_nll": -3.397231559677004,
+        "coverage_1sigma": 0.7342019014599529,
+        "coverage_2sigma": 0.9503507678972887,
+        "ence": 0.05947090420836866,
+        "spearman_sigma_abs_error": 0.30757621433517934,
+        "pose_nees_mean": 2.400502710975998,
+        "pose_coverage_2sigma": 0.8911845730027548,
+        "pose_marks": {
+          "5": {
+            "samples": 20,
+            "coverage_2sigma": 0.95,
+            "nees_mean": 2.2219882440780596
+          },
+          "10": {
+            "samples": 9,
+            "coverage_2sigma": 0.7777777777777778,
+            "nees_mean": 3.2818395152739246
+          },
+          "20": {
+            "samples": 1,
+            "coverage_2sigma": 1.0,
+            "nees_mean": 1.8146095688948791
+          },
+          "endpoint": {
+            "samples": 24,
+            "coverage_2sigma": 0.8333333333333334,
+            "nees_mean": 2.6446864267291326
+          }
+        },
+        "quality_fraction": {
+          "warn_or_alarm": 0.011917982610579919,
+          "alarm": 0.0005958991305289959
+        }
+      },
+      "uncertainty_complete": {
+        "frames": 36919,
+        "velocity_nll": -3.397231559677004,
+        "coverage_1sigma": 0.7342019014599529,
+        "coverage_2sigma": 0.9503507678972887,
+        "ence": 0.05947090420836866,
+        "spearman_sigma_abs_error": 0.30757621433517934,
+        "pose_nees_mean": 2.400502710975998,
+        "pose_coverage_2sigma": 0.8911845730027548,
+        "pose_marks": {
+          "5": {
+            "samples": 20,
+            "coverage_2sigma": 0.95,
+            "nees_mean": 2.2219882440780596
+          },
+          "10": {
+            "samples": 9,
+            "coverage_2sigma": 0.7777777777777778,
+            "nees_mean": 3.2818395152739246
+          },
+          "20": {
+            "samples": 1,
+            "coverage_2sigma": 1.0,
+            "nees_mean": 1.8146095688948791
+          },
+          "endpoint": {
+            "samples": 24,
+            "coverage_2sigma": 0.8333333333333334,
+            "nees_mean": 2.6446864267291326
+          }
+        },
+        "quality_fraction": {
+          "warn_or_alarm": 0.011917982610579919,
+          "alarm": 0.0005958991305289959
+        }
+      }
+    },
+    "test_ood": {
+      "no_lag_compensation": {
+        "overall": {
+          "episodes": 12,
+          "valid": 12,
+          "fell": 7,
+          "ate_xy_m": {
+            "mean": 0.2736448229695474,
+            "median": 0.1498755118745186,
+            "p95": 0.7813648246843495
+          },
+          "endpoint_xy_m": {
+            "mean": 0.6139907418591188,
+            "median": 0.3524428599455355,
+            "p95": 1.7261187144302577
+          },
+          "velocity_rmse_episode_mean": [
+            0.1521698654189423,
+            0.10313837660501274
+          ],
+          "rpe": {
+            "5": {
+              "segments": 48,
+              "position_mean_m": 0.7919505605202044
+            },
+            "10": {
+              "segments": 19,
+              "position_mean_m": 0.5941717556929534
+            },
+            "20": {
+              "segments": 0,
+              "position_mean_m": null
+            }
+          }
+        },
+        "complete": {
+          "episodes": 5,
+          "valid": 5,
+          "fell": 0,
+          "ate_xy_m": {
+            "mean": 0.15899838745012557,
+            "median": 0.07582913274968903,
+            "p95": 0.38706023309871945
+          },
+          "endpoint_xy_m": {
+            "mean": 0.1996561526350039,
+            "median": 0.13190425861443306,
+            "p95": 0.43296031075968283
+          },
+          "velocity_rmse_episode_mean": [
+            0.04640225069287015,
+            0.03292398623054924
+          ],
+          "rpe": {
+            "5": {
+              "segments": 36,
+              "position_mean_m": 0.5386028950280919
+            },
+            "10": {
+              "segments": 19,
+              "position_mean_m": 0.5941717556929534
+            },
+            "20": {
+              "segments": 0,
+              "position_mean_m": null
+            }
+          }
+        },
+        "episodes": [
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00000.npz",
+            "frames": 1323,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.05459468660209478,
+            "ate_xy_m": 0.06364350967038512,
+            "velocity_rmse": [
+              0.009371205490082567,
+              0.016120880165560868
+            ],
+            "path_m": 2.8206911087036133,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00001.npz",
+            "frames": 1642,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.4866386113024478,
+            "ate_xy_m": 0.4491272424900746,
+            "velocity_rmse": [
+              0.1795134356833966,
+              0.10844151244471821
+            ],
+            "path_m": 15.47668170928955,
+            "rpe": {
+              "5": {
+                "segments": 28,
+                "position_mean_m": 0.6686875909963378,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 19,
+                "position_mean_m": 0.5941717556929534,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00002.npz",
+            "frames": 891,
+            "fell": true,
+            "finished": false,
+            "endpoint_xy_m": 0.10064823312889032,
+            "ate_xy_m": 0.07546165224760697,
+            "velocity_rmse": [
+              0.0987054847730176,
+              0.07368278421607152
+            ],
+            "path_m": 3.822683095932007,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00003.npz",
+            "frames": 1106,
+            "fell": true,
+            "finished": false,
+            "endpoint_xy_m": 2.2201459422146335,
+            "ate_xy_m": 0.935120845954207,
+            "velocity_rmse": [
+              0.28939965353681113,
+              0.2192296143137384
+            ],
+            "path_m": 6.236200332641602,
+            "rpe": {
+              "5": {
+                "segments": 9,
+                "position_mean_m": 1.9087186806026268,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00004.npz",
+            "frames": 717,
+            "fell": true,
+            "finished": false,
+            "endpoint_xy_m": 0.5700188009340149,
+            "ate_xy_m": 0.22542639427859026,
+            "velocity_rmse": [
+              0.16894495642351773,
+              0.16166343520019802
+            ],
+            "path_m": 5.205252647399902,
+            "rpe": {
+              "5": {
+                "segments": 3,
+                "position_mean_m": 0.4818181861782878,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00005.npz",
+            "frames": 1883,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.21824710858862317,
+            "ate_xy_m": 0.1387921955332992,
+            "velocity_rmse": [
+              0.019268265934182485,
+              0.01775757629714204
+            ],
+            "path_m": 8.113617897033691,
+            "rpe": {
+              "5": {
+                "segments": 8,
+                "position_mean_m": 0.083306459139231,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00006.npz",
+            "frames": 139,
+            "fell": true,
+            "finished": false,
+            "endpoint_xy_m": 1.003703177893076,
+            "ate_xy_m": 0.3715848851360869,
+            "velocity_rmse": [
+              0.5628024908825184,
+              0.20410580132190678
+            ],
+            "path_m": 0.5937490463256836,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00007.npz",
+            "frames": 1276,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.13190425861443306,
+            "ate_xy_m": 0.06759985680717995,
+            "velocity_rmse": [
+              0.014311233544406658,
+              0.012743523067718823
+            ],
+            "path_m": 3.5827622413635254,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00008.npz",
+            "frames": 1503,
+            "fell": true,
+            "finished": false,
+            "endpoint_xy_m": 0.9996902004744346,
+            "ate_xy_m": 0.16095882821573804,
+            "velocity_rmse": [
+              0.15511678915029223,
+              0.08069173041184584
+            ],
+            "path_m": 3.2705321311950684,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00009.npz",
+            "frames": 430,
+            "fell": true,
+            "finished": false,
+            "endpoint_xy_m": 0.15348716551904343,
+            "ate_xy_m": 0.06462888890633584,
+            "velocity_rmse": [
+              0.1546065764376161,
+              0.1259450126292874
+            ],
+            "path_m": 0.806874692440033,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00010.npz",
+            "frames": 1309,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.10689609806742073,
+            "ate_xy_m": 0.07582913274968903,
+            "velocity_rmse": [
+              0.009547112812282437,
+              0.009556439177606285
+            ],
+            "path_m": 2.3294692039489746,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00011.npz",
+            "frames": 773,
+            "fell": true,
+            "finished": false,
+            "endpoint_xy_m": 1.3219146189703148,
+            "ate_xy_m": 0.6555644436453757,
+            "velocity_rmse": [
+              0.16445118035918385,
+              0.2077222100143588
+            ],
+            "path_m": 3.314629316329956,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          }
+        ]
+      },
+      "released": {
+        "overall": {
+          "episodes": 12,
+          "valid": 12,
+          "fell": 7,
+          "ate_xy_m": {
+            "mean": 0.2765001049074294,
+            "median": 0.14458195990891626,
+            "p95": 0.7888489790381811
+          },
+          "endpoint_xy_m": {
+            "mean": 0.7066932981801678,
+            "median": 0.5220222825937058,
+            "p95": 1.674590787169817
+          },
+          "velocity_rmse_episode_mean": [
+            0.1521698654189423,
+            0.10313837660501274
+          ],
+          "rpe": {
+            "5": {
+              "segments": 48,
+              "position_mean_m": 0.8562940872547588
+            },
+            "10": {
+              "segments": 19,
+              "position_mean_m": 0.43151531233514884
+            },
+            "20": {
+              "segments": 0,
+              "position_mean_m": null
+            }
+          }
+        },
+        "complete": {
+          "episodes": 5,
+          "valid": 5,
+          "fell": 0,
+          "ate_xy_m": {
+            "mean": 0.14517220227184502,
+            "median": 0.07907646440093277,
+            "p95": 0.38103177986446324
+          },
+          "endpoint_xy_m": {
+            "mean": 0.15200605981665594,
+            "median": 0.11714580720674639,
+            "p95": 0.323926243380666
+          },
+          "velocity_rmse_episode_mean": [
+            0.04640225069287015,
+            0.03292398623054924
+          ],
+          "rpe": {
+            "5": {
+              "segments": 36,
+              "position_mean_m": 0.6098593443231268
+            },
+            "10": {
+              "segments": 19,
+              "position_mean_m": 0.43151531233514884
+            },
+            "20": {
+              "segments": 0,
+              "position_mean_m": null
+            }
+          }
+        },
+        "episodes": [
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00000.npz",
+            "frames": 1323,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.08184571025342018,
+            "ate_xy_m": 0.050005858363887504,
+            "velocity_rmse": [
+              0.009371205490082567,
+              0.016120880165560868
+            ],
+            "path_m": 2.8206911087036133,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.08103086914108497,
+            "epistemic_speed_mean": 0.011332802474498749,
+            "velocity_rmse_norm": 0.01864677638761532
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00001.npz",
+            "frames": 1642,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.37379360974866654,
+            "ate_xy_m": 0.45080438836492465,
+            "velocity_rmse": [
+              0.1795134356833966,
+              0.10844151244471821
+            ],
+            "path_m": 15.47668170928955,
+            "rpe": {
+              "5": {
+                "segments": 28,
+                "position_mean_m": 0.7585744933487454,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 19,
+                "position_mean_m": 0.43151531233514884,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.3978394780243004,
+            "epistemic_speed_mean": 0.04508976265788078,
+            "velocity_rmse_norm": 0.20972514206016202
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00002.npz",
+            "frames": 891,
+            "fell": true,
+            "finished": false,
+            "endpoint_xy_m": 0.5575312195361102,
+            "ate_xy_m": 0.041123872949721134,
+            "velocity_rmse": [
+              0.0987054847730176,
+              0.07368278421607152
+            ],
+            "path_m": 3.822683095932007,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.13204168894936275,
+            "epistemic_speed_mean": 0.022614652290940285,
+            "velocity_rmse_norm": 0.12317436995620708
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00003.npz",
+            "frames": 1106,
+            "fell": true,
+            "finished": false,
+            "endpoint_xy_m": 1.9169013395522294,
+            "ate_xy_m": 0.9481951417207176,
+            "velocity_rmse": [
+              0.28939965353681113,
+              0.2192296143137384
+            ],
+            "path_m": 6.236200332641602,
+            "rpe": {
+              "5": {
+                "segments": 9,
+                "position_mean_m": 1.8912423506283436,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.43773452991935935,
+            "epistemic_speed_mean": 0.07162052392959595,
+            "velocity_rmse_norm": 0.3630616796900727
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00004.npz",
+            "frames": 717,
+            "fell": true,
+            "finished": false,
+            "endpoint_xy_m": 0.9268536014647306,
+            "ate_xy_m": 0.22653412311330157,
+            "velocity_rmse": [
+              0.16894495642351773,
+              0.16166343520019802
+            ],
+            "path_m": 5.205252647399902,
+            "rpe": {
+              "5": {
+                "segments": 3,
+                "position_mean_m": 0.7086662123135877,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.24582592038746695,
+            "epistemic_speed_mean": 0.04940967261791229,
+            "velocity_rmse_norm": 0.23383212906201095
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00005.npz",
+            "frames": 1883,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.11714580720674639,
+            "ate_xy_m": 0.10194134586261783,
+            "velocity_rmse": [
+              0.019268265934182485,
+              0.01775757629714204
+            ],
+            "path_m": 8.113617897033691,
+            "rpe": {
+              "5": {
+                "segments": 8,
+                "position_mean_m": 0.08935632273346153,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.1305972458376519,
+            "epistemic_speed_mean": 0.010325147770345211,
+            "velocity_rmse_norm": 0.026203007233125037
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00006.npz",
+            "frames": 139,
+            "fell": true,
+            "finished": false,
+            "endpoint_xy_m": 1.4763366988569346,
+            "ate_xy_m": 0.4716479322287085,
+            "velocity_rmse": [
+              0.5628024908825184,
+              0.20410580132190678
+            ],
+            "path_m": 0.5937490463256836,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.14845225921914515,
+            "epistemic_speed_mean": 0.09721893817186356,
+            "velocity_rmse_norm": 0.5986700442454298
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00007.npz",
+            "frames": 1276,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.06278839396578259,
+            "ate_xy_m": 0.04403295436686239,
+            "velocity_rmse": [
+              0.014311233544406658,
+              0.012743523067718823
+            ],
+            "path_m": 3.5827622413635254,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.07715451703126083,
+            "epistemic_speed_mean": 0.00945205707103014,
+            "velocity_rmse_norm": 0.019162692549327006
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00008.npz",
+            "frames": 1503,
+            "fell": true,
+            "finished": false,
+            "endpoint_xy_m": 1.3495917788506406,
+            "ate_xy_m": 0.18722257395521466,
+            "velocity_rmse": [
+              0.15511678915029223,
+              0.08069173041184584
+            ],
+            "path_m": 3.2705321311950684,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.25753841452124054,
+            "epistemic_speed_mean": 0.025637829676270485,
+            "velocity_rmse_norm": 0.1748495743007521
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00009.npz",
+            "frames": 430,
+            "fell": true,
+            "finished": false,
+            "endpoint_xy_m": 0.4865133456513014,
+            "ate_xy_m": 0.05894175762797565,
+            "velocity_rmse": [
+              0.1546065764376161,
+              0.1259450126292874
+            ],
+            "path_m": 0.806874692440033,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.14491066215630138,
+            "epistemic_speed_mean": 0.03624672070145607,
+            "velocity_rmse_norm": 0.19941248627894842
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00010.npz",
+            "frames": 1309,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.12445677790866393,
+            "ate_xy_m": 0.07907646440093277,
+            "velocity_rmse": [
+              0.009547112812282437,
+              0.009556439177606285
+            ],
+            "path_m": 2.3294692039489746,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.0981533986529831,
+            "epistemic_speed_mean": 0.010746197775006294,
+            "velocity_rmse_norm": 0.01350825276657704
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/test_ood/ep_00011.npz",
+            "frames": 773,
+            "fell": true,
+            "finished": false,
+            "endpoint_xy_m": 1.0065612951667873,
+            "ate_xy_m": 0.658474845934288,
+            "velocity_rmse": [
+              0.16445118035918385,
+              0.2077222100143588
+            ],
+            "path_m": 3.314629316329956,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.2981974784881667,
+            "epistemic_speed_mean": 0.07057350128889084,
+            "velocity_rmse_norm": 0.26493906328583977
+          }
+        ]
+      },
+      "uncertainty": {
+        "frames": 12992,
+        "velocity_nll": 1.0278597455109835,
+        "coverage_1sigma": 0.5949815270935961,
+        "coverage_2sigma": 0.8061884236453202,
+        "ence": 1.7190105240148839,
+        "spearman_sigma_abs_error": 0.6147969651489168,
+        "pose_nees_mean": 10.556865201980548,
+        "pose_coverage_2sigma": 0.7401574803149606,
+        "pose_marks": {
+          "5": {
+            "samples": 4,
+            "coverage_2sigma": 0.25,
+            "nees_mean": 22.627294825743192
+          },
+          "10": {
+            "samples": 1,
+            "coverage_2sigma": 0.0,
+            "nees_mean": 9.338431315774054
+          },
+          "20": {
+            "samples": 0,
+            "coverage_2sigma": null,
+            "nees_mean": null
+          },
+          "endpoint": {
+            "samples": 12,
+            "coverage_2sigma": 0.4166666666666667,
+            "nees_mean": 30.13875812367165
+          }
+        },
+        "quality_fraction": {
+          "warn_or_alarm": 0.3034944581280788,
+          "alarm": 0.23329741379310345
+        }
+      },
+      "uncertainty_complete": {
+        "frames": 7433,
+        "velocity_nll": -1.1983500629169126,
+        "coverage_1sigma": 0.625184985873806,
+        "coverage_2sigma": 0.8571236378312929,
+        "ence": 0.8293539725340897,
+        "spearman_sigma_abs_error": 0.4228578928507857,
+        "pose_nees_mean": 4.1473825344417,
+        "pose_coverage_2sigma": 0.8287671232876712,
+        "pose_marks": {
+          "5": {
+            "samples": 2,
+            "coverage_2sigma": 0.5,
+            "nees_mean": 8.365420672513327
+          },
+          "10": {
+            "samples": 1,
+            "coverage_2sigma": 0.0,
+            "nees_mean": 9.338431315774054
+          },
+          "20": {
+            "samples": 0,
+            "coverage_2sigma": null,
+            "nees_mean": null
+          },
+          "endpoint": {
+            "samples": 5,
+            "coverage_2sigma": 1.0,
+            "nees_mean": 2.045975221154804
+          }
+        },
+        "quality_fraction": {
+          "warn_or_alarm": 0.15902058388268533,
+          "alarm": 0.12646307009282928
+        }
+      }
+    },
+    "odometry": {
+      "no_lag_compensation": {
+        "overall": {
+          "episodes": 10,
+          "valid": 10,
+          "fell": 0,
+          "ate_xy_m": {
+            "mean": 0.04961265397251148,
+            "median": 0.06119594272016471,
+            "p95": 0.06970802849691514
+          },
+          "endpoint_xy_m": {
+            "mean": 0.06114907558365501,
+            "median": 0.06605150831484574,
+            "p95": 0.11265391079890133
+          },
+          "velocity_rmse_episode_mean": [
+            0.003047472700582686,
+            0.0036753729348884038
+          ],
+          "rpe": {
+            "5": {
+              "segments": 545,
+              "position_mean_m": 0.047807465983659134
+            },
+            "10": {
+              "segments": 378,
+              "position_mean_m": 0.06921653887974924
+            },
+            "20": {
+              "segments": 139,
+              "position_mean_m": 0.0791204421606313
+            }
+          }
+        },
+        "complete": {
+          "episodes": 10,
+          "valid": 10,
+          "fell": 0,
+          "ate_xy_m": {
+            "mean": 0.04961265397251148,
+            "median": 0.06119594272016471,
+            "p95": 0.06970802849691514
+          },
+          "endpoint_xy_m": {
+            "mean": 0.06114907558365501,
+            "median": 0.06605150831484574,
+            "p95": 0.11265391079890133
+          },
+          "velocity_rmse_episode_mean": [
+            0.003047472700582686,
+            0.0036753729348884038
+          ],
+          "rpe": {
+            "5": {
+              "segments": 545,
+              "position_mean_m": 0.047807465983659134
+            },
+            "10": {
+              "segments": 378,
+              "position_mean_m": 0.06921653887974924
+            },
+            "20": {
+              "segments": 139,
+              "position_mean_m": 0.0791204421606313
+            }
+          }
+        },
+        "episodes": [
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00000.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.08063318706907027,
+            "ate_xy_m": 0.06190997493311355,
+            "velocity_rmse": [
+              0.002904360012614255,
+              0.003696395016437902
+            ],
+            "path_m": 35.44375228881836,
+            "rpe": {
+              "5": {
+                "segments": 77,
+                "position_mean_m": 0.03300270281225759,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 64,
+                "position_mean_m": 0.059041456814867305,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 40,
+                "position_mean_m": 0.10727369629820487,
+                "yaw_mean_deg": 0.0
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00001.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.11624232037503031,
+            "ate_xy_m": 0.060481910507215866,
+            "velocity_rmse": [
+              0.0033849562260541317,
+              0.004224871324607757
+            ],
+            "path_m": 19.197538375854492,
+            "rpe": {
+              "5": {
+                "segments": 66,
+                "position_mean_m": 0.05322145473792177,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 43,
+                "position_mean_m": 0.09571493230794186,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00002.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.09205646082734778,
+            "ate_xy_m": 0.06242129389217768,
+            "velocity_rmse": [
+              0.0024141553984696747,
+              0.004307776632769
+            ],
+            "path_m": 12.28035831451416,
+            "rpe": {
+              "5": {
+                "segments": 53,
+                "position_mean_m": 0.08214749657154533,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 18,
+                "position_mean_m": 0.10772202896558465,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00003.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.04678840088113678,
+            "ate_xy_m": 0.0535356429121572,
+            "velocity_rmse": [
+              0.003585171914892075,
+              0.004055560995656936
+            ],
+            "path_m": 13.99431037902832,
+            "rpe": {
+              "5": {
+                "segments": 58,
+                "position_mean_m": 0.04660574050045939,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 26,
+                "position_mean_m": 0.051827755764803224,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00004.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.0548558407655846,
+            "ate_xy_m": 0.062100458959843834,
+            "velocity_rmse": [
+              0.0036237309865273346,
+              0.003926053844303724
+            ],
+            "path_m": 25.9547061920166,
+            "rpe": {
+              "5": {
+                "segments": 72,
+                "position_mean_m": 0.007239714367375135,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 55,
+                "position_mean_m": 0.011785794902023809,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 22,
+                "position_mean_m": 0.017831178336778622,
+                "yaw_mean_deg": 0.0
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00005.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.0772471758641069,
+            "ate_xy_m": 0.07161441842104731,
+            "velocity_rmse": [
+              0.005217773711510929,
+              0.004790246246709387
+            ],
+            "path_m": 27.14995002746582,
+            "rpe": {
+              "5": {
+                "segments": 73,
+                "position_mean_m": 0.10728329812246397,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 57,
+                "position_mean_m": 0.13805320175084465,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 25,
+                "position_mean_m": 0.04579542325150785,
+                "yaw_mean_deg": 0.0
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00006.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.00953477513403168,
+            "ate_xy_m": 0.01131592534062888,
+            "velocity_rmse": [
+              0.002438871490733479,
+              0.0036235608379767033
+            ],
+            "path_m": 3.8826520442962646,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00007.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.008434016702184903,
+            "ate_xy_m": 0.005618073629634139,
+            "velocity_rmse": [
+              0.00023667258466879913,
+              0.00014191753211209847
+            ],
+            "path_m": 0.01777670346200466,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00008.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.10826807687252149,
+            "ate_xy_m": 0.06737799636742027,
+            "velocity_rmse": [
+              0.0031602396971305035,
+              0.003918525262399818
+            ],
+            "path_m": 44.595211029052734,
+            "rpe": {
+              "5": {
+                "segments": 79,
+                "position_mean_m": 0.02759981041947292,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 69,
+                "position_mean_m": 0.0526566381273826,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 50,
+                "position_mean_m": 0.10216931328906503,
+                "yaw_mean_deg": 0.0
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00009.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.017430501345535386,
+            "ate_xy_m": 0.03975084476187609,
+            "velocity_rmse": [
+              0.003508794983225674,
+              0.004068821655910715
+            ],
+            "path_m": 20.186647415161133,
+            "rpe": {
+              "5": {
+                "segments": 67,
+                "position_mean_m": 0.03598461707462343,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 46,
+                "position_mean_m": 0.0615734554279988,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 2,
+                "position_mean_m": 0.030578219624739146,
+                "yaw_mean_deg": 0.0
+              }
+            }
+          }
+        ]
+      },
+      "released": {
+        "overall": {
+          "episodes": 10,
+          "valid": 10,
+          "fell": 0,
+          "ate_xy_m": {
+            "mean": 0.04217518922514504,
+            "median": 0.034073436481225725,
+            "p95": 0.10301701479042513
+          },
+          "endpoint_xy_m": {
+            "mean": 0.05611130290243064,
+            "median": 0.022932548700829898,
+            "p95": 0.1697620614332783
+          },
+          "velocity_rmse_episode_mean": [
+            0.003047472700582686,
+            0.0036753729348884038
+          ],
+          "rpe": {
+            "5": {
+              "segments": 545,
+              "position_mean_m": 0.029405819271371404
+            },
+            "10": {
+              "segments": 378,
+              "position_mean_m": 0.0392172918172835
+            },
+            "20": {
+              "segments": 139,
+              "position_mean_m": 0.057137747889058885
+            }
+          }
+        },
+        "complete": {
+          "episodes": 10,
+          "valid": 10,
+          "fell": 0,
+          "ate_xy_m": {
+            "mean": 0.04217518922514504,
+            "median": 0.034073436481225725,
+            "p95": 0.10301701479042513
+          },
+          "endpoint_xy_m": {
+            "mean": 0.05611130290243064,
+            "median": 0.022932548700829898,
+            "p95": 0.1697620614332783
+          },
+          "velocity_rmse_episode_mean": [
+            0.003047472700582686,
+            0.0036753729348884038
+          ],
+          "rpe": {
+            "5": {
+              "segments": 545,
+              "position_mean_m": 0.029405819271371404
+            },
+            "10": {
+              "segments": 378,
+              "position_mean_m": 0.0392172918172835
+            },
+            "20": {
+              "segments": 139,
+              "position_mean_m": 0.057137747889058885
+            }
+          }
+        },
+        "episodes": [
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00000.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.09214708432127873,
+            "ate_xy_m": 0.048734717855641,
+            "velocity_rmse": [
+              0.002904360012614255,
+              0.003696395016437902
+            ],
+            "path_m": 35.44375228881836,
+            "rpe": {
+              "5": {
+                "segments": 77,
+                "position_mean_m": 0.015254994536140423,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 64,
+                "position_mean_m": 0.02680716330065119,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 40,
+                "position_mean_m": 0.04855990379254871,
+                "yaw_mean_deg": 0.0
+              }
+            },
+            "endpoint_sigma_xy_m": 0.17625910696132732,
+            "epistemic_speed_mean": 0.002524755895137787,
+            "velocity_rmse_norm": 0.00470091939948133
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00001.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.12891642407086912,
+            "ate_xy_m": 0.07066715934187337,
+            "velocity_rmse": [
+              0.0033849562260541317,
+              0.004224871324607757
+            ],
+            "path_m": 19.197538375854492,
+            "rpe": {
+              "5": {
+                "segments": 66,
+                "position_mean_m": 0.040488684689075766,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 43,
+                "position_mean_m": 0.07682630984407895,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.1518411878867846,
+            "epistemic_speed_mean": 0.003197093727067113,
+            "velocity_rmse_norm": 0.005413637073335783
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00002.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.055230125335823145,
+            "ate_xy_m": 0.0498918604677313,
+            "velocity_rmse": [
+              0.0024141553984696747,
+              0.004307776632769
+            ],
+            "path_m": 12.28035831451416,
+            "rpe": {
+              "5": {
+                "segments": 53,
+                "position_mean_m": 0.05285322455061195,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 18,
+                "position_mean_m": 0.07362377121105045,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.07614436827597855,
+            "epistemic_speed_mean": 0.0024280203506350517,
+            "velocity_rmse_norm": 0.0049381257381511745
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00003.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.01950792500081767,
+            "ate_xy_m": 0.06783552545039788,
+            "velocity_rmse": [
+              0.003585171914892075,
+              0.004055560995656936
+            ],
+            "path_m": 13.99431037902832,
+            "rpe": {
+              "5": {
+                "segments": 58,
+                "position_mean_m": 0.08192772113340242,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 26,
+                "position_mean_m": 0.07982571039039922,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.04334463870133297,
+            "epistemic_speed_mean": 0.0025645054411143064,
+            "velocity_rmse_norm": 0.005413042827174516
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00004.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.012525133958776502,
+            "ate_xy_m": 0.009324484589717347,
+            "velocity_rmse": [
+              0.0036237309865273346,
+              0.003926053844303724
+            ],
+            "path_m": 25.9547061920166,
+            "rpe": {
+              "5": {
+                "segments": 72,
+                "position_mean_m": 0.0035962587925272246,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 55,
+                "position_mean_m": 0.004559301421228261,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 22,
+                "position_mean_m": 0.00446471837172992,
+                "yaw_mean_deg": 0.0
+              }
+            },
+            "endpoint_sigma_xy_m": 0.045565512821482614,
+            "epistemic_speed_mean": 0.0032443576492369175,
+            "velocity_rmse_norm": 0.005342782519538912
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00005.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.009021605799503686,
+            "ate_xy_m": 0.019412155106810457,
+            "velocity_rmse": [
+              0.005217773711510929,
+              0.004790246246709387
+            ],
+            "path_m": 27.14995002746582,
+            "rpe": {
+              "5": {
+                "segments": 73,
+                "position_mean_m": 0.020058239214854705,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 57,
+                "position_mean_m": 0.025463500999369667,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 25,
+                "position_mean_m": 0.008943475876167424,
+                "yaw_mean_deg": 0.0
+              }
+            },
+            "endpoint_sigma_xy_m": 0.04713785046363833,
+            "epistemic_speed_mean": 0.004218424204736948,
+            "velocity_rmse_norm": 0.0070831928964731755
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00006.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.003959737282897792,
+            "ate_xy_m": 0.005780412142476636,
+            "velocity_rmse": [
+              0.002438871490733479,
+              0.0036235608379767033
+            ],
+            "path_m": 3.8826520442962646,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.042345289653659336,
+            "epistemic_speed_mean": 0.002695356961339712,
+            "velocity_rmse_norm": 0.0043678698807120215
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00007.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.010266601578248123,
+            "ate_xy_m": 0.007258626113090503,
+            "velocity_rmse": [
+              0.00023667258466879913,
+              0.00014191753211209847
+            ],
+            "path_m": 0.01777670346200466,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.05375123231283378,
+            "epistemic_speed_mean": 0.0013817062135785818,
+            "velocity_rmse_norm": 0.0002759610448135715
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00008.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.20318121927524957,
+            "ate_xy_m": 0.12948507833924033,
+            "velocity_rmse": [
+              0.0031602396971305035,
+              0.003918525262399818
+            ],
+            "path_m": 44.595211029052734,
+            "rpe": {
+              "5": {
+                "segments": 79,
+                "position_mean_m": 0.02758202421144456,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 69,
+                "position_mean_m": 0.056150499406977514,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 50,
+                "position_mean_m": 0.11242265515949383,
+                "yaw_mean_deg": 0.0
+              }
+            },
+            "endpoint_sigma_xy_m": 0.21941433533532187,
+            "epistemic_speed_mean": 0.0035041458904743195,
+            "velocity_rmse_norm": 0.005034079377143874
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/odometry/ep_00009.npz",
+            "frames": 4425,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.026357172400842125,
+            "ate_xy_m": 0.013361872844471656,
+            "velocity_rmse": [
+              0.003508794983225674,
+              0.004068821655910715
+            ],
+            "path_m": 20.186647415161133,
+            "rpe": {
+              "5": {
+                "segments": 67,
+                "position_mean_m": 0.010807358190527697,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 46,
+                "position_mean_m": 0.017993143178994125,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 2,
+                "position_mean_m": 0.028403672910150796,
+                "yaw_mean_deg": 0.0
+              }
+            },
+            "endpoint_sigma_xy_m": 0.04771140142751307,
+            "epistemic_speed_mean": 0.0029064936097711325,
+            "velocity_rmse_norm": 0.005372797400043823
+          }
+        ]
+      },
+      "uncertainty": {
+        "frames": 44250,
+        "velocity_nll": -4.050267312783544,
+        "coverage_1sigma": 0.9446101694915254,
+        "coverage_2sigma": 0.999864406779661,
+        "ence": 0.5137600256994327,
+        "spearman_sigma_abs_error": 0.1915901576629231,
+        "pose_nees_mean": 0.7777134761615162,
+        "pose_coverage_2sigma": 1.0,
+        "pose_marks": {
+          "5": {
+            "samples": 8,
+            "coverage_2sigma": 1.0,
+            "nees_mean": 1.0102404425059857
+          },
+          "10": {
+            "samples": 8,
+            "coverage_2sigma": 1.0,
+            "nees_mean": 0.9686485190620796
+          },
+          "20": {
+            "samples": 5,
+            "coverage_2sigma": 1.0,
+            "nees_mean": 0.5281723152386595
+          },
+          "endpoint": {
+            "samples": 10,
+            "coverage_2sigma": 1.0,
+            "nees_mean": 0.6048029969482535
+          }
+        },
+        "quality_fraction": {
+          "warn_or_alarm": 0.0,
+          "alarm": 0.0
+        }
+      },
+      "uncertainty_complete": {
+        "frames": 44250,
+        "velocity_nll": -4.050267312783544,
+        "coverage_1sigma": 0.9446101694915254,
+        "coverage_2sigma": 0.999864406779661,
+        "ence": 0.5137600256994327,
+        "spearman_sigma_abs_error": 0.1915901576629231,
+        "pose_nees_mean": 0.7777134761615162,
+        "pose_coverage_2sigma": 1.0,
+        "pose_marks": {
+          "5": {
+            "samples": 8,
+            "coverage_2sigma": 1.0,
+            "nees_mean": 1.0102404425059857
+          },
+          "10": {
+            "samples": 8,
+            "coverage_2sigma": 1.0,
+            "nees_mean": 0.9686485190620796
+          },
+          "20": {
+            "samples": 5,
+            "coverage_2sigma": 1.0,
+            "nees_mean": 0.5281723152386595
+          },
+          "endpoint": {
+            "samples": 10,
+            "coverage_2sigma": 1.0,
+            "nees_mean": 0.6048029969482535
+          }
+        },
+        "quality_fraction": {
+          "warn_or_alarm": 0.0,
+          "alarm": 0.0
+        }
+      }
+    },
+    "stop_test": {
+      "no_lag_compensation": {
+        "overall": {
+          "episodes": 12,
+          "valid": 12,
+          "fell": 0,
+          "ate_xy_m": {
+            "mean": 0.09403317819192823,
+            "median": 0.0740953325082851,
+            "p95": 0.19844559490225971
+          },
+          "endpoint_xy_m": {
+            "mean": 0.0797430289422556,
+            "median": 0.056188338771562846,
+            "p95": 0.19317013477575318
+          },
+          "velocity_rmse_episode_mean": [
+            0.0076838525470649885,
+            0.007700500048875738
+          ],
+          "rpe": {
+            "5": {
+              "segments": 51,
+              "position_mean_m": 0.2183706456900634
+            },
+            "10": {
+              "segments": 12,
+              "position_mean_m": 0.3378300439065631
+            },
+            "20": {
+              "segments": 0,
+              "position_mean_m": null
+            }
+          }
+        },
+        "complete": {
+          "episodes": 12,
+          "valid": 12,
+          "fell": 0,
+          "ate_xy_m": {
+            "mean": 0.09403317819192823,
+            "median": 0.0740953325082851,
+            "p95": 0.19844559490225971
+          },
+          "endpoint_xy_m": {
+            "mean": 0.0797430289422556,
+            "median": 0.056188338771562846,
+            "p95": 0.19317013477575318
+          },
+          "velocity_rmse_episode_mean": [
+            0.0076838525470649885,
+            0.007700500048875738
+          ],
+          "rpe": {
+            "5": {
+              "segments": 51,
+              "position_mean_m": 0.2183706456900634
+            },
+            "10": {
+              "segments": 12,
+              "position_mean_m": 0.3378300439065631
+            },
+            "20": {
+              "segments": 0,
+              "position_mean_m": null
+            }
+          }
+        },
+        "episodes": [
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00000.npz",
+            "frames": 1494,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.062079648656965414,
+            "ate_xy_m": 0.11591949270606695,
+            "velocity_rmse": [
+              0.006860998388275725,
+              0.006271199705364106
+            ],
+            "path_m": 8.38859748840332,
+            "rpe": {
+              "5": {
+                "segments": 9,
+                "position_mean_m": 0.19640830236644388,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00001.npz",
+            "frames": 1359,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.008038086674931916,
+            "ate_xy_m": 0.03496016228171473,
+            "velocity_rmse": [
+              0.0033514494789011065,
+              0.003262774745227213
+            ],
+            "path_m": 1.865554690361023,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00002.npz",
+            "frames": 1621,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.03806021183067073,
+            "ate_xy_m": 0.039032523130312934,
+            "velocity_rmse": [
+              0.002205902717395622,
+              0.004625472551508218
+            ],
+            "path_m": 1.3972495794296265,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00003.npz",
+            "frames": 1491,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.12028852087632111,
+            "ate_xy_m": 0.09788209167525962,
+            "velocity_rmse": [
+              0.010831875910314401,
+              0.00951840574630146
+            ],
+            "path_m": 4.611580848693848,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00004.npz",
+            "frames": 1570,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.09353362753555301,
+            "ate_xy_m": 0.1799266105865005,
+            "velocity_rmse": [
+              0.010445556511296215,
+              0.008445416662495356
+            ],
+            "path_m": 15.134681701660156,
+            "rpe": {
+              "5": {
+                "segments": 20,
+                "position_mean_m": 0.2263300153262569,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 6,
+                "position_mean_m": 0.3325502145115726,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00005.npz",
+            "frames": 1228,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.05029702888616027,
+            "ate_xy_m": 0.03255613328374648,
+            "velocity_rmse": [
+              0.007792060516511274,
+              0.007157889696592359
+            ],
+            "path_m": 2.1268417835235596,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00006.npz",
+            "frames": 1680,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.024875243938881086,
+            "ate_xy_m": 0.04866817362941531,
+            "velocity_rmse": [
+              0.007621589452490501,
+              0.008970476444733201
+            ],
+            "path_m": 2.2814152240753174,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00007.npz",
+            "frames": 1188,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.11984870478771081,
+            "ate_xy_m": 0.2068239628114868,
+            "velocity_rmse": [
+              0.015796959252395788,
+              0.018955319357640048
+            ],
+            "path_m": 15.480768203735352,
+            "rpe": {
+              "5": {
+                "segments": 17,
+                "position_mean_m": 0.22755437563491926,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 6,
+                "position_mean_m": 0.3431098733015537,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00008.npz",
+            "frames": 1721,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.01986701372127031,
+            "ate_xy_m": 0.032847756569173166,
+            "velocity_rmse": [
+              0.0032078628226012654,
+              0.004324986916764241
+            ],
+            "path_m": 2.4667844772338867,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00009.npz",
+            "frames": 1839,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.09710356884227926,
+            "ate_xy_m": 0.07073832027803773,
+            "velocity_rmse": [
+              0.00957735505615753,
+              0.004411882513622176
+            ],
+            "path_m": 2.7635202407836914,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00010.npz",
+            "frames": 1763,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.2822476628750593,
+            "ate_xy_m": 0.19159056661289214,
+            "velocity_rmse": [
+              0.009833220546356672,
+              0.01318354960509426
+            ],
+            "path_m": 8.03680419921875,
+            "rpe": {
+              "5": {
+                "segments": 5,
+                "position_mean_m": 0.19484070331529488,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00011.npz",
+            "frames": 1402,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.04067702868126403,
+            "ate_xy_m": 0.07745234473853248,
+            "velocity_rmse": [
+              0.004681399912083743,
+              0.0032786266411662223
+            ],
+            "path_m": 3.588982343673706,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            }
+          }
+        ]
+      },
+      "released": {
+        "overall": {
+          "episodes": 12,
+          "valid": 12,
+          "fell": 0,
+          "ate_xy_m": {
+            "mean": 0.05807907279581651,
+            "median": 0.03814285428457413,
+            "p95": 0.13544368905121415
+          },
+          "endpoint_xy_m": {
+            "mean": 0.07974762052507604,
+            "median": 0.060422574559560516,
+            "p95": 0.18718069785448443
+          },
+          "velocity_rmse_episode_mean": [
+            0.0076838525470649885,
+            0.007700500048875738
+          ],
+          "rpe": {
+            "5": {
+              "segments": 51,
+              "position_mean_m": 0.046711551547296656
+            },
+            "10": {
+              "segments": 12,
+              "position_mean_m": 0.09232227897977224
+            },
+            "20": {
+              "segments": 0,
+              "position_mean_m": null
+            }
+          }
+        },
+        "complete": {
+          "episodes": 12,
+          "valid": 12,
+          "fell": 0,
+          "ate_xy_m": {
+            "mean": 0.05807907279581651,
+            "median": 0.03814285428457413,
+            "p95": 0.13544368905121415
+          },
+          "endpoint_xy_m": {
+            "mean": 0.07974762052507604,
+            "median": 0.060422574559560516,
+            "p95": 0.18718069785448443
+          },
+          "velocity_rmse_episode_mean": [
+            0.0076838525470649885,
+            0.007700500048875738
+          ],
+          "rpe": {
+            "5": {
+              "segments": 51,
+              "position_mean_m": 0.046711551547296656
+            },
+            "10": {
+              "segments": 12,
+              "position_mean_m": 0.09232227897977224
+            },
+            "20": {
+              "segments": 0,
+              "position_mean_m": null
+            }
+          }
+        },
+        "episodes": [
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00000.npz",
+            "frames": 1494,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.0633335601367266,
+            "ate_xy_m": 0.04043200313702527,
+            "velocity_rmse": [
+              0.006860998388275725,
+              0.006271199705364106
+            ],
+            "path_m": 8.38859748840332,
+            "rpe": {
+              "5": {
+                "segments": 9,
+                "position_mean_m": 0.03526534829684342,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.05859323978257188,
+            "epistemic_speed_mean": 0.005133806262165308,
+            "velocity_rmse_norm": 0.009295226981009184
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00001.npz",
+            "frames": 1359,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.007860838124338061,
+            "ate_xy_m": 0.011447324141822509,
+            "velocity_rmse": [
+              0.0033514494789011065,
+              0.003262774745227213
+            ],
+            "path_m": 1.865554690361023,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.03586171192226285,
+            "epistemic_speed_mean": 0.002570410957559943,
+            "velocity_rmse_norm": 0.0046773830982418975
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00002.npz",
+            "frames": 1621,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.03786794392029677,
+            "ate_xy_m": 0.03395100903660833,
+            "velocity_rmse": [
+              0.002205902717395622,
+              0.004625472551508218
+            ],
+            "path_m": 1.3972495794296265,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.04357596226207633,
+            "epistemic_speed_mean": 0.002612929092720151,
+            "velocity_rmse_norm": 0.005124549065368509
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00003.npz",
+            "frames": 1491,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.11931029338165737,
+            "ate_xy_m": 0.08396678335530941,
+            "velocity_rmse": [
+              0.010831875910314401,
+              0.00951840574630146
+            ],
+            "path_m": 4.611580848693848,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.07898178244305457,
+            "epistemic_speed_mean": 0.007705405820161104,
+            "velocity_rmse_norm": 0.014419763648814617
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00004.npz",
+            "frames": 1570,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.09168134780752664,
+            "ate_xy_m": 0.07138748983158903,
+            "velocity_rmse": [
+              0.010445556511296215,
+              0.008445416662495356
+            ],
+            "path_m": 15.134681701660156,
+            "rpe": {
+              "5": {
+                "segments": 20,
+                "position_mean_m": 0.03899113810864953,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 6,
+                "position_mean_m": 0.08177504362660969,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.06571592180137127,
+            "epistemic_speed_mean": 0.00785566121339798,
+            "velocity_rmse_norm": 0.013432598908395836
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00005.npz",
+            "frames": 1228,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.05751158898239444,
+            "ate_xy_m": 0.033996486159491426,
+            "velocity_rmse": [
+              0.007792060516511274,
+              0.007157889696592359
+            ],
+            "path_m": 2.1268417835235596,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.06827770007113627,
+            "epistemic_speed_mean": 0.005506844725459814,
+            "velocity_rmse_norm": 0.010580717934127026
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00006.npz",
+            "frames": 1680,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.023574912674630983,
+            "ate_xy_m": 0.024153970433030976,
+            "velocity_rmse": [
+              0.007621589452490501,
+              0.008970476444733201
+            ],
+            "path_m": 2.2814152240753174,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.053667345991381295,
+            "epistemic_speed_mean": 0.003891865024343133,
+            "velocity_rmse_norm": 0.011771069340880973
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00007.npz",
+            "frames": 1188,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.120439744264268,
+            "ate_xy_m": 0.10119025183709772,
+            "velocity_rmse": [
+              0.015796959252395788,
+              0.018955319357640048
+            ],
+            "path_m": 15.480768203735352,
+            "rpe": {
+              "5": {
+                "segments": 17,
+                "position_mean_m": 0.04056919719972589,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 6,
+                "position_mean_m": 0.1028695143329348,
+                "yaw_mean_deg": 0.0
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.06311640080251735,
+            "epistemic_speed_mean": 0.011140373535454273,
+            "velocity_rmse_norm": 0.024674846576462784
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00008.npz",
+            "frames": 1721,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.02507926057354483,
+            "ate_xy_m": 0.017136653736864318,
+            "velocity_rmse": [
+              0.0032078628226012654,
+              0.004324986916764241
+            ],
+            "path_m": 2.4667844772338867,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.0520353944370468,
+            "epistemic_speed_mean": 0.0023783654905855656,
+            "velocity_rmse_norm": 0.0053847837207086835
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00009.npz",
+            "frames": 1839,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.10164683724381833,
+            "ate_xy_m": 0.06612419524703522,
+            "velocity_rmse": [
+              0.00957735505615753,
+              0.004411882513622176
+            ],
+            "path_m": 2.7635202407836914,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.0669046354333297,
+            "epistemic_speed_mean": 0.00450571533292532,
+            "velocity_rmse_norm": 0.010544687628645608
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00010.npz",
+            "frames": 1763,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.2687529744647492,
+            "ate_xy_m": 0.17730900120180101,
+            "velocity_rmse": [
+              0.009833220546356672,
+              0.01318354960509426
+            ],
+            "path_m": 8.03680419921875,
+            "rpe": {
+              "5": {
+                "segments": 5,
+                "position_mean_m": 0.11908037593444161,
+                "yaw_mean_deg": 0.0
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.10463443835535914,
+            "epistemic_speed_mean": 0.007254134863615036,
+            "velocity_rmse_norm": 0.01644682967940248
+          },
+          {
+            "valid": true,
+            "file": "/root/g1_odometry/data/g1_planar_v2/stop_test/ep_00011.npz",
+            "frames": 1402,
+            "fell": false,
+            "finished": true,
+            "endpoint_xy_m": 0.039912144726961474,
+            "ate_xy_m": 0.035853705432123004,
+            "velocity_rmse": [
+              0.004681399912083743,
+              0.0032786266411662223
+            ],
+            "path_m": 3.588982343673706,
+            "rpe": {
+              "5": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "10": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              },
+              "20": {
+                "segments": 0,
+                "position_mean_m": null,
+                "yaw_mean_deg": null
+              }
+            },
+            "endpoint_sigma_xy_m": 0.038559185773193144,
+            "epistemic_speed_mean": 0.002651213202625513,
+            "velocity_rmse_norm": 0.0057153213198404326
+          }
+        ]
+      },
+      "uncertainty": {
+        "frames": 18356,
+        "velocity_nll": -4.122541475950228,
+        "coverage_1sigma": 0.8218838526912181,
+        "coverage_2sigma": 0.9603671823926782,
+        "ence": 0.3135852388956719,
+        "spearman_sigma_abs_error": 0.757934433077582,
+        "pose_nees_mean": 3.6804111363991066,
+        "pose_coverage_2sigma": 0.8448753462603878,
+        "pose_marks": {
+          "5": {
+            "samples": 4,
+            "coverage_2sigma": 0.5,
+            "nees_mean": 6.774453299448764
+          },
+          "10": {
+            "samples": 2,
+            "coverage_2sigma": 0.5,
+            "nees_mean": 6.222202528344261
+          },
+          "20": {
+            "samples": 0,
+            "coverage_2sigma": null,
+            "nees_mean": null
+          },
+          "endpoint": {
+            "samples": 12,
+            "coverage_2sigma": 0.8333333333333334,
+            "nees_mean": 3.6147818660635505
+          }
+        },
+        "quality_fraction": {
+          "warn_or_alarm": 0.01220309435606886,
+          "alarm": 0.0038679450860753975
+        }
+      },
+      "uncertainty_complete": {
+        "frames": 18356,
+        "velocity_nll": -4.122541475950228,
+        "coverage_1sigma": 0.8218838526912181,
+        "coverage_2sigma": 0.9603671823926782,
+        "ence": 0.3135852388956719,
+        "spearman_sigma_abs_error": 0.757934433077582,
+        "pose_nees_mean": 3.6804111363991066,
+        "pose_coverage_2sigma": 0.8448753462603878,
+        "pose_marks": {
+          "5": {
+            "samples": 4,
+            "coverage_2sigma": 0.5,
+            "nees_mean": 6.774453299448764
+          },
+          "10": {
+            "samples": 2,
+            "coverage_2sigma": 0.5,
+            "nees_mean": 6.222202528344261
+          },
+          "20": {
+            "samples": 0,
+            "coverage_2sigma": null,
+            "nees_mean": null
+          },
+          "endpoint": {
+            "samples": 12,
+            "coverage_2sigma": 0.8333333333333334,
+            "nees_mean": 3.6147818660635505
+          }
+        },
+        "quality_fraction": {
+          "warn_or_alarm": 0.01220309435606886,
+          "alarm": 0.0038679450860753975
+        }
+      }
+    }
+  },
+  "detection": {
+    "auroc_ood_vs_iid": 0.9965277777777778,
+    "auroc_high_error_episodes": 0.9642857142857143,
+    "high_error_threshold_rmse": 0.014485272818492644,
+    "high_error_episodes": 16,
+    "score": "episode mean of calibrated seed-disagreement speed std"
+  },
+  "yaw_drift_sensitivity": {
+    "1.0": {
+      "endpoint_mean_m": 0.14188798825100843,
+      "uncertainty": {
+        "frames": 44250,
+        "velocity_nll": -4.050267312783544,
+        "coverage_1sigma": 0.9446101694915254,
+        "coverage_2sigma": 0.999864406779661,
+        "ence": 0.5137600256994327,
+        "spearman_sigma_abs_error": 0.1915901576629231,
+        "pose_nees_mean": 0.899935161279316,
+        "pose_coverage_2sigma": 1.0,
+        "pose_marks": {
+          "5": {
+            "samples": 8,
+            "coverage_2sigma": 1.0,
+            "nees_mean": 1.152734037199198
+          },
+          "10": {
+            "samples": 8,
+            "coverage_2sigma": 1.0,
+            "nees_mean": 1.048671869686761
+          },
+          "20": {
+            "samples": 5,
+            "coverage_2sigma": 1.0,
+            "nees_mean": 1.0289989777221042
+          },
+          "endpoint": {
+            "samples": 10,
+            "coverage_2sigma": 1.0,
+            "nees_mean": 0.8356205581311202
+          }
+        },
+        "quality_fraction": {
+          "warn_or_alarm": 0.0,
+          "alarm": 0.0
+        }
+      }
+    },
+    "3.0": {
+      "endpoint_mean_m": 0.4029984711055346,
+      "uncertainty": {
+        "frames": 44250,
+        "velocity_nll": -4.050267312783544,
+        "coverage_1sigma": 0.9446101694915254,
+        "coverage_2sigma": 0.999864406779661,
+        "ence": 0.5137600256994327,
+        "spearman_sigma_abs_error": 0.1915901576629231,
+        "pose_nees_mean": 0.8167292800261022,
+        "pose_coverage_2sigma": 1.0,
+        "pose_marks": {
+          "5": {
+            "samples": 8,
+            "coverage_2sigma": 1.0,
+            "nees_mean": 0.9584436635736824
+          },
+          "10": {
+            "samples": 8,
+            "coverage_2sigma": 1.0,
+            "nees_mean": 0.8898509905482769
+          },
+          "20": {
+            "samples": 5,
+            "coverage_2sigma": 1.0,
+            "nees_mean": 1.0692064156541474
+          },
+          "endpoint": {
+            "samples": 10,
+            "coverage_2sigma": 1.0,
+            "nees_mean": 0.8999025751340601
+          }
+        },
+        "quality_fraction": {
+          "warn_or_alarm": 0.0,
+          "alarm": 0.0
+        }
+      }
+    }
+  }
+}

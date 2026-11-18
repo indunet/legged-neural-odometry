@@ -1,0 +1,57 @@
+{
+  "timestamp_utc": "2026-11-18T02:04:21.501600+00:00",
+  "upstream_commit": "b9ecf5feaf471616b2e83a65a82907516e8d6f8f",
+  "container": "g1-odom-humble-check",
+  "image": "ros:humble-ros-base",
+  "image_digest": "sha256:d9f14e84747bea639a65e00cf871d2c68ae55385d2acf6239614de0cadb41dcc",
+  "architecture": "amd64",
+  "ros_distro": "humble",
+  "rust": "1.100.0",
+  "onnxruntime": "1.31.1",
+  "rust_tests_passed": 8,
+  "colcon_packages_passed": [
+    "unitree_hg",
+    "legged_neural_odometry"
+  ],
+  "deb": {
+    "path": "dist/legged-neural-odometry_1.2.0_amd64.deb",
+    "sha256": "62c2636efc9c418c1b94440a934fab5fa30e3f527f46d4a3b8b9e687273026ff",
+    "installed_and_tested": true,
+    "upgraded_from": "1.0.0"
+  },
+  "sources": {
+    "pyproject.toml": "618d82f456645fac89b84b5a9edfea8566bf98e3724c2d61cc1d18db6aa186b1",
+    "ros2/legged_neural_odometry/CMakeLists.txt": "908ca99eb195a0c81f899224c26a280b00c69977ead0b8fc58eeb0cdf31a7cc7",
+    "ros2/legged_neural_odometry/Cargo.lock": "68e410688c5949fdb9bd45d616cc3ea3c5c67932a3328506269fd12f81a431e6",
+    "ros2/legged_neural_odometry/Cargo.toml": "3d74685592d138ab78ed6f3bb76ab92a4fd5122393d642f115ac15fca0c8a402",
+    "ros2/legged_neural_odometry/config/runtime.yaml": "267b3358988b06c4e0de8480e7f66913eb0fc3fef8011150afdda89cd4596e16",
+    "ros2/legged_neural_odometry/launch/legged_neural_odometry.launch.py": "a722f97c16cdeee38f9cbe5ac9255273010cc21b836890ed63aaee45583e42c2",
+    "ros2/legged_neural_odometry/package.xml": "e51079d19d4ae3b8ae00b2d575ee15c3a0d1c70d3905075601c7de9d89be9f8d",
+    "ros2/legged_neural_odometry/scripts/run_service.sh": "65f493ae6f0cf2bbb73d55c8e71e633d8e15a6b5e191a0121215d5a2c72e53e2",
+    "ros2/legged_neural_odometry/src/attitude.rs": "24f87406d0f12f6ef3140e37b13c0a465ca3edc4c37293ad6a0fb43d59101460",
+    "ros2/legged_neural_odometry/src/bin/legged_neural_odometry.rs": "3648c47426b539c8f6809fa3cbef910078e22ee7967e0e5c15d0faf28a94c6c5",
+    "ros2/legged_neural_odometry/src/device_clock.rs": "570b2fa1ef13ace3137757a2d78edb25e03580e0bb48622acbcc3e05d4cc9824",
+    "ros2/legged_neural_odometry/src/features.rs": "49f010023fba8ccc831d2f4e1efbde6403afb61471e24ca65c6d07c320c5a603",
+    "ros2/legged_neural_odometry/src/hardware.rs": "443f735d520d09ee1af495222aeb7ec8c6c988c49c1f0f2b22704e7f5e7104c0",
+    "ros2/legged_neural_odometry/src/lib.rs": "f66ac5e923f45fdaf9c80fe8cbcbf28f74d27ba8ceeb2ad9dfaaa9f2c51ada9a",
+    "ros2/legged_neural_odometry/src/odometry.rs": "f0494a2b27c928fb0b542c00c13adc65988883455465a7ec11925dd17fea0923",
+    "ros2/legged_neural_odometry/src/rotation.rs": "5d6aa4bbe208956ea2ca0723bbaeb18165cc1a79c0e3b76af9d4dd8157269d43",
+    "ros2/legged_neural_odometry/src/sample.rs": "ad2f14413bc3bebda30451cec0531115ccab998f673a1532a490b4892f830909",
+    "ros2/legged_neural_odometry/src/standstill.rs": "5d97057a05a2da3a23cd397d7a599358b5194c92dd6dbb4cc7622e6a3ab60ce3",
+    "ros2/legged_neural_odometry/src/stats.rs": "fb0b9e6ea7cbebf75ed4b4d106154d5bd814c8e8aa5016829bf09292ea4df145",
+    "ros2/legged_neural_odometry/src/uncertainty.rs": "d7454790a2fa60cd5109d1d82440f4fd49d77272aab4cffbc299c8913d0e0279",
+    "ros2/unitree_hg/package.xml": "2264a61f871680cb406d81f9344e59c0872bb9af44a2d267ecce4d9f29f35225",
+    "scripts/build-deb.sh": "5d0e13a69284676fc4553e3b5b7e327c23d7467aa07b1e4ffacaab67b81bbdd2",
+    "scripts/ros2_smoke.py": "434e8426c8d3ec47c3e4219aeb28442dadf1da685f6fa4aee9214527873d70b8",
+    "src/g1_odom/__init__.py": "e4b217f4ff60ca3e1ea48e61e606caa31967f833abcaafc2ce861cd3686a634c"
+  },
+  "weights": {
+    "releases/estimator.onnx": "ff2858e1cc46a00bdc04e595407c5c6e7e4a8d4f1697a11da4b3b7abfea99269",
+    "releases/sim2real_v2/estimator.onnx": "240c2a03bd2e05d358ecd115f99c6c82bb52568165b5eb149393dca7dd436a5a"
+  },
+  "hardware_tested": false,
+  "candidate_promoted": false,
+  "version": "1.2.0",
+  "previous_build": "reports/sim2real_v2/ros2_build_1.0.0.json",
+  "topic_smoke_note": "DDS topic regression was run before the version-only bump; 1.2.0 rebuild, upgrade, Rust tests and both model startups verified separately."
+}
