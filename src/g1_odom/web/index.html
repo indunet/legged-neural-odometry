@@ -1,11 +1,133 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>document.documentElement.className=location.pathname==="/training"?"train":"sim"</script><title>G1 足式里程计</title><link rel="stylesheet" href="/style.css"></head>
-<body><header><span class="brand">G1 <b>足式里程计</b></span><nav><a href="/odometry">里程计</a><a href="/training">训练与报告</a></nav><button id="hudToggle" title="显示／隐藏悬浮面板（H）">隐藏面板</button><span id="status">连接中</span></header>
-<main><section id="simulation">
-<img id="frame" alt="G1 仿真画面（MJPEG 视频流）"><div id="empty">点击左上角「启动」开始 G1 平地仿真</div>
-<div class="hud">
-<div class="panel intro"><small>PROPRIOCEPTIVE ODOMETRY</small><h1 id="title">平面里程计</h1><p>用 IMU 与髋膝编码器估计平面速度与不确定度，IMU 提供 yaw，实时对照仿真真值。</p><div class="row"><button id="start">启动</button><button id="stop">结束</button></div></div>
-<div class="panel controls"><h2>速度指令</h2><label>前进 vx <input id="vx" type="range" min="-.5" max="1" step=".05" value="0"><output>0.00</output></label><label>侧移 vy <input id="vy" type="range" min="-.5" max=".5" step=".05" value="0"><output>0.00</output></label><label>转向 wz <input id="wz" type="range" min="-1" max="1" step=".05" value="0"><output>0.00</output></label><div class="row"><button id="zero">命令清零</button><button id="pause">暂停／继续</button><button id="reset">重置</button></div><p>命令单位：m/s、rad/s。转向为 0 时演示端自动保持航向，里程计不使用该信息。</p><p id="headingReference">航向：IMU 提供 yaw；仿真使用理想姿态。</p></div>
-<div class="panel charts"><h2>水平轨迹 <span class="legend">蓝色 估计 · 灰色 真值 · 圆 2σ</span></h2><canvas id="trajectory"></canvas><div class="metrics"><div>水平误差<strong id="xy">—</strong></div><div>位置 1σ<strong id="sigma">—</strong></div><div>估计质量<strong id="quality">—</strong></div><div>运动时间<strong id="time">—</strong></div></div><h2>估计速度 <span class="legend">vx 蓝 · vy 绿 · m/s</span></h2><canvas id="curves"></canvas><h2 class="chartHeading">位置误差与不确定度 <span class="legend">水平误差 红 · 2σ 橙 · m</span></h2><canvas id="errorCurve"></canvas></div>
-</div></section>
-<section id="training" hidden><div class="heading"><div><small>TRAIN · CALIBRATE · EVALUATE</small><h1>训练与独立验收</h1><p>完整轨迹划分数据；窗口、集成方式与不确定度校准只用验证集，测试集在锁定后评测一次。</p></div><div><button id="resume">启动／恢复流程</button><button id="stopTrain">停止流程</button></div></div><div class="cards"><article><h2>数据</h2><strong id="dataCount">—</strong><progress id="dataBar" max="1" value="0"></progress></article><article><h2>流程阶段</h2><strong id="trainStage">—</strong><p id="epoch">—</p></article><article><h2>模型发布</h2><strong id="models">—</strong><p id="modelHash">三种子集成，输出速度与方差。</p></article></div><article><h2>最新训练记录</h2><pre id="record">等待训练记录</pre></article><article><h2>独立测试结果</h2><div id="report">完成评估后显示测试结果。</div></article></section>
-<div id="message" role="status"></div><footer>G1 · 独立仿真研究版本 · 结果不代表真机精度</footer></main><script src="/app.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>平面里程计 · G1 足式里程计</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/odometry"><span class="brand-mark" aria-hidden="true">G1</span> 足式里程计</a>
+      <nav aria-label="控制台页面">
+        <a href="/odometry">里程计</a>
+        <a href="/training">训练与报告</a>
+      </nav>
+      <span class="status" id="status" role="status">连接中</span>
+    </div>
+  </header>
+  <main>
+    <section id="simulation" aria-labelledby="title" hidden>
+      <div class="page-heading">
+        <div>
+          <h1 id="title">平面里程计</h1>
+          <p>实时对比 G1 的估计轨迹与 MuJoCo 仿真真值。</p>
+        </div>
+        <div class="actions">
+          <button id="hudToggle" type="button" aria-pressed="false" title="切换专注视图（H）">专注画面</button>
+          <button id="stop" type="button" disabled>结束</button>
+          <button class="primary" id="start" type="button" disabled>启动仿真</button>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="card metric">水平误差<strong id="xy">—</strong></div>
+        <div class="card metric">位置 1σ<strong id="sigma">—</strong></div>
+        <div class="card metric">估计质量<strong id="quality">—</strong></div>
+        <div class="card metric">仿真时间<strong id="time">—</strong></div>
+      </div>
+
+      <div class="workspace">
+        <div class="stack">
+          <article class="card video-panel">
+            <div class="card-header">
+              <h2>仿真画面</h2>
+              <span class="video-status" id="videoStatus">MuJoCo · 预览</span>
+            </div>
+            <div class="viewport">
+              <img class="poster" src="/simulation-preview.jpg" alt="MuJoCo 中站立的 Unitree G1">
+              <img id="frame" alt="G1 实时 MuJoCo 画面" hidden>
+              <p class="video-note" id="videoNote">启动仿真后可调节步行和转向</p>
+            </div>
+          </article>
+          <article class="card controls">
+            <div class="card-header">
+              <h2>速度指令</h2>
+              <div class="actions">
+                <button id="zero" type="button" disabled>清零</button>
+                <button id="pause" type="button" disabled>暂停</button>
+                <button id="reset" type="button" disabled>重置</button>
+              </div>
+            </div>
+            <fieldset id="commandControls" aria-label="仿真速度指令" disabled>
+              <div class="sliders">
+                <label for="vx"><span>前进 <b>vx</b></span><output id="vxValue" for="vx">0.00</output><input id="vx" type="range" min="-.5" max="1" step=".05" value="0"><small>−0.50 ～ 1.00 m/s</small></label>
+                <label for="vy"><span>侧移 <b>vy</b></span><output id="vyValue" for="vy">0.00</output><input id="vy" type="range" min="-.5" max=".5" step=".05" value="0"><small>−0.50 ～ 0.50 m/s</small></label>
+                <label for="wz"><span>转向 <b>wz</b></span><output id="wzValue" for="wz">0.00</output><input id="wz" type="range" min="-1" max="1" step=".05" value="0"><small>−1.00 ～ 1.00 rad/s</small></label>
+              </div>
+            </fieldset>
+            <p class="hint">转向为 0 时，仿真行走策略会自动保持航向。</p>
+          </article>
+        </div>
+
+        <article class="card trajectory-panel">
+          <div class="card-header"><h2>水平轨迹</h2><span class="unit">x / y · m</span></div>
+          <div class="legend">
+            <span class="mint">估计</span><span class="gray">仿真真值</span><span class="amber">位置 2σ</span>
+          </div>
+          <div class="plot">
+            <canvas id="trajectory" role="img" aria-label="估计轨迹、仿真真值和位置 2σ"></canvas>
+            <span class="plot-empty">等待里程计样本</span>
+          </div>
+          <p class="hint" id="headingReference">仿真采用理想 IMU 航向。</p>
+        </article>
+      </div>
+
+      <div class="history">
+        <article class="card">
+          <div class="card-header"><h2>估计速度</h2><span class="unit">m/s</span></div>
+          <div class="legend"><span class="mint">vx</span><span class="lavender">vy</span></div>
+          <div class="plot"><canvas id="curves" role="img" aria-label="最近 15 秒估计速度"></canvas><span class="plot-empty">等待速度样本</span></div>
+        </article>
+        <article class="card">
+          <div class="card-header"><h2>误差与不确定度</h2><span class="unit">m</span></div>
+          <div class="legend"><span class="rose">水平误差</span><span class="amber">位置 2σ</span></div>
+          <div class="plot"><canvas id="errorCurve" role="img" aria-label="最近 15 秒水平误差与位置 2σ"></canvas><span class="plot-empty">等待误差样本</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="training" aria-labelledby="trainingTitle" hidden>
+      <div class="page-heading">
+        <div>
+          <h1 id="trainingTitle">训练与报告</h1>
+          <p>跟踪数据采集、模型训练和校准，查看锁定模型后的独立测试结果。</p>
+        </div>
+        <div class="actions">
+          <button id="stopTrain" type="button">停止流程</button>
+          <button class="primary" id="resume" type="button">启动／恢复流程</button>
+        </div>
+      </div>
+      <div class="training-summary">
+        <article class="card"><h2>数据采集</h2><strong id="dataCount">—</strong><progress id="dataBar" aria-label="轨迹采集进度" max="1" value="0"></progress></article>
+        <article class="card"><h2>流程阶段</h2><strong id="trainStage">—</strong><p id="epoch"></p></article>
+        <article class="card"><h2>部署模型</h2><strong id="models">—</strong><p id="modelHash">三种子集成</p></article>
+      </div>
+      <article class="card report-card">
+        <div class="card-header"><h2>独立测试结果</h2><span class="unit">仿真评估</span></div>
+        <div id="report"><p>当前部署模型的测试结果会显示在此处。</p></div>
+      </article>
+      <details class="card records">
+        <summary>最新训练记录</summary>
+        <pre id="record">等待训练记录</pre>
+      </details>
+    </section>
+
+    <p id="message" role="status" hidden></p>
+    <footer><span>Unitree G1 · 神经网络足式里程计</span><span>仿真结果不代表真机精度</span></footer>
+  </main>
+</body>
+</html>

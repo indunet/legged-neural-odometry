@@ -23,7 +23,9 @@ The new model is now the default at the user's request after comparison. Recorde
 covariance-coverage failures remain in the historical report; this integration does not certify hardware accuracy.
 See the [1.2.0 deployment report](reports/1.2.0/deployment.md).
 
-![Web console](docs/images/web_odometry.png)
+![G1 simulation console recording with live trajectory and uncertainty](docs/images/web_odometry.gif)
+
+See the [training console recording](docs/usage.md#web-console) and the [packaged robot dashboard recording](docs/usage.md#trajectory-view).
 
 ## What this repository does
 

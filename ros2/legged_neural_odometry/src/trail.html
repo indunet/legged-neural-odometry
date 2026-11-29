@@ -2,326 +2,629 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Legged Odometry</title>
 <style>
-:root{font:14px/1.5 system-ui,sans-serif;color:#203046;background:#f3f5f8}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden}
-#c{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
-#c:active{cursor:grabbing}
-.panel{position:absolute;top:12px;right:12px;z-index:1;background:rgba(255,255,255,.92);border:1px solid #dce2e9;border-radius:8px;padding:10px 14px;min-width:230px}
-h1{display:flex;align-items:center;gap:8px;font-size:15px;margin:0 0 6px;font-weight:650}
-#title{flex:1}
-#lang{margin:0;padding:1px 8px;border:1px solid #d5dce6;border-radius:4px;background:#fff;color:#1763d8;font:inherit;font-size:12px;cursor:pointer}
-dl{display:grid;grid-template-columns:auto 1fr;gap:1px 12px;margin:0}
-dt{color:#64748b}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
-.win{margin-top:8px;padding-top:8px;border-top:1px solid #e6ebf1;color:#64748b;font-size:13px}
-#reset{display:block;width:100%;margin-top:8px;padding:4px 8px;border:1px solid #d5dce6;border-radius:4px;background:#fff;color:#1763d8;font:inherit;font-size:13px;cursor:pointer}
-#reset:active{background:#f3f6fb}
-#reset:disabled{color:#94a3b8;cursor:default}
-.chart{position:absolute;left:12px;bottom:12px;z-index:1;width:min(440px,calc(100vw - 24px));background:rgba(255,255,255,.92);border:1px solid #dce2e9;border-radius:8px;padding:8px 10px 6px}
-.chart h2{display:flex;align-items:center;gap:12px;margin:0 0 2px;font-size:13px;font-weight:650}
-.chart h2 span{display:inline-flex;align-items:center}
-.chart h2 span+span{font-weight:500;color:#64748b}
-.chart canvas{position:relative;width:100%;height:132px;display:block;cursor:default;touch-action:auto}
-.legend{margin-top:6px;font-size:12px;color:#64748b}
-.legend i,.chart h2 i{display:inline-block;width:14px;height:3px;margin:0 4px 3px 0;vertical-align:middle}
-.legend i{margin-left:8px}
-.hint{margin-top:4px;font-size:12px;color:#94a3b8}
-#state{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#64748b;font-size:16px;pointer-events:none}
-#conn{color:#c0392b}
+:root {
+  color-scheme: dark;
+  --bg: #0b111b;
+  --panel: #121c2b;
+  --inset: #0e1724;
+  --line: #25354a;
+  --text: #edf3fc;
+  --muted: #a6b4c9;
+  --mint: #68e5c5;
+  --lavender: #ada2ff;
+  --amber: #f6bf74;
+  --rose: #ff929e;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font: 15px/1.5 "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+button { min-height: 36px; border: 1px solid #32445e; border-radius: 8px; padding: 6px 11px; background: #1a293d; color: var(--text); font: 650 13px/1.35 system-ui; cursor: pointer; }
+button:hover:not(:disabled) { background: #243950; border-color: #617b9a; }
+button:disabled { opacity: .52; cursor: default; }
+:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+.topbar { border-bottom: 1px solid var(--line); background: var(--inset); }
+.topbar-inner, main { width: min(1440px, 100%); margin: auto; padding-inline: clamp(14px, 3vw, 42px); }
+.topbar-inner { min-height: 66px; display: flex; align-items: center; gap: 11px; }
+.brand-mark { flex: 0 0 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--mint); color: #0b241f; font: 800 16px var(--mono); }
+#brand { font-weight: 750; }
+#lang { margin-left: auto; white-space: nowrap; }
+main { padding-top: 29px; }
+.page-heading { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+h2, p, dl, dd { margin: 0; }
+h2 { font-size: 16px; font-weight: 680; }
+.status { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); padding: 4px 10px; border-radius: 20px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.status[data-tone="good"], #q[data-quality="ok"] { color: var(--mint); }
+.status[data-tone="warn"], #q[data-quality="warn"] { color: var(--amber); }
+.status[data-tone="bad"], #q[data-quality="alarm"] { color: var(--rose); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .43fr); gap: 15px; }
+.sidebar { display: grid; gap: 15px; align-content: start; min-width: 0; }
+.card { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 4px 12px #0002; }
+.card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 51px; padding: 11px 15px; }
+.unit { color: var(--muted); font: 12px var(--mono); }
+.map { display: flex; flex-direction: column; align-self: stretch; }
+.map-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.map-controls button { padding: 5px 9px; min-width: 35px; }
+#follow[aria-pressed="true"] { color: var(--mint); border-color: #68e5c573; background: #68e5c512; }
+.map-display { position: relative; flex: 1; min-height: clamp(330px, 43vw, 580px); border-block: 1px solid var(--line); background: var(--inset); }
+#c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+#c:active { cursor: grabbing; }
+#c:focus-visible { outline-offset: -3px; }
+#state { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); max-width: calc(100% - 36px); color: var(--text); background: #121c2bf7; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; text-align: center; pointer-events: none; font-size: 13px; }
+#pose-tip {
+  position: absolute; z-index: 2; pointer-events: none;
+  min-width: 7.5em; padding: 6px 9px; border: 1px solid #25354a99; border-radius: 8px;
+  background: #121c2b99; color: var(--text); font: 12px/1.45 var(--mono), system-ui;
+  backdrop-filter: blur(8px); box-shadow: 0 4px 14px #0005; white-space: nowrap;
+}
+#pose-tip span { color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 15px; color: var(--muted); font-size: 12px; }
+.map-footer { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 5px 15px; padding: 10px 15px; }
+.map-footer p { color: var(--muted); font-size: 12px; }
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.legend > span::before { content: ""; width: 13px; height: 2px; border-radius: 2px; background: var(--key); }
+.legend .origin::before { width: 7px; height: 7px; border-radius: 50%; }
+.vx, .ok { --key: var(--mint); } .vy { --key: var(--lavender); }
+.warn { --key: var(--amber); } .alarm { --key: var(--rose); } .origin { --key: #d7e2f3; }
+
+.readouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 0 12px; }
+.readouts div { padding: 6px 10px; min-width: 0; background: var(--inset); border-radius: 8px; }
+.readouts dt { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.readouts dd { margin-top: 2px; font: 650 clamp(16px, 2vw, 20px)/1.25 var(--mono), system-ui; overflow-wrap: anywhere; }
+.readouts .wide { grid-column: span 2; }
+.window { margin: 11px 12px 0; padding-top: 9px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; font-size: 12px; color: var(--muted); }
+#limits { font-family: var(--mono), system-ui; }
+.reset-row { margin: 10px 12px 12px; }
+#reset { width: 100%; }
+#reset-note { margin-top: 6px; color: var(--muted); font-size: 12px; }
+#reset-note[data-error="true"] { color: var(--rose); }
+.chart .card-header { align-items: flex-start; }
+.chart .legend { padding: 0 15px 8px; }
+.speed-display { position: relative; height: 144px; overflow: hidden; margin: 0 12px 12px; border-radius: 8px; background: var(--inset); }
+#vc { width: 100%; height: 100%; display: block; }
+#speed-state { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: var(--muted); font-size: 12px; }
+.page-footer { margin-block: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px; color: var(--muted); font-size: 12px; }
+.page-footer code { font: 12px var(--mono); }
+@media (max-width: 840px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .map-display { min-height: clamp(300px, 64vw, 490px); }
+}
+@media (max-width: 560px) {
+  main { padding-top: 20px; }
+  .page-heading { margin-bottom: 14px; }
+  .sidebar { grid-template-columns: 1fr; }
+  .map .card-header { align-items: flex-start; }
+}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<div class="panel">
-<h1><span id="title">Legged Odometry</span> <span id="conn"></span> <button id="lang" type="button">中文</button></h1>
-<dl>
-<dt>x</dt><dd id="x">—</dd>
-<dt>y</dt><dd id="y">—</dd>
-<dt id="l-yaw">heading yaw</dt><dd id="yaw">—</dd>
-<dt id="l-speed">speed vx / vy</dt><dd id="v">—</dd>
-<dt id="l-quality">quality</dt><dd id="q">—</dd>
-<dt id="l-distance">distance</dt><dd id="len">—</dd>
-<dt id="l-points">points</dt><dd id="n">—</dd>
-</dl>
-<div class="win"><span id="l-window">Window</span> <span id="limits"></span></div>
-<button id="reset" type="button">Reset trail</button>
-<div class="legend"><i style="background:#2f7de1"></i><span id="l-ok">ok</span><i style="background:#f0a020"></i><span id="l-warn">warn</span><i style="background:#e04848"></i><span id="l-alarm">alarm</span></div>
-<div class="hint" id="l-hint"></div>
-</div>
-<div class="chart">
-<h2><span id="l-chart">Speed</span><span><i style="background:#2f7de1"></i>vx</span><span><i style="background:#0f9d8a"></i>vy</span></h2>
-<canvas id="vc"></canvas>
-</div>
-<div id="state"></div>
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="brand-mark" aria-hidden="true">G1</span>
+    <span id="brand" data-text="brand">Legged Odometry</span>
+    <button id="lang" type="button" lang="zh-CN">中文</button>
+  </div>
+</header>
+
+<main>
+  <div class="page-heading">
+    <span id="conn" class="status" role="status">Connecting</span>
+  </div>
+
+  <div class="layout">
+    <section class="card map" aria-labelledby="map-title">
+      <div class="card-header">
+        <h2 id="map-title" data-text="map">Planar trajectory</h2>
+        <div class="map-controls">
+          <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+          <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+          <button id="follow" type="button" data-text="follow" aria-pressed="true">Auto-fit</button>
+        </div>
+      </div>
+      <div class="map-display">
+        <canvas id="c" tabindex="0" aria-label="Odometry trajectory map" aria-describedby="map-hint"></canvas>
+        <div id="state">Connecting…</div>
+        <div id="pose-tip" hidden aria-hidden="true"></div>
+      </div>
+      <div class="map-footer">
+        <div class="legend" id="quality-legend">
+          <span class="ok" data-text="ok">OK</span><span class="warn" data-text="warn">Warning</span>
+          <span class="alarm" data-text="alarm">Alarm</span><span class="origin" data-text="origin">Start</span>
+        </div>
+        <p id="map-hint" data-text="hint">Drag to pan · Scroll to zoom · Double-click to auto-fit</p>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <section class="card" aria-labelledby="pose-title">
+        <div class="card-header"><h2 id="pose-title" data-text="pose">Latest pose</h2><span class="unit">odom</span></div>
+        <dl class="readouts">
+          <div><dt>x</dt><dd id="x">—</dd></div>
+          <div><dt>y</dt><dd id="y">—</dd></div>
+          <div><dt data-text="yaw">Heading yaw</dt><dd id="yaw">—</dd></div>
+          <div><dt data-text="quality">Estimate quality</dt><dd id="q">—</dd></div>
+          <div><dt data-text="distance">Distance</dt><dd id="len">—</dd></div>
+          <div><dt data-text="points">Trail points</dt><dd id="n">—</dd></div>
+          <div class="wide"><dt data-text="speed">Heading-frame vx / vy</dt><dd id="v">—</dd></div>
+        </dl>
+        <div class="window"><span data-text="window">Trail window</span><span id="limits">—</span></div>
+        <div class="reset-row">
+          <button id="reset" type="button" data-text="reset" aria-describedby="reset-note" disabled>Reset trail</button>
+          <p id="reset-note" role="status">Clears history and keeps the current pose.</p>
+        </div>
+      </section>
+      <section class="card chart" aria-labelledby="speed-title">
+        <div class="card-header"><h2 id="speed-title" data-text="chart">Velocity history</h2><span class="unit">m/s</span></div>
+        <div class="legend"><span class="vx">vx</span><span class="vy">vy</span></div>
+        <div class="speed-display">
+          <canvas id="vc" role="img" aria-label="Heading-frame vx and vy over time"></canvas>
+          <div id="speed-state" data-text="noSpeeds">Waiting for velocity samples</div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="page-footer"><span>Unitree G1 · ROS 2 Humble</span><code>/lowstate → /g1/odom</code></footer>
+</main>
+
 <script>
-const $=id=>document.getElementById(id);
-const COLORS=['#2f7de1','#f0a020','#e04848'];
-const VX='#2f7de1',VY='#0f9d8a';
-const TEXT={
-  en:{title:'Legged Odometry',lang:'中文',yaw:'heading yaw',speed:'speed vx / vy',quality:'quality',distance:'distance',points:'points',window:'Window',reset:'Reset trail',chart:'Speed',offline:'(disconnected)',waiting:'Waiting for standstill calibration…',unlimited:'no limit',ok:'ok',warn:'warn',alarm:'alarm',hint:'Scroll to zoom, drag to pan, double-click to follow'},
-  zh:{title:'足式里程计',lang:'English',yaw:'航向 yaw',speed:'速度 vx / vy',quality:'估计质量',distance:'已走距离',points:'显示点数',window:'窗口',reset:'重置轨迹',chart:'速度',offline:'（连接中断）',waiting:'等待静止标定…',unlimited:'不限',ok:'正常',warn:'警告',alarm:'报警',hint:'滚轮缩放，拖动平移，双击恢复跟随'}
+const $ = id => document.getElementById(id);
+const COLORS = ['#68e5c5', '#f6bf74', '#ff929e'];
+const VELOCITY = ['#68e5c5', '#ada2ff'];
+const TEXT = {
+  en: {
+    brand: 'Legged Odometry', lang: '中文',
+    map: 'Planar trajectory', pose: 'Latest pose', yaw: 'Heading yaw', speed: 'Heading-frame vx / vy',
+    quality: 'Estimate quality', distance: 'Distance', points: 'Trail points', window: 'Trail window',
+    reset: 'Reset trail', chart: 'Velocity history', noSpeeds: 'Waiting for velocity samples',
+    connecting: 'Connecting', offline: 'Disconnected', waiting: 'Calibrating', live: 'Live', stale: 'Data stopped',
+    connectingMap: 'Connecting to the trajectory service…',
+    waitingMap: 'Waiting for standstill calibration and odometry…',
+    offlineMap: 'Connection lost. Reconnecting…', staleMap: 'No new odometry samples',
+    resetInfo: 'Clears history and keeps the current pose.',
+    resetDone: 'Trail and speed history cleared.', resetFailed: 'Could not reset trail. Please retry.',
+    unlimited: 'Unlimited', ok: 'OK', warn: 'Warning', alarm: 'Alarm', origin: 'Start',
+    hint: 'Drag to pan · Scroll to zoom · Double-click to auto-fit',
+    follow: 'Auto-fit', zoomIn: 'Zoom in', zoomOut: 'Zoom out',
+    mapName: 'Odometry map. Arrow keys pan, plus and minus zoom, Home auto-fits.',
+    speedName: 'Heading-frame vx and vy over time',
+  },
+  zh: {
+    brand: '足式里程计', lang: 'English',
+    map: '水平轨迹', pose: '最新位姿', yaw: '航向 yaw', speed: '航向系 vx / vy',
+    quality: '估计质量', distance: '行走距离', points: '轨迹点数', window: '保留窗口',
+    reset: '重置轨迹', chart: '速度曲线', noSpeeds: '等待速度样本',
+    connecting: '连接中', offline: '连接中断', waiting: '标定中', live: '实时', stale: '数据停更',
+    connectingMap: '正在连接轨迹服务…', waitingMap: '等待静止标定及里程计输出…',
+    offlineMap: '连接已断开，正在重连…', staleMap: '暂时没有新的里程计样本',
+    resetInfo: '清除轨迹和速度历史，保留当前位姿。',
+    resetDone: '已清除轨迹和速度历史。', resetFailed: '无法重置轨迹，请重试。',
+    unlimited: '不限', ok: '正常', warn: '警告', alarm: '报警', origin: '起点',
+    hint: '拖动平移 · 滚轮缩放 · 双击恢复自动适配',
+    follow: '自动适配', zoomIn: '放大', zoomOut: '缩小',
+    mapName: '里程计轨迹图。方向键平移，加减键缩放，Home 键恢复自动适配。',
+    speedName: '航向系 vx 和 vy 速度曲线',
+  },
 };
-const cv=$('c'),ctx=cv.getContext('2d');
-let pts=[],speeds=[],epoch=null,cursor=0,cur=null,gen=0,offline=false,lang='en',resetting=false;
-try{const saved=localStorage.getItem('trail-lang');if(saved==='zh'||saved==='en')lang=saved}catch(e){}
-function t(key){return TEXT[lang][key]}
-function applyLang(){
-  const s=TEXT[lang];
-  document.documentElement.lang=lang==='zh'?'zh-CN':'en';
-  document.title=s.title;
-  $('title').textContent=s.title;
-  $('lang').textContent=s.lang;
-  $('l-yaw').textContent=s.yaw;
-  $('l-speed').textContent=s.speed;
-  $('l-quality').textContent=s.quality;
-  $('l-distance').textContent=s.distance;
-  $('l-points').textContent=s.points;
-  $('l-window').textContent=s.window;
-  $('l-chart').textContent=s.chart;
-  $('reset').textContent=s.reset;
-  $('l-ok').textContent=s.ok;
-  $('l-warn').textContent=s.warn;
-  $('l-alarm').textContent=s.alarm;
-  $('l-hint').textContent=s.hint;
-  $('conn').textContent=offline?s.offline:'';
-  if(cur)info();
+
+const cv = $('c');
+const ctx = cv.getContext('2d');
+let pts = [], speeds = [], epoch = null, cursor = 0, cur = null, gen = 0;
+let offline = false, resetting = false, lastUpdate = 0, resetNote = 'resetInfo';
+let lang = 'en';
+try { if (localStorage.getItem('trail-lang') === 'zh') lang = 'zh'; } catch {}
+const t = key => TEXT[lang][key];
+
+function applyLang() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = t('brand') + ' · G1';
+  for (const element of document.querySelectorAll('[data-text]')) element.textContent = t(element.dataset.text);
+  $('lang').textContent = t('lang');
+  $('lang').lang = lang === 'zh' ? 'en' : 'zh-CN';
+  $('zoom-in').setAttribute('aria-label', t('zoomIn'));
+  $('zoom-out').setAttribute('aria-label', t('zoomOut'));
+  cv.setAttribute('aria-label', t('mapName'));
+  $('vc').setAttribute('aria-label', t('speedName'));
+  info();
 }
-$('lang').addEventListener('click',()=>{
-  lang=lang==='en'?'zh':'en';
-  try{localStorage.setItem('trail-lang',lang)}catch(e){}
+$('lang').onclick = () => {
+  lang = lang === 'en' ? 'zh' : 'en';
+  try { localStorage.setItem('trail-lang', lang); } catch {}
   applyLang();
-});
+};
 
-$('reset').addEventListener('click',async()=>{
-  if(resetting)return;
-  resetting=true;
-  $('reset').disabled=true;
-  gen++;pts=[];speeds=[];epoch=null;cursor=0;
-  if(cur&&cur.ready){$('len').textContent='0.00 m';$('n').textContent='0'}
-  draw();drawSpeeds();
-  try{
-    const r=await fetch('api/reset',{method:'POST',cache:'no-store'});
-    if(!r.ok)throw new Error(r.status);
-    offline=false;$('conn').textContent='';
-  }catch(e){offline=true;$('conn').textContent=t('offline')}
-  gen++;epoch=null;cursor=0;
-  resetting=false;$('reset').disabled=false;
-});
-
-async function poll(){
-  const myGen=gen,q=new URLSearchParams();
-  if(epoch!==null){q.set('since',cursor);q.set('epoch',epoch)}
-  try{
-    const r=await fetch('api/trail?'+q,{cache:'no-store'});
-    if(!r.ok)throw new Error(r.status);
-    const d=await r.json();
-    if(myGen===gen){apply(d);offline=false;$('conn').textContent=''}
-  }catch(e){if(myGen===gen){offline=true;$('conn').textContent=t('offline')}}
-  setTimeout(poll,200);
+function setResetNote(key) {
+  resetNote = key;
+  const note = $('reset-note');
+  if (note.textContent !== t(key)) note.textContent = t(key);
+  note.dataset.error = String(key === 'resetFailed');
 }
-
-function trimOlder(rows,timeIndex,oldest){
-  if(oldest==null){rows.length=0;return}
-  let i=0;while(i<rows.length&&rows[i][timeIndex]<oldest)i++;
-  if(i)rows.splice(0,i);
-}
-function apply(d){
-  if(d.full){pts=d.points;speeds=d.speeds||[]}
-  else{for(const p of d.points)pts.push(p);for(const s of d.speeds||[])speeds.push(s)}
-  epoch=d.epoch;cursor=d.cursor;
-  trimOlder(pts,3,d.oldest_t);
-  trimOlder(speeds,0,d.oldest_speed_t);
-  cur=d;
-  info();draw();drawSpeeds();
-}
-
-function wrapDeg(rad){let a=rad*180/Math.PI;a=((a+180)%360+360)%360-180;return a}
-function info(){
-  const d=cur;
-  $('state').textContent=d.ready?'':t('waiting');
-  if(!d.ready){$('limits').textContent='';return}
-  $('x').textContent=d.pose[0].toFixed(2)+' m';
-  $('y').textContent=d.pose[1].toFixed(2)+' m';
-  $('yaw').textContent=wrapDeg(d.pose[2]).toFixed(1)+'°';
-  $('v').textContent=d.velocity[0].toFixed(2)+' / '+d.velocity[1].toFixed(2)+' m/s';
-  $('q').textContent=t(d.quality)||d.quality;
-  $('len').textContent=d.path_length.toFixed(2)+' m';
-  $('n').textContent=pts.length;
-  const open=lang==='zh'?'（':'(';
-  const close=lang==='zh'?'）':')';
-  $('limits').textContent=open+(d.length_m>0?d.length_m+' m':t('unlimited'))+' / '+(d.duration_s>0?d.duration_s+' s':t('unlimited'))+close;
-}
-
-function niceStep(scale){
-  const seq=[1,2,5];let i=0,mag=1,step=1;
-  while(step*scale<40){i++;if(i===3){i=0;mag*=10}step=seq[i]*mag}
-  return step;
-}
-
-function arrow(X,Y,yaw,len,color,width){
-  const dx=Math.cos(yaw),dy=-Math.sin(yaw),tx=X+dx*len,ty=Y+dy*len,h=len*0.45;
-  ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;
-  ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(tx,ty);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(tx,ty);
-  ctx.lineTo(tx-dx*h-dy*h*0.5,ty-dy*h+dx*h*0.5);
-  ctx.lineTo(tx-dx*h+dy*h*0.5,ty-dy*h-dx*h*0.5);
-  ctx.closePath();ctx.fill();
-}
-
-// Current pose: one outline. The nose is a triangle whose sides are tangents of
-// the circle, and the tip is a short arc, so the outline has no sharp corner.
-function poseMarker(px,py,yaw){
-  const r=13,d=r*2,rt=4,hx=Math.cos(yaw),hy=-Math.sin(yaw);
-  const theta=Math.acos(r/d),phi=Math.asin(r/d);
-  const rot=(x,y,a)=>{const c=Math.cos(a),s=Math.sin(a);return [x*c-y*s,x*s+y*c]};
-  const [ux1,uy1]=rot(hx,hy,theta),[ux2,uy2]=rot(hx,hy,-theta);
-  const tipx=px+hx*d,tipy=py+hy*d;
-  const p1x=px+ux1*r,p1y=py+uy1*r,p2x=px+ux2*r,p2y=py+uy2*r;
-  const s=rt/Math.tan(phi);
-  const toward=(x,y)=>{const dx=x-tipx,dy=y-tipy,L=Math.hypot(dx,dy);return [tipx+dx/L*s,tipy+dy/L*s]};
-  const [s1x,s1y]=toward(p1x,p1y),[s2x,s2y]=toward(p2x,p2y);
-  const back=rt/Math.sin(phi),fx=tipx-hx*back,fy=tipy-hy*back;
-  ctx.fillStyle='#fff';ctx.strokeStyle='#d62f2f';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';
-  ctx.beginPath();
-  ctx.moveTo(s1x,s1y);
-  ctx.lineTo(p1x,p1y);
-  ctx.arc(px,py,r,Math.atan2(uy1,ux1),Math.atan2(uy2,ux2));
-  ctx.lineTo(s2x,s2y);
-  ctx.arc(fx,fy,rt,Math.atan2(s2y-fy,s2x-fx),Math.atan2(s1y-fy,s1x-fx));
-  ctx.closePath();
-  ctx.fill();ctx.stroke();
-}
-
-let manual=null;
-const SCALE_MIN=0.2,SCALE_MAX=2000;
-function bounds(){
-  let minx=0,maxx=0,miny=0,maxy=0,any=false;
-  const grow=(x,y)=>{if(!any){minx=maxx=x;miny=maxy=y;any=true}else{minx=Math.min(minx,x);maxx=Math.max(maxx,x);miny=Math.min(miny,y);maxy=Math.max(maxy,y)}};
-  for(const p of pts)grow(p[0],p[1]);
-  if(cur&&cur.ready)grow(cur.pose[0],cur.pose[1]);
-  return {minx,maxx,miny,maxy};
-}
-function autoView(w,h){
-  const b=bounds(),pad=60,cx=(b.minx+b.maxx)/2,cy=(b.miny+b.maxy)/2;
-  const sw=Math.max(b.maxx-b.minx,2),sh=Math.max(b.maxy-b.miny,2);
-  const scale=Math.max(1e-6,Math.min((w-2*pad)/sw,(h-2*pad)/sh));
-  return {cx,cy,scale};
-}
-function viewOf(w,h){return manual||autoView(w,h)}
-
-let drag=null;
-cv.addEventListener('pointerdown',e=>{
-  if(e.button!==0)return;
-  const v=viewOf(cv.clientWidth,cv.clientHeight);
-  drag={x:e.clientX,y:e.clientY,cx:v.cx,cy:v.cy,scale:v.scale,moved:false};
-  cv.setPointerCapture(e.pointerId);
-});
-cv.addEventListener('pointermove',e=>{
-  if(!drag)return;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  if(!drag.moved&&dx*dx+dy*dy<9)return;
-  drag.moved=true;
-  manual={cx:drag.cx-dx/drag.scale,cy:drag.cy+dy/drag.scale,scale:drag.scale};
-  draw();
-});
-function endDrag(){drag=null}
-cv.addEventListener('pointerup',endDrag);
-cv.addEventListener('pointercancel',endDrag);
-cv.addEventListener('dblclick',()=>{manual=null;drag=null;draw()});
-cv.addEventListener('wheel',e=>{
-  e.preventDefault();
-  const w=cv.clientWidth,h=cv.clientHeight,v=viewOf(w,h);
-  const rect=cv.getBoundingClientRect();
-  const mx=e.clientX-rect.left,my=e.clientY-rect.top;
-  const wx=v.cx+(mx-w/2)/v.scale,wy=v.cy-(my-h/2)/v.scale;
-  let dy=e.deltaY;
-  if(e.deltaMode===1)dy*=16;else if(e.deltaMode===2)dy*=h;
-  const scale=Math.min(SCALE_MAX,Math.max(SCALE_MIN,v.scale*Math.exp(-dy*0.0015)));
-  manual={cx:wx-(mx-w/2)/scale,cy:wy+(my-h/2)/scale,scale};
-  draw();
-},{passive:false});
-
-function draw(){
-  const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
-  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-  const v=viewOf(w,h),cx=v.cx,cy=v.cy,scale=v.scale;
-  const X=x=>w/2+(x-cx)*scale,Y=y=>h/2-(y-cy)*scale;
-
-  // grid: x to the right, y up (odom frame, yaw counter-clockwise)
-  const step=niceStep(scale);
-  ctx.lineWidth=1;ctx.font='11px system-ui';ctx.fillStyle='#94a3b8';
-  const x0=cx-w/2/scale,x1=cx+w/2/scale,y0=cy-h/2/scale,y1=cy+h/2/scale;
-  for(let gx=Math.ceil(x0/step)*step;gx<=x1;gx+=step){
-    ctx.strokeStyle=gx===0?'#b6c2d3':'#e1e6ed';
-    ctx.beginPath();ctx.moveTo(X(gx),0);ctx.lineTo(X(gx),h);ctx.stroke();
-    ctx.fillText(+gx.toFixed(3)+' m',X(gx)+3,h-6);
+$('reset').onclick = async () => {
+  if (resetting) return;
+  resetting = true;
+  gen++;
+  info();
+  try {
+    const reply = await fetch('api/reset', { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(4000) });
+    if (!reply.ok) throw new Error(reply.status);
+    pts = [];
+    speeds = [];
+    if (cur) cur.path_length = 0;
+    setResetNote('resetDone');
+    draw();
+    drawSpeeds();
+  } catch {
+    setResetNote('resetFailed');
+  } finally {
+    epoch = null;
+    resetting = false;
+    info();
   }
-  for(let gy=Math.ceil(y0/step)*step;gy<=y1;gy+=step){
-    ctx.strokeStyle=gy===0?'#b6c2d3':'#e1e6ed';
-    ctx.beginPath();ctx.moveTo(0,Y(gy));ctx.lineTo(w,Y(gy));ctx.stroke();
-    ctx.fillText(+gy.toFixed(3)+' m',8,Y(gy)-3);
-  }
+};
 
-  // trail, one pass per quality colour
-  ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';
-  for(let k=0;k<3;k++){
-    ctx.strokeStyle=COLORS[k];ctx.beginPath();let used=false;
-    for(let i=1;i<pts.length;i++){
-      if(pts[i][4]!==k)continue;
-      ctx.moveTo(X(pts[i-1][0]),Y(pts[i-1][1]));ctx.lineTo(X(pts[i][0]),Y(pts[i][1]));used=true;
+async function poll() {
+  if (!resetting) {
+    const generation = gen;
+    const query = new URLSearchParams();
+    if (epoch !== null) {
+      query.set('since', cursor);
+      query.set('epoch', epoch);
     }
-    if(used)ctx.stroke();
+    try {
+      const reply = await fetch('api/trail?' + query, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
+      if (!reply.ok) throw new Error(reply.status);
+      const data = await reply.json();
+      if (generation === gen) {
+        offline = false;
+        apply(data);
+      }
+    } catch {
+      if (generation === gen) {
+        offline = true;
+        epoch = null;
+        info();
+      }
+    }
   }
-
-  // heading arrows about every 0.5 m of path
-  for(let i=0;i<pts.length;i++){
-    if(i===0||Math.floor(pts[i][5]/0.5)!==Math.floor(pts[i-1][5]/0.5))
-      arrow(X(pts[i][0]),Y(pts[i][1]),pts[i][2],12,'rgba(32,48,70,.75)',1.5);
-  }
-  if(pts.length&&pts[0][5]===0){
-    ctx.fillStyle='#1f9d55';ctx.beginPath();ctx.arc(X(pts[0][0]),Y(pts[0][1]),5,0,2*Math.PI);ctx.fill();
-  }
-  if(cur&&cur.ready)poseMarker(X(cur.pose[0]),Y(cur.pose[1]),cur.pose[2]);
+  setTimeout(poll, 200);
 }
 
-function drawSpeeds(){
-  const canvas=$('vc'),g=canvas.getContext('2d');
-  const dpr=window.devicePixelRatio||1,w=canvas.clientWidth,h=canvas.clientHeight;
-  if(!w||!h)return;
-  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
-  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
-  const padL=38,padR=8,padT=6,padB=16,plotW=w-padL-padR,plotH=h-padT-padB;
-  const t1=speeds.length?speeds[speeds.length-1][0]:0;
-  let t0=speeds.length?speeds[0][0]:t1-1000;
-  if(t1<=t0)t0=t1-1000;
-  let ymin=0,ymax=0;
-  for(const s of speeds){ymin=Math.min(ymin,s[1],s[2]);ymax=Math.max(ymax,s[1],s[2])}
-  if(ymax-ymin<0.2){const mid=(ymin+ymax)/2;ymin=mid-0.1;ymax=mid+0.1}
-  const yPad=(ymax-ymin)*0.08;ymin-=yPad;ymax+=yPad;
-  const X=t=>padL+(t-t0)/(t1-t0)*plotW,Y=v=>padT+(ymax-v)/(ymax-ymin)*plotH,y0=Y(0);
-  g.strokeStyle='#e1e6ed';g.lineWidth=1;g.beginPath();g.moveTo(padL,y0);g.lineTo(w-padR,y0);g.stroke();
-  g.fillStyle='#94a3b8';g.font='11px system-ui';g.textAlign='right';g.textBaseline='middle';
-  g.fillText(ymax.toFixed(2),padL-4,padT+4);
-  g.fillText('0',padL-4,Math.min(h-padB,Math.max(padT+4,y0)));
-  g.fillText(ymin.toFixed(2),padL-4,h-padB);
-  g.textBaseline='alphabetic';g.textAlign='left';
-  g.fillText('-'+((t1-t0)/1000).toFixed(0)+' s',padL,h-2);
-  g.textAlign='right';g.fillText('0 s',w-padR,h-2);
-  for(const [idx,color] of [[1,VX],[2,VY]]){
-    if(!speeds.length)continue;
-    g.strokeStyle=color;g.lineWidth=1.75;g.lineJoin='round';g.lineCap='round';g.beginPath();
-    speeds.forEach((s,i)=>{const x=X(s[0]),y=Y(s[idx]);i?g.lineTo(x,y):g.moveTo(x,y)});
-    if(speeds.length===1)g.lineTo(X(speeds[0][0])+0.01,Y(speeds[0][idx]));
+function trimOlder(rows, timeIndex, oldest) {
+  if (oldest == null) {
+    rows.length = 0;
+    return;
+  }
+  let i = 0;
+  while (i < rows.length && rows[i][timeIndex] < oldest) i++;
+  if (i) rows.splice(0, i);
+}
+
+function apply(data) {
+  if (data.full) {
+    pts = data.points;
+    speeds = data.speeds || [];
+  } else {
+    pts.push(...data.points);
+    speeds.push(...data.speeds || []);
+  }
+  if (!cur || !cur.ready || data.cursor !== cursor || data.epoch !== epoch) lastUpdate = performance.now();
+  epoch = data.epoch;
+  cursor = data.cursor;
+  trimOlder(pts, 3, data.oldest_t);
+  trimOlder(speeds, 0, data.oldest_speed_t);
+  cur = data;
+  info();
+  draw();
+  drawSpeeds();
+}
+
+const wrapDeg = radians => ((radians * 180 / Math.PI + 180) % 360 + 360) % 360 - 180;
+function fixed(value, digits) {
+  const rounded = value.toFixed(digits);
+  return Number(rounded) === 0 ? (0).toFixed(digits) : rounded;
+}
+function info() {
+  const data = cur;
+  const ready = data?.ready;
+  const stale = ready && performance.now() - lastUpdate > 2500;
+  const status = offline ? 'offline' : !data ? 'connecting' : !ready ? 'waiting' : stale ? 'stale' : 'live';
+  const tone = { offline: 'bad', waiting: 'warn', stale: 'warn', live: 'good' };
+  const state = $('state');
+  const notice = { offline: 'offlineMap', connecting: 'connectingMap', waiting: 'waitingMap', stale: 'staleMap' };
+  const connection = $('conn');
+  if (connection.textContent !== t(status)) connection.textContent = t(status);
+  connection.dataset.tone = tone[status] || '';
+  state.hidden = status === 'live';
+  state.textContent = notice[status] ? t(notice[status]) : '';
+  $('reset').disabled = resetting || offline || !ready;
+  setResetNote(resetNote);
+
+  $('x').textContent = ready ? fixed(data.pose[0], 2) + ' m' : '—';
+  $('y').textContent = ready ? fixed(data.pose[1], 2) + ' m' : '—';
+  $('yaw').textContent = ready ? fixed(wrapDeg(data.pose[2]), 1) + '°' : '—';
+  $('v').textContent = ready ? data.velocity.map(v => fixed(v, 2)).join(' / ') + ' m/s' : '—';
+  $('q').textContent = ready ? (t(data.quality) || data.quality) : '—';
+  $('q').dataset.quality = ready ? data.quality : '';
+  $('len').textContent = ready ? data.path_length.toFixed(2) + ' m' : '—';
+  $('n').textContent = ready ? pts.length : '—';
+  $('limits').textContent = data
+    ? [data.length_m > 0 ? data.length_m + ' m' : t('unlimited'),
+      data.duration_s > 0 ? data.duration_s + ' s' : t('unlimited')].join(' / ')
+    : '—';
+}
+
+let manual = null;
+let drag = null;
+const SCALE_MIN = .2, SCALE_MAX = 2000;
+function autoView(w, h) {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  const grow = ([x, y]) => {
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+  };
+  for (const point of pts) grow(point);
+  if (cur?.ready) grow(cur.pose);
+  if (!Number.isFinite(minX)) minX = maxX = minY = maxY = 0;
+  const scale = Math.min(Math.max(w - 100, 1) / Math.max(maxX - minX, 2),
+    Math.max(h - 95, 1) / Math.max(maxY - minY, 2));
+  return { cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, scale };
+}
+
+function viewOf(w, h) {
+  return manual || autoView(w, h);
+}
+function setView(view) {
+  manual = view;
+  $('follow').setAttribute('aria-pressed', String(!manual));
+  draw();
+}
+function autoFit() {
+  drag = null;
+  setView(null);
+}
+function zoom(factor, offsetX = 0, offsetY = 0) {
+  const view = viewOf(cv.clientWidth, cv.clientHeight);
+  const scale = Math.min(SCALE_MAX, Math.max(SCALE_MIN, view.scale * factor));
+  const change = 1 / view.scale - 1 / scale;
+  setView({ cx: view.cx + offsetX * change, cy: view.cy - offsetY * change, scale });
+}
+
+$('zoom-in').onclick = () => zoom(1.3);
+$('zoom-out').onclick = () => zoom(1 / 1.3);
+$('follow').onclick = autoFit;
+cv.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || drag) return;
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+    ...viewOf(cv.clientWidth, cv.clientHeight) };
+  cv.setPointerCapture(event.pointerId);
+});
+cv.addEventListener('pointermove', event => {
+  if (drag?.id !== event.pointerId) return;
+  const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+  if (!drag.moved && dx * dx + dy * dy < 9) return;
+  drag.moved = true;
+  setView({ cx: drag.cx - dx / drag.scale, cy: drag.cy + dy / drag.scale, scale: drag.scale });
+});
+cv.addEventListener('lostpointercapture', event => {
+  if (drag?.id === event.pointerId) drag = null;
+});
+cv.addEventListener('dblclick', autoFit);
+cv.addEventListener('wheel', event => {
+  event.preventDefault();
+  const rect = cv.getBoundingClientRect();
+  const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1);
+  zoom(Math.exp(-delta * .0015), event.clientX - rect.left - rect.width / 2,
+    event.clientY - rect.top - rect.height / 2);
+}, { passive: false });
+cv.addEventListener('keydown', event => {
+  const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+  if (event.key in moves) {
+    const [x, y] = moves[event.key];
+    const view = viewOf(cv.clientWidth, cv.clientHeight);
+    setView({ ...view, cx: view.cx + x * 28 / view.scale, cy: view.cy + y * 28 / view.scale });
+  } else if (event.key === '+' || event.key === '=') zoom(1.3);
+  else if (event.key === '-') zoom(1 / 1.3);
+  else if (event.key === 'Home') autoFit();
+  else return;
+  event.preventDefault();
+});
+
+const GRID = '#25354a', AXIS = '#516780', TICKS = '#9bacc3';
+function prepare(canvas) {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const width = Math.round(w * ratio), height = Math.round(h * ratio);
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  const g = canvas.getContext('2d');
+  g.setTransform(ratio, 0, 0, ratio, 0, 0);
+  g.clearRect(0, 0, w, h);
+  return { g, w, h };
+}
+
+function gridStep(scale) {
+  const target = 65 / scale;
+  const base = 10 ** Math.floor(Math.log10(target));
+  return [1, 2, 5, 10].find(n => n * base >= target) * base;
+}
+
+function headingArrow(x, y, yaw, size, color) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-yaw);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = size > 10 ? 2 : 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(size, 0);
+  ctx.moveTo(size * .56, -size * .28); ctx.lineTo(size, 0); ctx.lineTo(size * .56, size * .28);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Current pose: circle body and heading tip drawn as one silhouette. */
+function poseMarker(x, y, yaw, radius, color) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-yaw);
+  const tip = radius * 2.4;
+  const open = Math.PI * .72;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, open, -open);
+  ctx.lineTo(tip, 0);
+  ctx.closePath();
+  ctx.fillStyle = '#0b111b';
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function draw() {
+  const { w, h } = prepare(cv);
+  if (!w || !h) return;
+  const { cx, cy, scale } = viewOf(w, h);
+  const X = x => w / 2 + (x - cx) * scale;
+  const Y = y => h / 2 - (y - cy) * scale;
+  const step = gridStep(scale);
+  const xMin = cx - w / (2 * scale), xMax = cx + w / (2 * scale);
+  const yMin = cy - h / (2 * scale), yMax = cy + h / (2 * scale);
+  const tickText = value => Number(value.toFixed(3)) + ' m';
+  ctx.lineWidth = 1;
+  ctx.font = '11px monospace';
+  ctx.fillStyle = TICKS;
+
+  for (let i = Math.ceil(xMin / step); i * step <= xMax; i++) {
+    const x = X(i * step);
+    ctx.strokeStyle = i === 0 ? AXIS : GRID;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h - 22); ctx.stroke();
+    if (x > 36 && x < w - 37) ctx.fillText(tickText(i * step), x + 3, h - 8);
+  }
+  for (let i = Math.ceil(yMin / step); i * step <= yMax; i++) {
+    const y = Y(i * step);
+    ctx.strokeStyle = i === 0 ? AXIS : GRID;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    if (y > 29 && y < h - 21) ctx.fillText(tickText(i * step), 8, y - 4);
+  }
+  ctx.fillText('y ↑', 8, 17);
+  ctx.fillText('x →', w - 30, h - 8);
+
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = ctx.lineCap = 'round';
+  for (let quality = 0; quality < COLORS.length; quality++) {
+    ctx.strokeStyle = COLORS[quality];
+    ctx.beginPath();
+    for (let i = 1; i < pts.length; i++) {
+      if (pts[i][4] !== quality) continue;
+      ctx.moveTo(X(pts[i - 1][0]), Y(pts[i - 1][1]));
+      ctx.lineTo(X(pts[i][0]), Y(pts[i][1]));
+    }
+    ctx.stroke();
+  }
+  for (let i = 0; i < pts.length; i++) {
+    const [x, y, yaw, , , distance] = pts[i];
+    if (i === 0 || Math.floor(distance / .5) !== Math.floor(pts[i - 1][5] / .5)) {
+      headingArrow(X(x), Y(y), yaw, 9, '#d7e2f3');
+    }
+  }
+  if (pts.length && pts[0][5] === 0) {
+    ctx.fillStyle = '#d7e2f3';
+    ctx.beginPath(); ctx.arc(X(pts[0][0]), Y(pts[0][1]), 4, 0, 2 * Math.PI); ctx.fill();
+  }
+  const tip = $('pose-tip');
+  if (cur?.ready) {
+    const [x, y, yaw] = cur.pose;
+    const px = X(x), py = Y(y);
+    poseMarker(px, py, yaw, 8, '#d7e2f3');
+    tip.innerHTML =
+      `<span>x</span> ${fixed(x, 2)} m<br>` +
+      `<span>y</span> ${fixed(y, 2)} m<br>` +
+      `<span>yaw</span> ${fixed(wrapDeg(yaw), 1)}°`;
+    tip.hidden = false;
+    const gap = 16, pad = 8;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = px + gap;
+    if (left + tw > w - pad) left = px - gap - tw;
+    left = Math.min(Math.max(left, pad), Math.max(pad, w - tw - pad));
+    let top = py - th / 2;
+    top = Math.min(Math.max(top, pad), Math.max(pad, h - th - pad));
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  } else {
+    tip.hidden = true;
+  }
+}
+
+function drawSpeeds() {
+  const { g, w, h } = prepare($('vc'));
+  if (w < 100 || h < 90) return;
+  $('speed-state').hidden = speeds.length > 0;
+  const left = 39, right = w - 13, top = 13, bottom = h - 22;
+  const endTime = speeds.at(-1)?.[0] ?? 0;
+  const startTime = Math.min(speeds[0]?.[0] ?? endTime - 1000, endTime - 1000);
+  let min = -.1, max = .1;
+  for (const [, vx, vy] of speeds) {
+    min = Math.min(min, vx, vy);
+    max = Math.max(max, vx, vy);
+  }
+  const pad = (max - min) * .1;
+  min -= pad;
+  max += pad;
+  const X = time => left + (time - startTime) / (endTime - startTime) * (right - left);
+  const Y = velocity => top + (max - velocity) / (max - min) * (bottom - top);
+  g.font = '11px monospace';
+  g.fillStyle = TICKS;
+  g.lineWidth = 1;
+  for (const value of [min, 0, max]) {
+    const y = Y(value);
+    g.strokeStyle = value === 0 ? AXIS : GRID;
+    g.beginPath(); g.moveTo(left, y); g.lineTo(right, y); g.stroke();
+    g.textAlign = 'right';
+    g.fillText(Number(value.toFixed(2)), left - 5, y + 4);
+  }
+  for (let i = 0; i <= 4; i++) {
+    const x = left + (right - left) * i / 4;
+    g.strokeStyle = GRID;
+    g.beginPath(); g.moveTo(x, top); g.lineTo(x, bottom); g.stroke();
+    if (speeds.length && (i === 0 || i === 4)) {
+      g.textAlign = i === 0 ? 'left' : 'right';
+      const seconds = Number(((startTime - endTime) / 1000).toFixed(1));
+      g.fillText(i === 0 ? seconds + ' s' : '0 s', x, h - 7);
+    }
+  }
+  for (let index = 1; index <= 2; index++) {
+    g.strokeStyle = VELOCITY[index - 1];
+    g.lineWidth = 2;
+    g.lineJoin = 'round';
+    g.beginPath();
+    speeds.forEach((row, i) => {
+      if (i) g.lineTo(X(row[0]), Y(row[index]));
+      else g.moveTo(X(row[0]), Y(row[index]));
+    });
     g.stroke();
+    if (speeds.length) {
+      g.fillStyle = g.strokeStyle;
+      g.beginPath(); g.arc(X(endTime), Y(speeds.at(-1)[index]), 2.5, 0, 2 * Math.PI); g.fill();
+    }
   }
 }
-window.addEventListener('resize',()=>{draw();drawSpeeds()});
+
+new ResizeObserver(draw).observe(cv);
+new ResizeObserver(drawSpeeds).observe($('vc'));
 applyLang();
-drawSpeeds();
 poll();
 </script>
 </body>

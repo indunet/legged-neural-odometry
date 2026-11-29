@@ -56,19 +56,20 @@ class App:
         return {'ok':True}
 
     def control(self,body):
-        if not self.folder or not self.proc or self.proc.poll() is not None:raise ValueError('仿真尚未启动')
-        current=read_json(self.folder/'control.json',{'command':[0,0,0],'paused':False})
-        current.pop('reset',None)
-        if 'command' in body:
-            cmd=body['command']
-            if not isinstance(cmd,list) or len(cmd)!=3:raise ValueError('command must contain vx, vy, wz')
-            limits=((-0.5,1.),(-.5,.5),(-1.,1.))
-            if not all(isinstance(x,(int,float)) and not isinstance(x,bool) and math.isfinite(x) for x in cmd):
-                raise ValueError('command must contain finite numbers')
-            current['command']=[min(high,max(low,float(x))) for x,(low,high) in zip(cmd,limits)]
-        if 'paused' in body:current['paused']=bool(body['paused'])
-        if body.get('reset'):current['reset']=True
-        write_json(self.folder/'control.json',current);return {'ok':True}
+        with self.lock:
+            if not self.folder or not self.proc or self.proc.poll() is not None:raise ValueError('仿真尚未启动')
+            current=read_json(self.folder/'control.json',{'command':[0,0,0],'paused':False})
+            current.pop('reset',None)
+            if 'command' in body:
+                cmd=body['command']
+                if not isinstance(cmd,list) or len(cmd)!=3:raise ValueError('command must contain vx, vy, wz')
+                limits=((-0.5,1.),(-.5,.5),(-1.,1.))
+                if not all(isinstance(x,(int,float)) and not isinstance(x,bool) and math.isfinite(x) for x in cmd):
+                    raise ValueError('command must contain finite numbers')
+                current['command']=[min(high,max(low,float(x))) for x,(low,high) in zip(cmd,limits)]
+            if 'paused' in body:current['paused']=bool(body['paused'])
+            if body.get('reset'):current['reset']=True
+            write_json(self.folder/'control.json',current);return {'ok':True}
 
     def status(self):
         state=read_json(self.folder/'state.json') if self.folder else {'status':'idle','samples':[]}
@@ -155,6 +156,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond({'error':'no frame'},404)
         if path=='/api/reports':return self.respond(report_summary())
         if path in ('/','/odometry','/training'):return self.respond((WEB/'index.html').read_bytes(),mime='text/html; charset=utf-8')
+        if path=='/simulation-preview.jpg':
+            return self.respond((WEB/'simulation-preview.jpg').read_bytes(),mime='image/jpeg')
         if path in ('/app.js','/style.css'):
             return self.respond((WEB/path[1:]).read_bytes(),mime='application/javascript' if path.endswith('.js') else 'text/css')
         self.respond({'error':'not found'},404)

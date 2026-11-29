@@ -108,14 +108,17 @@ In `ros2/legged_neural_odometry/models/` (`releases/` retains the historical v1 
 scripts/run_web.sh               # http://127.0.0.1:18078, optionally --host 0.0.0.0 --port 18078
 ```
 
-Two pages:
+- **Odometry** shows the live MuJoCo stream alongside the estimated and reference trajectories. Adjust `vx`, `vy` and
+  `wz` under the video. The dashboard shows horizontal error, position 1σ, quality and simulation time, with plots
+  for the last 15 seconds of estimated velocity, horizontal error and position 2σ. Use the focus button or press
+  `H` to expand the video.
+- **Training and reports** shows data collection, the pipeline stage and deployment model status. It can start,
+  resume or stop the pipeline and displays accuracy, uncertainty coverage and any online regression results tied
+  to the deployed model's hash.
 
-- "Odometry": the page background is the live G1 flat-ground simulation (MuJoCo offscreen rendering, 1280×720, 15 fps,
-  pushed as an MJPEG stream on `/api/stream`). Velocity command, trajectory, velocity plots, horizontal error with 2σ,
-  position 1σ and estimate quality float over it as translucent panels. The button at the top right, or the `H` key,
-  hides and shows the panels.
-- "Training and report": data, pipeline stages and release status; start or stop the pipeline, and see accuracy,
-  uncertainty coverage and online regression results.
+![Live MuJoCo dashboard recording with velocity controls](images/web_odometry.gif)
+
+![Training and evaluation dashboard recording](images/web_training.gif)
 
 Flat-ground walking uses the official Unitree G1 velocity policy (`assets/unitree_g1/policy.onnx`, loaded in plain
 MuJoCo, no mjlab). It only drives the simulation and is independent of the odometry network. The server listens on
@@ -146,14 +149,21 @@ while creating the context if `HOME` is unset, because it cannot expand `~/.ros/
 
 ### Trajectory view
 
-The node also serves a small web page for a quick plausibility check of the odometry: open
-`http://<robot-ip>:18088/` in a browser. It shows a top-down plot (x to the right, y up, grid labelled in metres) of the
-estimated path of the current run. The line is blue where `quality` is `ok`, orange for `warn` and red for `alarm`; a
-short arrow every 0.5 m of path and a larger red arrow at the current pose show the heading (yaw), and the green dot
-is the start. The corner panel shows x, y, yaw, heading-frame velocity, quality and distance walked. Before the
-standstill calibration finishes the page says it is waiting. A chart at the lower left plots heading-frame `vx` (blue)
-and `vy` (teal); the right edge is the newest sample. Velocity is stored about every 100 ms, including while the robot
-is standing still, and is kept for `trail_duration_s` with the same 20000-sample cap.
+Open `http://<robot-ip>:18088/` to view the trajectory dashboard served by the ROS 2 node. The top-down map shows
+x to the right and y up, with grid labels in metres. Path segments are mint for `ok`, amber for `warn` and pink for
+`alarm`. Small arrows mark heading about every 0.5 m, a larger marker shows the current pose and heading, and the
+dot marks the start. Drag to pan and use the wheel or +/− buttons to zoom. Double-click, select **Auto-fit**, or
+press `Home` while the map is focused to restore automatic framing.
+
+The readouts show x, y, yaw, heading-frame velocity, estimate quality and distance walked. The status badge
+indicates calibration, live samples, a stalled stream or a disconnected browser. The velocity chart shows
+`vx` in mint and `vy` in lavender, with the newest sample on the right. Velocity is stored about every 100 ms,
+including at rest, and is kept for `trail_duration_s` up to 20,000 samples. The header switches between English
+and Chinese and remembers the selected language.
+
+![Packaged ROS 2 dashboard showing a replay of MuJoCo sensor data](images/ros2_trajectory.gif)
+
+This recording uses the installed ROS 2 Humble package in a container with a MuJoCo sensor replay.
 
 The page polls with short `GET /api/trail` requests (every 200 ms, one response per connection, no WebSocket). The
 first request returns the whole window; later ones pass `since=<cursor>&epoch=<epoch>` and get only the points and

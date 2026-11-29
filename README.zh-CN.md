@@ -11,7 +11,9 @@ ROS 2 Humble 节点（Rust + ONNX Runtime）把结果以 `nav_msgs/Odometry` 发
 > 全部训练与评测数据由仿真中的宇树官方 G1 步行策略生成。Web 演示与测试用理想仿真姿态模拟 IMU 的 yaw。
 > 结果**不代表**真机精度。
 
-![Web 控制台](docs/images/web_odometry.png)
+![G1 仿真控制台动图，展示实时轨迹和不确定度](docs/images/web_odometry.gif)
+
+另见[训练与报告动图](docs/zh-CN/usage.md#web-控制台)和[机器人部署页动图](docs/zh-CN/usage.md#轨迹视图)。
 
 ## 1.2.1 部署
 

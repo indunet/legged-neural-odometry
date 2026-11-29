@@ -1,72 +1,476 @@
-const $=id=>document.getElementById(id);let paused=false,lastState=null;
-const isTraining=location.pathname==='/training';
-$('simulation').hidden=isTraining;$('training').hidden=!isTraining;
-document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.pathname===(location.pathname==='/'?'/odometry':location.pathname)));
-function message(text){$('message').textContent=text;$('message').style.display='block';setTimeout(()=>$('message').style.display='none',4500)}
-async function post(path,body={}){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.error||r.status);return j}
-function action(id,fn){$(id).onclick=()=>Promise.resolve().then(fn).catch(e=>message(e.message))}
-action('start',()=>post('/api/sim/start'));action('stop',()=>post('/api/sim/stop'));
-action('pause',()=>{paused=!paused;return post('/api/sim/control',{paused})});action('reset',()=>post('/api/sim/control',{reset:true}));
-action('zero',()=>{['vx','vy','wz'].forEach(id=>{$(id).value=0;$(id).nextElementSibling.textContent='0.00'});return post('/api/sim/control',{command:[0,0,0]})});
-action('resume',async()=>{const r=await post('/api/training/start');message(r.message||'流程已启动')});action('stopTrain',async()=>{await post('/api/training/stop');message('流程已停止，可恢复')});
-for(const id of ['vx','vy','wz']){$(id).oninput=()=>{$(id).nextElementSibling.textContent=Number($(id).value).toFixed(2)};$(id).onchange=()=>post('/api/sim/control',{command:['vx','vy','wz'].map(x=>Number($(x).value))}).catch(e=>message(e.message))}
-function plot(canvas,series,xy=true,circles=[]){
- const cw=canvas.clientWidth,ch=canvas.clientHeight;if(!cw||!ch)return;
- const ratio=Math.min(window.devicePixelRatio||1,2);
- if(canvas.width!==Math.round(cw*ratio)||canvas.height!==Math.round(ch*ratio)){canvas.width=Math.round(cw*ratio);canvas.height=Math.round(ch*ratio)}
- const ctx=canvas.getContext('2d'),w=cw,h=ch,pad=28;ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
- const points=series.flatMap(s=>s.points);for(const c of circles)points.push([c.x-c.r,c.y-c.r],[c.x+c.r,c.y+c.r]);if(!points.length)return;
- const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
- let xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
- let dx=Math.max(xmax-xmin,xy?.5:.02),dy=Math.max(ymax-ymin,xy?.5:.02);
- if(xy){const unit=Math.max(dx/(w-2*pad),dy/(h-2*pad));dx=unit*(w-2*pad);dy=unit*(h-2*pad)}
- const cx=(xmin+xmax)/2,cy=(ymin+ymax)/2;xmin=cx-dx*.55;ymin=cy-dy*.55;dx*=1.1;dy*=1.1;
- const X=x=>pad+(x-xmin)/dx*(w-2*pad),Y=y=>h-pad-(y-ymin)/dy*(h-2*pad);
- ctx.strokeStyle='#ffffff1f';ctx.lineWidth=1;
- for(let i=0;i<=4;i++){const x=pad+i*(w-2*pad)/4,y=pad+i*(h-2*pad)/4;ctx.beginPath();ctx.moveTo(x,pad);ctx.lineTo(x,h-pad);ctx.stroke();ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke()}
- ctx.lineJoin='round';
- for(const s of series){ctx.strokeStyle=s.color;ctx.lineWidth=2;ctx.beginPath();s.points.forEach((q,i)=>{i?ctx.lineTo(X(q[0]),Y(q[1])):ctx.moveTo(X(q[0]),Y(q[1]))});ctx.stroke()}
- for(const c of circles){ctx.strokeStyle=c.color;ctx.fillStyle=c.color+'33';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(X(c.x),Y(c.y),c.r/dx*(w-2*pad),0,2*Math.PI);ctx.fill();ctx.stroke()}
- ctx.fillStyle='#9fb0c6';ctx.font='11px system-ui';ctx.fillText(`${xmin.toFixed(xy?1:2)} → ${(xmin+dx).toFixed(xy?1:2)} ${xy?'m':'s'}`,pad,h-8);
- if(!xy)ctx.fillText(`${ymin.toFixed(3)} → ${(ymin+dy).toFixed(3)}`,pad,14)}
-const QUALITY={ok:'正常',warn:'注意',alarm:'告警'};
-const cm=v=>v==null?'—':(100*v).toFixed(2),pct=v=>v==null?'—':(100*v).toFixed(1)+'%';
-function render(s){$('headingReference').textContent=s.heading_reference||'航向：IMU 提供 yaw；仿真使用理想姿态。';lastState=s;$('status').textContent=({idle:'未启动',starting:'启动中',stopped:'已结束',running:'运行中',paused:'已暂停',fallen:'已摔倒',error:'运行异常'})[s.status]||s.status||'就绪';if(s.error)$('status').textContent=s.error;const rows=s.samples||[];if(rows.length){const r=rows.at(-1),dx=r.pose[0]-r.truth[0],dy=r.pose[1]-r.truth[1];$('xy').textContent=`${(Math.hypot(dx,dy)*100).toFixed(1)} cm`;$('sigma').textContent=r.sigma_xy==null?'—':`${(r.sigma_xy*100).toFixed(1)} cm`;$('quality').textContent=QUALITY[r.quality]||'—';$('quality').className=r.quality||'';$('time').textContent=`${r.t.toFixed(1)} s`;const track=(s.track||rows.map(r=>[r.truth[0],r.truth[1],r.pose[0],r.pose[1]])).concat([[r.truth[0],r.truth[1],r.pose[0],r.pose[1]]]);plot($('trajectory'),[{color:'#b6c2d3',points:track.map(p=>[p[0],p[1]])},{color:'#5aa2ff',points:track.map(p=>[p[2],p[3]])}],true,r.sigma_xy==null?[]:[{x:r.pose[0],y:r.pose[1],r:2*r.sigma_xy,color:'#ffb84d'}]);const tail=rows.slice(-750);plot($('curves'),[{color:'#5aa2ff',points:tail.map(r=>[r.t,r.velocity[0]])},{color:'#43d3b0',points:tail.map(r=>[r.t,r.velocity[1]])}],false);plot($('errorCurve'),[{color:'#ff7b86',points:tail.map(r=>[r.t,Math.hypot(r.pose[0]-r.truth[0],r.pose[1]-r.truth[1])])},{color:'#ffb84d',points:tail.filter(r=>r.sigma_xy!=null).map(r=>[r.t,2*r.sigma_xy])}],false)}
- const d=s.data||{};$('dataCount').textContent=d.total?`${d.done} / ${d.total}`:'等待数据';$('dataBar').max=d.total||1;$('dataBar').value=d.done||0;
- const p=s.pipeline||{},stage={collecting:'数据准备中',auditing:'数据审计',label_audit:'标签审计',training_mean:'训练均值网络',training_variance:'训练方差头',trained:'训练完成，等待校准',calibrating:'不确定度校准',calibrated:'校准完成，等待测试',evaluating:'独立测试',complete:'训练与验收完成',stopped:'已停止'};
- $('trainStage').textContent=stage[p.status]||p.status||'等待流程';$('epoch').textContent=p.epoch?`窗口 ${p.window} · 种子 ${p.seed} · epoch ${p.epoch} / ${p.epochs}`:'';$('record').textContent=p.record?JSON.stringify(p.record,null,2):'当前没有正在训练的网络';$('models').textContent=s.released?'已发布':'未发布'}
-let session=null;
-async function poll(){try{const r=await fetch('/api/state');const s=await r.json();render(s);
- if(!isTraining&&s.session&&s.session!==session&&['starting','running','paused','fallen'].includes(s.status)){session=s.session;$('frame').src=`/api/stream?s=${session}`}}
- catch(e){$('status').textContent='连接已断开'}setTimeout(poll,500)}
-$('frame').onload=()=>{$('frame').style.display='block';$('empty').style.display='none'};
-function table(head,rows){const t=document.createElement('table');t.innerHTML='<thead><tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr></thead>';for(const values of rows){const row=t.insertRow();for(const v of values)row.insertCell().textContent=v}return t}
-function element(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
-async function reports(){
- if(!isTraining)return;
- try{
-  const j=await (await fetch('/api/reports')).json();
-  if(j.datasets){
-   const sets=Object.entries(j.datasets),c=j.calibration||{},det=j.detection||{};
-   $('modelHash').textContent=`SHA256 ${j.sha256.slice(0,12)} · 三种子集成，输出速度与方差`;
-   const contents=[element('p','航向使用理想仿真 IMU yaw，不代表宇树真机精度；终点与 ATE 对照真实骨盆位置，只做初始对齐。'),
-    element('h3','精度'),
-    table(['测试集','轨迹／跌倒','终点均值 (cm)','终点 P95 (cm)','ATE (cm)','5 m RPE (cm)','不加滞后补偿 (cm)'],
-     sets.map(([n,o])=>[n,`${o.episodes} / ${o.fell}`,cm(o.endpoint_xy_m.mean),cm(o.endpoint_xy_m.p95),cm(o.ate_xy_m.mean),cm(o.rpe_5m),cm(o.no_lag_endpoint_mean_m)])),
-    element('h3','不确定度'),
-    element('p',`校准（只用验证集）：偶然 ×${c.aleatoric_scale?.toFixed(3)}，种子间 ×${c.epistemic_scale?.toFixed(3)}，相关时间 ${c.correlation_time_s?.toFixed(3)} s，偏置占比 ${c.bias_fraction?.toFixed(3)}，位姿缩放 ${c.pose_scale?.toFixed(3)}。`),
-    table(['测试集','速度 1σ 覆盖','速度 2σ 覆盖','位姿 2σ 覆盖','位姿 NEES 均值','warn+alarm 帧'],
-     sets.map(([n,o])=>[n,pct(o.coverage_1sigma),pct(o.coverage_2sigma),pct(o.pose_coverage_2sigma),o.pose_nees_mean?.toFixed(2)??'—',pct(o.warn_or_alarm)])),
-    element('p',`异常检出 AUROC：分布外 vs 分布内 ${det.auroc_ood_vs_iid?.toFixed(3)}；高误差轨迹 ${det.auroc_high_error_episodes?.toFixed(3)}。理想 NEES 均值为 2，位姿 2σ 覆盖目标 ≥ 90%。`)];
-   if(j.online)contents.push(element('h3','90 秒在线回归'),table(['场景','跌倒','终点 (cm)','终点 1σ (cm)','终点 NEES','warn+alarm'],
-     Object.entries(j.online).map(([n,o])=>[n,o.fell?'是':'否',cm(o.endpoint_xy_m),cm(o.endpoint_sigma_xy_m),o.endpoint_nees.toFixed(2),pct(o.quality.warn+o.quality.alarm)])));
-   $('report').replaceChildren(...contents);
-  }
- }catch{}
- setTimeout(reports,15000);
-}
-poll();reports();
+const $ = id => document.getElementById(id);
+const isTraining = location.pathname === '/training';
+const commandIds = ['vx', 'vy', 'wz'];
+const colors = { mint: '#68e5c5', lavender: '#ada2ff', gray: '#aebbd0', amber: '#f6bf74', rose: '#ff929e' };
+const qualityLabels = { ok: '正常', warn: '注意', alarm: '告警' };
+const simLabels = {
+  idle: '未启动', starting: '启动中', stopped: '已结束', running: '运行中',
+  paused: '已暂停', fallen: '已摔倒', error: '运行异常',
+};
+const stages = {
+  collecting: '数据准备中', auditing: '数据审计', label_audit: '标签审计', training_mean: '训练均值网络',
+  training_variance: '训练方差头', trained: '等待校准', calibrating: '不确定度校准',
+  calibrated: '等待测试', evaluating: '独立测试', complete: '训练与测试完成', stopped: '已停止',
+};
 
-function toggleHud(){const hidden=document.documentElement.classList.toggle('hud-hidden');$('hudToggle').textContent=hidden?'显示面板':'隐藏面板'}
-$('hudToggle').onclick=toggleHud;
-addEventListener('keydown',e=>{if((e.key==='h'||e.key==='H')&&!e.ctrlKey&&!e.metaKey&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))toggleHud()});
+$('simulation').hidden = isTraining;
+$('training').hidden = !isTraining;
+if (isTraining) document.title = '训练与报告 · G1 足式里程计';
+document.querySelector(`nav a[href="${isTraining ? '/training' : '/odometry'}"]`).setAttribute('aria-current', 'page');
+
+let messageTimer;
+function message(text) {
+  const toast = $('message');
+  toast.textContent = text;
+  toast.hidden = false;
+  clearTimeout(messageTimer);
+  messageTimer = setTimeout(() => { toast.hidden = true; }, 4500);
+}
+
+async function request(path, options) {
+  const response = await fetch(path, { cache: 'no-store', ...options });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+  return data;
+}
+
+function post(path, body = {}) {
+  return request(path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+}
+
+function setStatus(text, tone = '') {
+  const status = $('status');
+  if (status.textContent !== text) status.textContent = text;
+  status.dataset.tone = tone;
+}
+
+let state = {};
+let connected = false;
+let busy = false;
+let commandsForSession = null;
+let streamSession = null;
+let streamFailed = false;
+let queuedCommand = Promise.resolve();
+let commandRequestId = 0;
+let lastSimError;
+
+function updateButtons() {
+  const inactive = ['idle', 'stopped', 'fallen', 'error'].includes(state.status);
+  const moving = state.status === 'running' || state.status === 'paused';
+  const blocked = busy || !connected;
+  $('start').disabled = blocked || !inactive;
+  $('stop').disabled = blocked || !state.session || state.status === 'stopped';
+  $('pause').disabled = blocked || !moving;
+  $('pause').textContent = state.status === 'paused' ? '继续' : '暂停';
+  $('reset').disabled = blocked || !(moving || state.status === 'fallen');
+  $('zero').disabled = blocked || !moving;
+  $('commandControls').disabled = blocked || !moving;
+}
+
+function setCommands(values) {
+  commandIds.forEach((id, i) => {
+    $(id).value = values[i];
+    $(`${id}Value`).textContent = Number($(id).value).toFixed(2);
+  });
+}
+
+async function simAction(work) {
+  if (busy) return;
+  busy = true;
+  updateButtons();
+  try {
+    await queuedCommand;
+    await work();
+    await refreshState();
+  } catch (error) {
+    message(error.message);
+  } finally {
+    busy = false;
+    updateButtons();
+  }
+}
+
+$('start').onclick = () => simAction(async () => {
+  await post('/api/sim/start');
+  setCommands([0, 0, 0]);
+});
+$('stop').onclick = () => simAction(() => post('/api/sim/stop'));
+$('pause').onclick = () => simAction(() => post('/api/sim/control', { paused: state.status !== 'paused' }));
+$('reset').onclick = () => simAction(() => post('/api/sim/control', { reset: true }));
+$('zero').onclick = () => simAction(async () => {
+  await post('/api/sim/control', { command: [0, 0, 0] });
+  setCommands([0, 0, 0]);
+});
+for (const id of commandIds) {
+  const input = $(id);
+  input.oninput = () => { $(`${id}Value`).textContent = Number(input.value).toFixed(2); };
+  input.onchange = () => {
+    const requestId = ++commandRequestId;
+    const command = commandIds.map(key => Number($(key).value));
+    queuedCommand = queuedCommand
+      .then(() => post('/api/sim/control', { command }))
+      .catch(error => {
+        message(error.message);
+        if (requestId === commandRequestId) commandsForSession = null;
+      });
+  };
+}
+
+function toggleFocus() {
+  const focused = document.documentElement.classList.toggle('focus-view');
+  $('hudToggle').textContent = focused ? '返回控制台' : '专注画面';
+  $('hudToggle').setAttribute('aria-pressed', String(focused));
+}
+$('hudToggle').onclick = toggleFocus;
+addEventListener('keydown', event => {
+  if (!isTraining && event.key.toLowerCase() === 'h' && !event.repeat
+      && !event.ctrlKey && !event.metaKey && !event.altKey && !event.target.matches('input, textarea, [contenteditable]')) {
+    toggleFocus();
+  }
+});
+
+const frame = $('frame');
+frame.onload = () => {
+  if (!streamSession || !frame.naturalWidth) return;
+  frame.hidden = false;
+  streamFailed = false;
+  updateVideoNotice();
+};
+frame.onerror = () => {
+  streamFailed = true;
+  frame.hidden = true;
+  updateVideoNotice();
+};
+
+function updateVideoNotice() {
+  const live = !frame.hidden;
+  $('videoStatus').textContent = live ? 'MuJoCo · 实时' : 'MuJoCo · 预览';
+  $('videoStatus').dataset.live = String(live);
+  const notes = {
+    idle: '启动仿真后可调节步行和转向',
+    starting: '正在启动仿真…', running: '正在接收画面…',
+    stopped: '仿真已结束', paused: '仿真暂停',
+    fallen: '机器人已摔倒，可重置仿真', error: '仿真运行异常',
+  };
+  const note = !connected ? '服务连接已断开'
+    : streamSession && streamFailed ? '画面连接已断开，正在重连…'
+    : live && state.status === 'running' ? '' : notes[state.status];
+  $('videoNote').textContent = note || '';
+  $('videoNote').hidden = !note;
+}
+
+function updateStream() {
+  const next = ['starting', 'running', 'paused', 'fallen'].includes(state.status) ? state.session : null;
+  if (next !== streamSession || (next && streamFailed)) {
+    streamSession = next;
+    frame.hidden = true;
+    streamFailed = false;
+    if (next) frame.src = `/api/stream?s=${encodeURIComponent(next)}&t=${Date.now()}`;
+    else frame.removeAttribute('src');
+  }
+  updateVideoNotice();
+}
+
+const axesColor = '#92a4bb';
+const gridColor = '#25354a';
+function plot(canvas, series, { xy = false, circle, duration = 15 } = {}) {
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  if (w < 115 || h < 95) return;
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const width = Math.round(w * ratio);
+  const height = Math.round(h * ratio);
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  canvas.nextElementSibling.hidden = series.some(line => line.points.length);
+
+  const left = 49, right = w - 21, top = 16, bottom = h - 30;
+  const pw = right - left, ph = bottom - top;
+  const points = series.flatMap(line => line.points);
+  if (circle) points.push([circle.x - circle.r, circle.y - circle.r], [circle.x + circle.r, circle.y + circle.r]);
+  let x0 = 0, x1 = 0, y0 = 0, y1 = 0;
+  for (const [x, y] of points) {
+    x0 = Math.min(x0, x);
+    x1 = Math.max(x1, x);
+    y0 = Math.min(y0, y);
+    y1 = Math.max(y1, y);
+  }
+  let dx, dy;
+  if (xy) {
+    const scale = 1.17 * Math.max((x1 - x0) / pw, (y1 - y0) / ph, 0.8 / Math.min(pw, ph));
+    dx = scale * pw;
+    dy = scale * ph;
+    x0 = (x0 + x1 - dx) / 2;
+    y0 = (y0 + y1 - dy) / 2;
+  } else {
+    dx = duration;
+    x0 = Math.max(0, x1 - duration);
+    dy = 1.16 * Math.max(y1 - y0, .05);
+    y0 = (y0 + y1 - dy) / 2;
+  }
+  const X = x => left + (x - x0) * pw / dx;
+  const Y = y => bottom - (y - y0) * ph / dy;
+  const label = (value, places) => Number(value.toFixed(places)).toString();
+
+  ctx.font = '11px monospace';
+  ctx.fillStyle = axesColor;
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = gridColor;
+  const columns = w < 360 ? 4 : 5;
+  for (let i = 0; i <= columns; i++) {
+    const x = left + pw * i / columns;
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillText(label(x0 + dx * i / columns, xy ? 2 : 1), x, bottom + 18);
+  }
+  for (let i = 0; i <= 4; i++) {
+    const y = bottom - ph * i / 4;
+    ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
+    ctx.textAlign = 'right';
+    ctx.fillText(label(y0 + dy * i / 4, 2), left - 7, y + 4);
+  }
+  ctx.textAlign = 'right';
+  ctx.fillText(xy ? 'x' : 's', w - 5, h - 3);
+  if (xy) {
+    ctx.textAlign = 'left';
+    ctx.fillText('y', 8, 13);
+  }
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(left, top, pw, ph); ctx.clip();
+  if (circle) {
+    ctx.strokeStyle = colors.amber;
+    ctx.fillStyle = '#f6bf7428';
+    ctx.beginPath(); ctx.arc(X(circle.x), Y(circle.y), circle.r * pw / dx, 0, 2 * Math.PI);
+    ctx.fill(); ctx.stroke();
+  }
+  ctx.lineJoin = 'round';
+  for (const line of series) {
+    if (!line.points.length) continue;
+    ctx.strokeStyle = line.color;
+    ctx.lineWidth = line.dash ? 1.5 : 2;
+    ctx.setLineDash(line.dash || []);
+    ctx.beginPath();
+    line.points.forEach(([x, y], i) => {
+      if (i) ctx.lineTo(X(x), Y(y));
+      else ctx.moveTo(X(x), Y(y));
+    });
+    ctx.stroke();
+    if (xy) {
+      const [x, y] = line.points.at(-1);
+      ctx.fillStyle = line.color;
+      ctx.beginPath(); ctx.arc(X(x), Y(y), line.dash ? 3 : 4, 0, 2 * Math.PI); ctx.fill();
+    }
+  }
+  ctx.restore();
+  ctx.setLineDash([]);
+}
+
+const positionError = row => Math.hypot(row.pose[0] - row.truth[0], row.pose[1] - row.truth[1]);
+const hasSigma = row => Number.isFinite(row.sigma_xy);
+function drawPlots() {
+  const rows = state.samples || [];
+  const last = rows.at(-1);
+  const trackPoint = row => [row.truth[0], row.truth[1], row.pose[0], row.pose[1]];
+  const track = last ? (state.track || rows.map(trackPoint)).concat([trackPoint(last)]) : [];
+  const circle = last && hasSigma(last) ? { x: last.pose[0], y: last.pose[1], r: 2 * last.sigma_xy } : null;
+  plot($('trajectory'), [
+    { color: colors.gray, dash: [4, 3], points: track.map(([x, y]) => [x, y]) },
+    { color: colors.mint, points: track.map(([, , x, y]) => [x, y]) },
+  ], { xy: true, circle });
+  plot($('curves'), [
+    { color: colors.mint, points: rows.map(row => [row.t, row.velocity[0]]) },
+    { color: colors.lavender, points: rows.map(row => [row.t, row.velocity[1]]) },
+  ]);
+  plot($('errorCurve'), [
+    { color: colors.rose, points: rows.map(row => [row.t, positionError(row)]) },
+    { color: colors.amber, points: rows.filter(hasSigma).map(row => [row.t, 2 * row.sigma_xy]) },
+  ]);
+}
+
+function renderSimulation() {
+  const status = state.status;
+  const tone = status === 'running' ? 'good' : ['starting', 'paused'].includes(status) ? 'warn'
+    : ['error', 'fallen'].includes(status) ? 'bad' : '';
+  setStatus(simLabels[status] || '就绪', tone);
+  $('status').title = state.error || '';
+  if (status === 'error' && state.error && state.error !== lastSimError) message(state.error);
+  lastSimError = state.error;
+  if (Array.isArray(state.command) && state.session !== commandsForSession) {
+    commandsForSession = state.session;
+    setCommands(state.command);
+  }
+  const row = state.samples?.at(-1);
+  $('xy').textContent = row ? `${(positionError(row) * 100).toFixed(1)} cm` : '—';
+  $('sigma').textContent = row && hasSigma(row) ? `${(row.sigma_xy * 100).toFixed(1)} cm` : '—';
+  $('quality').textContent = qualityLabels[row?.quality] || '—';
+  $('quality').className = row?.quality || '';
+  $('time').textContent = row ? `${row.t.toFixed(1)} s` : '—';
+  $('headingReference').textContent = state.heading_reference || '仿真采用理想 IMU 航向。';
+  updateButtons();
+  updateStream();
+  drawPlots();
+}
+
+if (!isTraining) {
+  const observer = new ResizeObserver(drawPlots);
+  document.querySelectorAll('.plot').forEach(plotArea => observer.observe(plotArea));
+}
+
+function renderTraining() {
+  setStatus('服务已连接', 'good');
+  const data = state.data || {};
+  const pipeline = state.pipeline || {};
+  $('dataCount').textContent = data.total ? `${data.done} / ${data.total}` : '等待数据';
+  $('dataBar').max = data.total || 1;
+  $('dataBar').value = data.done || 0;
+  $('trainStage').textContent = stages[pipeline.status] || pipeline.status || '等待流程';
+  $('epoch').textContent = pipeline.epoch
+    ? `窗口 ${pipeline.window} · 种子 ${pipeline.seed} · Epoch ${pipeline.epoch} / ${pipeline.epochs}` : '';
+  $('record').textContent = pipeline.record ? JSON.stringify(pipeline.record, null, 2) : '当前没有正在训练的网络';
+  $('models').textContent = state.released ? '已发布' : '未发布';
+}
+
+function trainingAction(id, work) {
+  $(id).onclick = async () => {
+    $('resume').disabled = $('stopTrain').disabled = true;
+    try { message(await work()); }
+    catch (error) { message(error.message); }
+    finally { $('resume').disabled = $('stopTrain').disabled = false; }
+  };
+}
+trainingAction('resume', async () => (await post('/api/training/start')).message || '流程已启动');
+trainingAction('stopTrain', async () => {
+  await post('/api/training/stop');
+  return '流程已停止，可恢复';
+});
+
+let stateRequestId = 0;
+async function refreshState() {
+  const id = ++stateRequestId;
+  try {
+    const received = await request('/api/state', { signal: AbortSignal.timeout(4000) });
+    if (id !== stateRequestId) return;
+    state = received;
+    connected = true;
+    if (isTraining) renderTraining();
+    else renderSimulation();
+  } catch {
+    if (id !== stateRequestId) return;
+    connected = false;
+    setStatus('连接已断开', 'bad');
+    if (!isTraining) {
+      updateButtons();
+      updateVideoNotice();
+    }
+  }
+}
+
+async function poll() {
+  await refreshState();
+  setTimeout(poll, 500);
+}
+
+function element(tag, text) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function reportTable(label, headers, rows) {
+  const table = element('table');
+  const head = table.createTHead().insertRow();
+  for (const header of headers) {
+    const cell = element('th', header);
+    cell.scope = 'col';
+    head.append(cell);
+  }
+  const body = table.createTBody();
+  for (const values of rows) {
+    const row = body.insertRow();
+    for (const value of values) row.insertCell().textContent = value;
+  }
+  const wrap = element('div');
+  wrap.className = 'table-scroll';
+  wrap.tabIndex = 0;
+  wrap.setAttribute('role', 'region');
+  wrap.setAttribute('aria-label', label);
+  wrap.append(table);
+  return wrap;
+}
+
+function reportSection(title, ...contents) {
+  const section = element('section');
+  section.className = 'report-section';
+  section.append(element('h3', title), ...contents);
+  return section;
+}
+const fixed = (value, digits) => Number.isFinite(value) ? value.toFixed(digits) : '—';
+const cm = value => Number.isFinite(value) ? (100 * value).toFixed(2) : '—';
+const pct = value => Number.isFinite(value) ? `${(100 * value).toFixed(1)}%` : '—';
+
+function showReport(report) {
+  if (!report.datasets) {
+    $('modelHash').textContent = '三种子集成';
+    $('report').replaceChildren(element('p', '当前部署模型没有对应的独立测试报告。'));
+    return;
+  }
+
+  const datasets = Object.entries(report.datasets);
+  const calibration = report.calibration || {};
+  const detection = report.detection || {};
+  $('modelHash').textContent = report.sha256 ? `SHA256 ${report.sha256.slice(0, 12)} · 三种子集成` : '三种子集成';
+  const sections = [
+    element('p', '终点误差与 ATE 对照仿真中的骨盆位置，仅做初始对齐。航向来自理想仿真 IMU。'),
+    reportSection('轨迹精度', reportTable('轨迹精度',
+      ['测试集', '轨迹／跌倒', '终点均值 (cm)', '终点 P95 (cm)', 'ATE (cm)', '5 m RPE (cm)', '无滞后补偿 (cm)'],
+      datasets.map(([name, row]) => [
+        name, `${row.episodes} / ${row.fell}`, cm(row.endpoint_xy_m?.mean), cm(row.endpoint_xy_m?.p95),
+        cm(row.ate_xy_m?.mean), cm(row.rpe_5m), cm(row.no_lag_endpoint_mean_m),
+      ]))),
+    reportSection('不确定度',
+      reportTable('不确定度',
+        ['测试集', '速度 1σ 覆盖', '速度 2σ 覆盖', '位姿 2σ 覆盖', '位姿 NEES 均值', 'warn+alarm 帧'],
+        datasets.map(([name, row]) => [
+          name, pct(row.coverage_1sigma), pct(row.coverage_2sigma), pct(row.pose_coverage_2sigma),
+          fixed(row.pose_nees_mean, 2), pct(row.warn_or_alarm),
+        ])),
+      element('p', `验证集校准 · 偶然 ×${fixed(calibration.aleatoric_scale, 3)} · 种子间 ×${fixed(calibration.epistemic_scale, 3)} · 相关时间 ${fixed(calibration.correlation_time_s, 3)} s · 偏置占比 ${fixed(calibration.bias_fraction, 3)} · 位姿缩放 ${fixed(calibration.pose_scale, 3)}`),
+      element('p', `异常检出 AUROC · 分布外与分布内 ${fixed(detection.auroc_ood_vs_iid, 3)} · 高误差轨迹 ${fixed(detection.auroc_high_error_episodes, 3)}。参考值：位姿 NEES 均值 2，位姿 2σ 覆盖目标 ≥ 90%。`)),
+  ];
+  if (report.online) {
+    sections.push(reportSection('90 秒在线回归', reportTable('90 秒在线回归',
+      ['场景', '跌倒', '终点 (cm)', '终点 1σ (cm)', '终点 NEES', 'warn+alarm'],
+      Object.entries(report.online).map(([name, row]) => [
+        name, row.fell ? '是' : '否', cm(row.endpoint_xy_m), cm(row.endpoint_sigma_xy_m),
+        fixed(row.endpoint_nees, 2), pct(row.quality?.warn + row.quality?.alarm),
+      ]))));
+  }
+  $('report').replaceChildren(...sections);
+}
+
+let previousReport;
+async function pollReport() {
+  try {
+    const report = await request('/api/reports', { signal: AbortSignal.timeout(4000) });
+    const contents = JSON.stringify(report);
+    if (contents !== previousReport) {
+      showReport(report);
+      previousReport = contents;
+    }
+  } catch {
+    if (!previousReport) $('report').replaceChildren(element('p', '测试报告暂时无法读取，稍后会自动重试。'));
+  }
+  setTimeout(pollReport, 15000);
+}
+
+poll();
+if (isTraining) pollReport();
