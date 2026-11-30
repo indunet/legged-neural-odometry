@@ -34,9 +34,15 @@ Releases are built by GitHub Actions; there is no other CI workflow.
    (the build uses `--locked`, so run `cargo build` once in that directory to refresh `Cargo.lock`),
    `ros2/legged_neural_odometry/package.xml`, `ros2/unitree_hg/package.xml`. Add an entry to `CHANGELOG.md`.
 2. Merge to the default branch, then publish a GitHub Release with the tag `vX.Y.Z`.
-3. `.github/workflows/release.yml` builds `legged-neural-odometry_X.Y.Z_humble_amd64.deb` and `..._arm64.deb` in a
-   ROS 2 Humble container, and attaches them, their `.sha256` files and `estimator.onnx` / `calibration.json`
-   to the release. The build fails if the tag does not match the versions above.
+3. `.github/workflows/release.yml` runs on `release.published`, not on a tag push or draft save. It builds four
+   `legged-neural-odometry_X.Y.Z_<ros-distro>_<arch>.deb` packages: Humble (Ubuntu 22.04) and Jazzy
+   (Ubuntu 24.04), each for `amd64` and `arm64`. After all four pass, it attaches the packages, their
+   `.sha256` files and `estimator.onnx` / `calibration.json` to that release. The build fails if the tag does
+   not match the versions above.
 4. To test packaging without publishing, run the workflow manually (Actions > release > Run workflow) or run
-   `bash scripts/build-deb.sh` locally (needs ROS 2 Humble, Rust, `fakeroot`, and ONNX Runtime 1.31 via
-   `ORT_DYLIB_PATH`); the package is written to `dist/`.
+   `ROS_DISTRO=humble bash scripts/build-deb.sh` locally (use `ROS_DISTRO=jazzy` for Jazzy). Local packaging needs
+   the matching ROS 2 distro, Rust, `fakeroot`, and ONNX Runtime 1.31 via `ORT_DYLIB_PATH`; the package is
+   written to `dist/`. Manual workflow runs only produce Actions artifacts.
+
+This flow requires releases to allow asset uploads after publication. If immutable releases are enabled,
+upload the artifacts to a draft before publishing instead.

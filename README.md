@@ -102,13 +102,15 @@ scripts/run_web.sh               # http://127.0.0.1:18078
 | `python -m g1_odom serve` | start the web console |
 | `python -m g1_odom fetch --verify` | check `assets/unitree_g1/` against the locked hashes |
 
-### ROS 2 Humble
+### ROS 2 Humble and Jazzy
 
-Download `legged-neural-odometry_<version>_humble_<arch>.deb` (`amd64` or `arm64`) from the
-[Releases](../../releases) page:
+From the [Releases](../../releases) page, download the `.deb` for your ROS 2 distro
+(`humble` on Ubuntu 22.04 or `jazzy` on Ubuntu 24.04) and architecture (`amd64` or `arm64`).
+With the matching ROS environment sourced:
 
 ```bash
-sudo dpkg -i legged-neural-odometry_<version>_humble_$(dpkg --print-architecture).deb
+version=1.2.1                    # replace with the downloaded version
+sudo apt install "./legged-neural-odometry_${version}_${ROS_DISTRO}_$(dpkg --print-architecture).deb"
 ros2 topic echo /g1/odom          # after /lowstate starts publishing
 sudo dpkg -r legged-neural-odometry
 ```
@@ -117,7 +119,7 @@ The package installs into `/opt/legged-neural-odometry` and starts the `legged-n
 The node also serves a trajectory view at `http://<robot-ip>:18088/` (top-down path with heading arrows, coloured by
 estimate quality); see [Usage](docs/usage.md#trajectory-view) for the keep-length/keep-time parameters.
 From source: `colcon build --base-paths ros2 --packages-select unitree_hg legged_neural_odometry`
-(needs ROS 2 Humble and Rust), or `bash scripts/build-deb.sh` to produce a package in `dist/`.
+(needs the matching ROS 2 distro and Rust), or `bash scripts/build-deb.sh` to produce a package in `dist/`.
 
 ## How it works
 
@@ -232,17 +234,9 @@ running do not depend on the Unitree SDK. Details are in [docs/usage.md](docs/us
 
 ### Release pipeline
 
-```mermaid
-flowchart LR
-    tag["Publish a GitHub Release<br/>tag vX.Y.Z"] --> wf["release.yml"]
-    wf --> amd["Build in ros:humble<br/>amd64 runner"]
-    wf --> arm["Build in ros:humble<br/>arm64 runner"]
-    amd --> att["Attach .deb, .sha256,<br/>estimator.onnx to the release"]
-    arm --> att
-```
-
-This is the only GitHub Actions workflow. It checks that the tag matches the version in `pyproject.toml`,
-`Cargo.toml` and `package.xml` before building.
+Publishing a GitHub Release with tag `vX.Y.Z` triggers four builds: Humble and Jazzy, each for `amd64`
+and `arm64`. Once all four pass, the workflow attaches the `.deb` packages, their checksums,
+`estimator.onnx` and `calibration.json` to that release. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Limitations
 

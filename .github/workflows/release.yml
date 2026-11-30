@@ -1,9 +1,8 @@
 name: release
 
-# The only workflow in this repository. When a GitHub Release is published it builds the ROS 2 Humble
-# Debian packages (amd64 + arm64) and attaches them to that release, together with SHA-256 checksums
-# and the released ONNX model. "Run workflow" (workflow_dispatch) builds the debs and keeps them as
-# workflow artifacts only; nothing is published.
+# Publishing a GitHub Release builds the ROS 2 Humble and Jazzy Debian packages (amd64 + arm64)
+# and attaches them, their SHA-256 checksums, and the model files to that release.
+# Manual runs only store workflow artifacts.
 
 on:
   release:
@@ -18,30 +17,45 @@ env:
 
 jobs:
   build-deb:
-    name: deb (${{ matrix.arch }})
+    name: deb (${{ matrix.ros_distro }}, ${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
-    container: ros:humble-ros-base
+    container: ros:${{ matrix.ros_distro }}-ros-base
+    defaults:
+      run:
+        shell: bash
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         include:
-          - arch: amd64
+          - ros_distro: humble
+            arch: amd64
             runner: ubuntu-22.04
             ort_arch: x64
-          - arch: arm64
+          - ros_distro: humble
+            arch: arm64
             runner: ubuntu-22.04-arm
-            ort_arch: aarch64
+            ort_arch: arm64
+          - ros_distro: jazzy
+            arch: amd64
+            runner: ubuntu-24.04
+            ort_arch: x64
+          - ros_distro: jazzy
+            arch: arm64
+            runner: ubuntu-24.04-arm
+            ort_arch: arm64
+    env:
+      ROS_DISTRO: ${{ matrix.ros_distro }}
     steps:
       - name: Install system packages
         run: |
           apt-get update
           apt-get install -y --no-install-recommends \
             build-essential cmake git curl ca-certificates pkg-config \
-            clang libclang-dev fakeroot dpkg-dev python3 \
+            clang libclang-dev fakeroot dpkg-dev python3 unzip \
             python3-colcon-common-extensions \
-            ros-humble-rosidl-default-generators \
-            ros-humble-nav-msgs ros-humble-geometry-msgs \
-            ros-humble-std-msgs ros-humble-std-srvs ros-humble-rcl
+            "ros-${ROS_DISTRO}-rosidl-default-generators" \
+            "ros-${ROS_DISTRO}-nav-msgs" "ros-${ROS_DISTRO}-geometry-msgs" \
+            "ros-${ROS_DISTRO}-std-msgs" "ros-${ROS_DISTRO}-std-srvs" "ros-${ROS_DISTRO}-rcl"
 
       - uses: actions/checkout@v4
 
@@ -60,35 +74,59 @@ jobs:
           restore-keys: cargo-${{ matrix.arch }}-
 
       - name: Install ONNX Runtime ${{ env.ORT_VERSION }}
+        env:
+          ORT_ARCH: ${{ matrix.ort_arch }}
         run: |
+          # Microsoft ships the native libraries for both architectures in its NuGet package.
+          archive="$(mktemp)"
+          trap 'rm -f "$archive"' EXIT
           mkdir -p /opt/onnxruntime
-          curl -fsSL "https://github.com/microsoft/onnxruntime/releases/download/v${ORT_VERSION}/onnxruntime-linux-${{ matrix.ort_arch }}-${ORT_VERSION}.tgz" \
-            | tar -xz -C /opt/onnxruntime
+          curl --retry 3 -fsSL -o "$archive" \
+            "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/${ORT_VERSION}/microsoft.ml.onnxruntime.${ORT_VERSION}.nupkg"
+          unzip -j "$archive" "runtimes/linux-${ORT_ARCH}/native/*.so*" -d /opt/onnxruntime
+          test -f /opt/onnxruntime/libonnxruntime.so
+          echo "ORT_DYLIB_PATH=/opt/onnxruntime/libonnxruntime.so" >> "$GITHUB_ENV"
 
       - name: Build deb
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          # On a release the tag (vX.Y.Z) must match pyproject.toml, Cargo.toml and package.xml.
-          if [ -n "${RELEASE_TAG}" ]; then
+          if [[ "$GITHUB_EVENT_NAME" == release ]]; then
+            if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "Expected a release tag of the form vX.Y.Z; got '$RELEASE_TAG'" >&2
+              exit 1
+            fi
             export EXPECT_VERSION="${RELEASE_TAG#v}"
           fi
           bash scripts/build-deb.sh
 
-      - name: Inspect and checksum
+      - name: Verify package and checksum
         working-directory: dist
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
         run: |
-          for f in *.deb; do
-            dpkg-deb --info "$f"
-            dpkg-deb --contents "$f" | head -n 40
-            sha256sum "$f" > "$f.sha256"
-          done
-          ls -l
+          shopt -s nullglob
+          packages=(legged-neural-odometry_*_"${ROS_DISTRO}"_"${TARGET_ARCH}".deb)
+          [[ "${#packages[@]}" -eq 1 ]]
+          deb="${packages[0]}"
+          [[ "$(dpkg-deb --field "$deb" Architecture)" == "$TARGET_ARCH" ]]
+          dpkg-deb --info "$deb"
+          apt-get install -y --no-install-recommends "./$deb"
+          systemd_unit=/lib/systemd/system/legged-neural-odometry.service
+          grep -F "source /opt/ros/${ROS_DISTRO}/setup.bash" "$systemd_unit"
+          # ORT is loaded dynamically, so apt cannot check its shared libraries.
+          ldd /opt/legged-neural-odometry/lib/libonnxruntime.so 2>&1 | tee ort-libs.log
+          if grep -Fq 'not found' ort-libs.log; then
+            exit 1
+          fi
+          sha256sum "$deb" > "$deb.sha256"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: deb-${{ matrix.arch }}
-          path: dist/*
+          name: deb-${{ matrix.ros_distro }}-${{ matrix.arch }}
+          path: |
+            dist/*.deb
+            dist/*.deb.sha256
           if-no-files-found: error
 
   publish:

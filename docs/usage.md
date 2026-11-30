@@ -152,7 +152,8 @@ while creating the context if `HOME` is unset, because it cannot expand `~/.ros/
 Open `http://<robot-ip>:18088/` to view the trajectory dashboard served by the ROS 2 node. The top-down map shows
 x to the right and y up, with grid labels in metres. Path segments are mint for `ok`, amber for `warn` and pink for
 `alarm`. Small arrows mark heading about every 0.5 m, a larger marker shows the current pose and heading, and the
-dot marks the start. Drag to pan and use the wheel or +/− buttons to zoom. Double-click, select **Auto-fit**, or
+dot marks the start. The translucent label beside the current marker shows x and y in metres and yaw in degrees.
+Drag to pan and use the wheel or +/− buttons to zoom. Double-click, select **Auto-fit**, or
 press `Home` while the map is focused to restore automatic framing.
 
 The readouts show x, y, yaw, heading-frame velocity, estimate quality and distance walked. The status badge
@@ -161,9 +162,11 @@ indicates calibration, live samples, a stalled stream or a disconnected browser.
 including at rest, and is kept for `trail_duration_s` up to 20,000 samples. The header switches between English
 and Chinese and remembers the selected language.
 
-![Packaged ROS 2 dashboard showing a replay of MuJoCo sensor data](images/ros2_trajectory.gif)
+![ROS 2 trajectory dashboard showing simulated odometry](images/ros2_trajectory.gif)
 
-This recording uses the installed ROS 2 Humble package in a container with a MuJoCo sensor replay.
+The recording feeds MuJoCo sensor data through the project's Python estimator and replays its output in the
+ROS 2 dashboard. It is a UI demonstration, not a recording from a physical robot or a running ROS 2 node.
+[Static screenshot](images/ros2_trajectory.png).
 
 The page polls with short `GET /api/trail` requests (every 200 ms, one response per connection, no WebSocket). The
 first request returns the whole window; later ones pass `since=<cursor>&epoch=<epoch>` and get only the points and

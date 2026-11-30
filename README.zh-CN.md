@@ -95,19 +95,21 @@ scripts/run_web.sh               # http://127.0.0.1:18078
 | `python -m g1_odom serve` | 启动 Web 控制台 |
 | `python -m g1_odom fetch --verify` | 校验 `assets/unitree_g1/` 与锁定哈希一致 |
 
-### ROS 2 Humble
+### ROS 2 Humble 和 Jazzy
 
-从[发布页](../../releases)下载 `legged-neural-odometry_<version>_humble_<arch>.deb`（`amd64` 或 `arm64`）：
+从[发布页](../../releases)下载与 ROS 2 发行版（Ubuntu 22.04 用 `humble`，Ubuntu 24.04 用 `jazzy`）
+和架构（`amd64` 或 `arm64`）匹配的 `.deb`。加载对应的 ROS 环境后：
 
 ```bash
-sudo dpkg -i legged-neural-odometry_<version>_humble_$(dpkg --print-architecture).deb
+version=1.2.1                    # 改为下载的版本号
+sudo apt install "./legged-neural-odometry_${version}_${ROS_DISTRO}_$(dpkg --print-architecture).deb"
 ros2 topic echo /g1/odom          # /lowstate 开始发布之后
 sudo dpkg -r legged-neural-odometry
 ```
 
 包安装到 `/opt/legged-neural-odometry`，并启动 `legged-neural-odometry.service`。
 节点还在 `http://<机器人IP>:18088/` 提供轨迹视图（俯视轨迹加航向箭头，按估计质量着色），保留多长、多久的参数见[使用说明](docs/zh-CN/usage.md#轨迹视图)。
-源码构建：`colcon build --base-paths ros2 --packages-select unitree_hg legged_neural_odometry`（需要 ROS 2 Humble 与 Rust），
+源码构建：`colcon build --base-paths ros2 --packages-select unitree_hg legged_neural_odometry`（需要对应的 ROS 2 发行版与 Rust），
 或运行 `bash scripts/build-deb.sh`，在 `dist/` 下生成 deb 包。
 
 ## 技术原理
@@ -211,16 +213,9 @@ flowchart LR
 
 ### 发布流程
 
-```mermaid
-flowchart LR
-    tag["发布 GitHub Release<br/>标签 vX.Y.Z"] --> wf["release.yml"]
-    wf --> amd["在 ros:humble 中构建<br/>amd64 runner"]
-    wf --> arm["在 ros:humble 中构建<br/>arm64 runner"]
-    amd --> att["把 .deb、.sha256、<br/>estimator.onnx 挂到该发布"]
-    arm --> att
-```
-
-这是仓库里唯一的 GitHub Actions 工作流。构建前会检查标签与 `pyproject.toml`、`Cargo.toml`、`package.xml` 中的版本一致。
+发布带 `vX.Y.Z` 标签的 GitHub Release 后，工作流会为 Humble 和 Jazzy 分别构建 `amd64` 和 `arm64` 的包。
+四个构建都通过后，`.deb`、校验文件、`estimator.onnx` 和 `calibration.json` 会上传到该 Release。
+详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 局限
 

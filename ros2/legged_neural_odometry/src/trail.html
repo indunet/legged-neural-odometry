@@ -35,9 +35,9 @@ button:disabled { opacity: .52; cursor: default; }
 .topbar-inner { min-height: 66px; display: flex; align-items: center; gap: 11px; }
 .brand-mark { flex: 0 0 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--mint); color: #0b241f; font: 800 16px var(--mono); }
 #brand { font-weight: 750; }
-#lang { margin-left: auto; white-space: nowrap; }
+.topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+#lang { white-space: nowrap; }
 main { padding-top: 29px; }
-.page-heading { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
 h2, p, dl, dd { margin: 0; }
 h2 { font-size: 16px; font-weight: 680; }
 .status { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); padding: 4px 10px; border-radius: 20px; color: var(--muted); font-size: 12px; white-space: nowrap; }
@@ -99,8 +99,10 @@ h2 { font-size: 16px; font-weight: 680; }
   .map-display { min-height: clamp(300px, 64vw, 490px); }
 }
 @media (max-width: 560px) {
+  .topbar-inner { gap: 8px; }
+  #brand { min-width: 0; overflow-wrap: anywhere; }
+  #lang { padding-inline: 8px; }
   main { padding-top: 20px; }
-  .page-heading { margin-bottom: 14px; }
   .sidebar { grid-template-columns: 1fr; }
   .map .card-header { align-items: flex-start; }
 }
@@ -111,15 +113,14 @@ h2 { font-size: 16px; font-weight: 680; }
   <div class="topbar-inner">
     <span class="brand-mark" aria-hidden="true">G1</span>
     <span id="brand" data-text="brand">Legged Odometry</span>
-    <button id="lang" type="button" lang="zh-CN">中文</button>
+    <div class="topbar-actions">
+      <span id="conn" class="status" role="status">Connecting</span>
+      <button id="lang" type="button" lang="zh-CN">中文</button>
+    </div>
   </div>
 </header>
 
 <main>
-  <div class="page-heading">
-    <span id="conn" class="status" role="status">Connecting</span>
-  </div>
-
   <div class="layout">
     <section class="card map" aria-labelledby="map-title">
       <div class="card-header">

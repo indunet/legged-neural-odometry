@@ -74,13 +74,21 @@ PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/browsers" .venv/bin/python scripts/web_smo
 截图写入 `docs/images/`，结果写入 `reports/web_smoke.json`。
 部分测试需要 `assets/unitree_g1/`（`fetch --verify`）或 `data/g1_planar/`，缺少数据的测试会自动跳过。
 
+安装 `.[sim]` 和 `playwright` 后，可用以下命令重录三个页面的 PNG 和 GIF：
+
+```bash
+OPENBLAS_NUM_THREADS=1 PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/browsers" .venv/bin/python scripts/capture_docs.py
+```
+
+脚本使用本地 MuJoCo 渲染和当前模型的评估报告，不会启动训练，也不需要运行 ROS 2 节点。
+如果使用 EGL 做无界面渲染，可设置 `MUJOCO_GL=egl`。
+
 ## Git
 
 训练数据、依赖、检查点和运行文件都被 Git 忽略；`assets/unitree_g1/`、发布的 ONNX、源码、配置、报告可以纳入 Git。
 
 ## 发布
 
-只有一个 GitHub Actions 工作流 `.github/workflows/release.yml`：发布 GitHub Release（标签 `vX.Y.Z`）时，在 ROS 2 Humble 容器里分别于
-amd64 和 arm64 runner 上运行 `scripts/build-deb.sh`，并把 deb、`.sha256`、`estimator.onnx`、`calibration.json` 挂到该 Release。
-标签必须与 `pyproject.toml`、`Cargo.toml`、`package.xml` 的版本一致。本地打包：`bash scripts/build-deb.sh`，输出在 `dist/`
-（需要 ROS 2 Humble、Rust、`fakeroot` 和 ONNX Runtime 1.31）。详见 [CONTRIBUTING.md](../../CONTRIBUTING.md)。
+发布带 `vX.Y.Z` 标签的 GitHub Release 时，`.github/workflows/release.yml` 会分别为 ROS 2 Humble 和 Jazzy 构建
+amd64、arm64 两种架构的 deb，并把四个包、各自的 `.sha256`、`estimator.onnx` 和 `calibration.json` 挂到该 Release。
+手动运行只生成 Actions 构建产物，不上传 Release 附件。版本检查和本地打包步骤见 [CONTRIBUTING.md](../../CONTRIBUTING.md)。

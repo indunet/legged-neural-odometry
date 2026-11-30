@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Build dist/legged-neural-odometry_<version>_humble_<arch>.deb for ROS 2 Humble.
+# Build dist/legged-neural-odometry_<version>_<ros-distro>_<arch>.deb.
 # The package installs under /opt/legged-neural-odometry and enables
 # legged-neural-odometry.service. Remove it with: dpkg -r legged-neural-odometry
 #
 # Environment:
+#   ROS_DISTRO       humble (default) or jazzy
 #   ORT_DYLIB_PATH   path to libonnxruntime.so (1.31.x); auto-detected under
 #                    /opt/onnxruntime/onnxruntime-linux-<arch>-1.31.0/lib otherwise
 #   EXPECT_VERSION   if set (e.g. 1.2.3 from tag v1.2.3), fail unless all package versions match
@@ -21,15 +22,22 @@ echo "build-deb: VERSION=${VERSION}" >&2
 
 CARGO_VERSION="$(sed -n 's/^version = "\([^"]*\)"/\1/p' ros2/legged_neural_odometry/Cargo.toml | head -1)"
 PKG_XML_VERSION="$(sed -n 's|.*<version>\([^<]*\)</version>.*|\1|p' ros2/legged_neural_odometry/package.xml | head -1)"
-for v in "${CARGO_VERSION}" "${PKG_XML_VERSION}" "${EXPECT_VERSION:-${VERSION}}"; do
+MSG_XML_VERSION="$(sed -n 's|.*<version>\([^<]*\)</version>.*|\1|p' ros2/unitree_hg/package.xml | head -1)"
+for v in "${CARGO_VERSION}" "${PKG_XML_VERSION}" "${MSG_XML_VERSION}" "${EXPECT_VERSION:-${VERSION}}"; do
   if [[ "${v}" != "${VERSION}" ]]; then
-    echo "build-deb: version mismatch (pyproject=${VERSION}, Cargo.toml=${CARGO_VERSION}, package.xml=${PKG_XML_VERSION}, expected=${EXPECT_VERSION:-${VERSION}})" >&2
+    echo "build-deb: version mismatch (pyproject=${VERSION}, Cargo.toml=${CARGO_VERSION}, odometry=${PKG_XML_VERSION}, unitree_hg=${MSG_XML_VERSION}, expected=${EXPECT_VERSION:-${VERSION}})" >&2
     exit 1
   fi
 done
 
-if [[ ! -f /opt/ros/humble/setup.bash ]]; then
-  echo "build-deb: missing /opt/ros/humble/setup.bash" >&2
+ROS_DISTRO="${ROS_DISTRO:-humble}"
+case "${ROS_DISTRO}" in
+  humble|jazzy) ;;
+  *) echo "build-deb: unsupported ROS_DISTRO=${ROS_DISTRO}" >&2; exit 1 ;;
+esac
+ROS_SETUP="/opt/ros/${ROS_DISTRO}/setup.bash"
+if [[ ! -f "${ROS_SETUP}" ]]; then
+  echo "build-deb: missing ${ROS_SETUP}" >&2
   exit 1
 fi
 # ROS setup scripts read optional variables.
@@ -37,7 +45,7 @@ set +u
 # Drop any previously sourced workspace so the bundled unitree_hg is the one that gets built in.
 unset AMENT_PREFIX_PATH CMAKE_PREFIX_PATH COLCON_PREFIX_PATH
 # shellcheck source=/dev/null
-source /opt/ros/humble/setup.bash
+source "${ROS_SETUP}"
 set -u
 
 if [[ -d "${HOME}/.cargo/bin" ]]; then
@@ -118,7 +126,7 @@ EOF
 
 install -m 0644 "${ROOT}/ros2/legged_neural_odometry/env/g1_dds.sh" "${STAGE}/${PREFIX}/g1_dds.sh"
 
-cat >"${STAGE}/lib/systemd/system/legged-neural-odometry.service" <<'EOF'
+cat >"${STAGE}/lib/systemd/system/legged-neural-odometry.service" <<EOF
 [Unit]
 Description=Unitree G1 neural planar odometry
 After=network-online.target
@@ -134,7 +142,7 @@ Environment=ROS_LOG_DIR=/var/log/legged-neural-odometry
 Environment=ORT_DYLIB_PATH=/opt/legged-neural-odometry/lib/libonnxruntime.so
 Environment=LD_LIBRARY_PATH=/opt/legged-neural-odometry/lib
 LogsDirectory=legged-neural-odometry
-ExecStart=/bin/bash -lc 'source /opt/ros/humble/setup.bash && source /opt/legged-neural-odometry/g1_dds.sh && source /opt/legged-neural-odometry/setup.bash && exec /opt/legged-neural-odometry/lib/legged_neural_odometry/legged_neural_odometry --ros-args -r __node:=legged_neural_odometry -p model_path:=/opt/legged-neural-odometry/share/legged_neural_odometry/models/estimator.onnx'
+ExecStart=/bin/bash -lc 'source ${ROS_SETUP} && source /opt/legged-neural-odometry/g1_dds.sh && source /opt/legged-neural-odometry/setup.bash && exec /opt/legged-neural-odometry/lib/legged_neural_odometry/legged_neural_odometry --ros-args -r __node:=legged_neural_odometry -p model_path:=/opt/legged-neural-odometry/share/legged_neural_odometry/models/estimator.onnx'
 Restart=on-failure
 RestartSec=5
 
@@ -142,7 +150,16 @@ RestartSec=5
 WantedBy=multi-user.target
 EOF
 
-BASE_DEPENDS="ros-humble-ros-workspace, ros-humble-rmw-cyclonedds-cpp, ros-humble-nav-msgs, ros-humble-geometry-msgs, ros-humble-std-msgs, ros-humble-std-srvs, ros-humble-builtin-interfaces, ros-humble-rcl, ros-humble-rcl-action, ros-humble-rcutils, ros-humble-rmw, ros-humble-rmw-implementation, ros-humble-rosidl-runtime-c, ros-humble-rosidl-typesupport-c, ros-humble-rcl-interfaces, ros-humble-rosgraph-msgs, ros-humble-action-msgs, ros-humble-unique-identifier-msgs, ros-humble-rcl-logging-spdlog, ros-humble-libyaml-vendor, ros-humble-rosidl-default-runtime, ros-humble-rosidl-typesupport-fastrtps-c, ros-humble-rosidl-typesupport-fastrtps-cpp, ros-humble-rosidl-typesupport-introspection-c, ros-humble-rosidl-typesupport-introspection-cpp"
+ROS_DEPENDS=(
+  ros-workspace rmw-cyclonedds-cpp nav-msgs geometry-msgs std-msgs std-srvs
+  builtin-interfaces rcl rcl-action rcutils rmw rmw-implementation rosidl-runtime-c
+  rosidl-typesupport-c rcl-interfaces rosgraph-msgs action-msgs unique-identifier-msgs
+  rcl-logging-spdlog libyaml-vendor rosidl-default-runtime
+  rosidl-typesupport-fastrtps-c rosidl-typesupport-fastrtps-cpp
+  rosidl-typesupport-introspection-c rosidl-typesupport-introspection-cpp
+)
+BASE_DEPENDS="$(printf "ros-${ROS_DISTRO}-%s, " "${ROS_DEPENDS[@]}")"
+BASE_DEPENDS="${BASE_DEPENDS%, }"
 SHLIBS=""
 if command -v dpkg-shlibdeps >/dev/null 2>&1; then
   SHLIB_DIR="$(mktemp -d)"
@@ -221,7 +238,7 @@ EOF
 
 chmod 0755 "${STAGE}/DEBIAN/postinst" "${STAGE}/DEBIAN/prerm" "${STAGE}/DEBIAN/postrm"
 
-DEB_NAME="legged-neural-odometry_${VERSION}_humble_${ARCH}.deb"
+DEB_NAME="legged-neural-odometry_${VERSION}_${ROS_DISTRO}_${ARCH}.deb"
 mkdir -p "${ROOT}/dist"
 fakeroot dpkg-deb --root-owner-group -Zxz -z9 --build "${STAGE}" "${ROOT}/dist/${DEB_NAME}"
 echo "Wrote ${ROOT}/dist/${DEB_NAME}" >&2

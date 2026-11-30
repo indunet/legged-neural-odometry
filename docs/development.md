@@ -82,13 +82,21 @@ The browser smoke test needs Playwright and its Chromium:
 Screenshots are written to `docs/images/` and results to `reports/web_smoke.json`.
 Some tests need `assets/unitree_g1/` (`fetch --verify`) or `data/g1_planar/`; tests without data are skipped.
 
+To refresh the PNGs and GIFs for all three dashboards, install `.[sim]` and `playwright`, then run:
+
+```bash
+OPENBLAS_NUM_THREADS=1 PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/browsers" .venv/bin/python scripts/capture_docs.py
+```
+
+This uses the local MuJoCo renderer and the evaluation report for the active model. It does not start training or
+require a running ROS 2 node. Set `MUJOCO_GL=egl` if your machine uses EGL for headless rendering.
+
 ## Release
 
-The only GitHub Actions workflow is `.github/workflows/release.yml`. When a GitHub Release (tag `vX.Y.Z`) is published
-it runs `scripts/build-deb.sh` on an amd64 and an arm64 runner inside a ROS 2 Humble container and attaches the debs,
-their `.sha256` files, `estimator.onnx` and `calibration.json` to that release. The tag must match the versions in
-`pyproject.toml`, `Cargo.toml` and `package.xml`. To package locally run `bash scripts/build-deb.sh`; the output goes to
-`dist/` (needs ROS 2 Humble, Rust, `fakeroot` and ONNX Runtime 1.31). See [CONTRIBUTING.md](../CONTRIBUTING.md).
+Publishing a GitHub Release with tag `vX.Y.Z` triggers `.github/workflows/release.yml`. It builds Debian packages
+for Humble and Jazzy on both amd64 and arm64, then attaches the four packages, their `.sha256` files,
+`estimator.onnx` and `calibration.json` to that release. Manual runs only generate Actions artifacts.
+For version checks and local packaging instructions, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Git
 
